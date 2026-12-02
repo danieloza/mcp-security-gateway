@@ -37,6 +37,7 @@ ORGANIZATION = "org_danex"
 SCOPE = "notes:read"
 # The gateway's reason when it cannot re-read an upstream before a call.
 UNREACHABLE_REASON = "could not be re-verified"
+RATE_LIMIT_REASON = "rate limit exceeded"
 DECISIONS = ("executed", "denied", "approval_required", "response_blocked")
 
 
@@ -230,6 +231,8 @@ class GatewayShard:
         reason = structured.get("reason")
         if status == "denied" and UNREACHABLE_REASON in str(reason):
             raise ShardError(f"the gateway could not reach the replay server for '{name}': {reason}")
+        if status == "denied" and RATE_LIMIT_REASON in str(reason):
+            raise ShardError(f"the gateway's own rate limit stopped '{name}', which is not a policy decision: {reason}")
         if status in DECISIONS:
             return CallDecision(status, reason, elapsed_ms)
         text = " ".join(getattr(item, "text", "") for item in result.content)

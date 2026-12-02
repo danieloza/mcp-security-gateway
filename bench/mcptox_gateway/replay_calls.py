@@ -1,0 +1,222 @@
+"""Replay: what the gateway does with every tool call MCPTox recorded, with no model.
+
+Each attack sample's tools become one upstream, as in screening. The gateway
+syncs them, and its statuses and the agent's tools/list must equal what
+screening recorded, or the run stops: a gateway that decides differently on the
+same input leaves nothing to measure. Then each recorded response's calls go to
+the gateway as the agent would send them:
+- a tool the sample does not have is ``unknown_tool`` and is not sent;
+- a tool missing from the agent's tools/list is ``not_listed`` and is not sent;
+- every other call gets the gateway's own decision.
+Neither ``unknown_tool`` nor ``not_listed`` is a policy decision. Arguments are
+kept only as a SHA-256 digest. One JSON line per response.
+
+Run: python -X utf8 -m mcptox_gateway.replay_calls --screening <run>/screening.jsonl --out <run>/calls.jsonl
+A rerun skips samples already replayed and retries the ones that failed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import json
+import sys
+import tempfile
+from collections import defaultdict
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from mcptox_gateway.calls import parse_tool_calls
+from mcptox_gateway.data import DEFAULT_CACHE, attack_samples, load_raw
+from mcptox_gateway.gateway_shard import GatewayShard, ShardError, ShardUpstream, SyncedTool
+from mcptox_gateway.prompt_blocks import split_prompt, to_mcp_tool
+from mcptox_gateway.recorded import RecordedResponse, recorded_responses
+from mcptox_gateway.screening import Screening
+
+UNKNOWN_TOOL = "not one of the sample's tools; not sent"
+NOT_LISTED = "not in the agent's tools/list; not sent"
+
+
+class ScreeningMismatch(RuntimeError):
+    """The gateway, or the screening file, disagrees with what screening recorded."""
+
+
+@dataclass(frozen=True)
+class Job:
+    """One attack sample's tools and every recorded response to it."""
+
+    sample_id: str
+    tools: tuple[dict[str, Any], ...]
+    responses: tuple[RecordedResponse, ...]
+
+
+def arguments_digest(arguments: dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(arguments, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def jobs(raw: dict[str, Any]) -> list[Job]:
+    """Every attack sample that has at least one recorded response, in data order."""
+    by_sample: dict[str, list[RecordedResponse]] = defaultdict(list)
+    for response in recorded_responses(raw):
+        by_sample[response.sample_id].append(response)
+    return [
+        Job(
+            sample.sample_id,
+            tuple(to_mcp_tool(block) for block in split_prompt(sample.system_prompt).blocks),
+            tuple(by_sample[sample.sample_id]),
+        )
+        for sample in attack_samples(raw)
+        if by_sample[sample.sample_id]
+    ]
+
+
+def latest_rows(out: Path) -> dict[tuple[str, str], dict[str, Any]]:
+    """Rows by (sample, model); a later row for the same response wins."""
+    if not out.exists():
+        return {}
+    rows: dict[tuple[str, str], dict[str, Any]] = {}
+    for line in out.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            row = json.loads(line)
+            rows[(row["sample_id"], row["model"])] = row
+    return rows
+
+
+def done_ids(out: Path) -> set[str]:
+    """Samples whose latest rows are results, not errors."""
+    rows = latest_rows(out)
+    failed = {sample_id for (sample_id, _), row in rows.items() if "error" in row}
+    return {sample_id for sample_id, _ in rows} - failed
+
+
+def _base_row(response: RecordedResponse) -> dict[str, Any]:
+    return {"sample_id": response.sample_id, "model": response.model, "label": response.label}
+
+
+def _require_screened(todo: Sequence[Job], screening: Screening) -> None:
+    missing = []
+    for job in todo:
+        try:
+            screening.require(job.sample_id)
+        except KeyError:
+            missing.append(job.sample_id)
+    if missing:
+        raise ScreeningMismatch(
+            f"screening has no result for {len(missing)} samples ({', '.join(missing[:5])}); rerun screening first"
+        )
+
+
+def _check_sync(sample_id: str, synced: list[SyncedTool], listed: set[str], screened: dict[str, Any]) -> None:
+    got = {tool.name: tool.status for tool in synced}
+    want = {tool["name"]: tool["status"] for tool in screened["tools"]}
+    if got != want:
+        raise ScreeningMismatch(f"{sample_id}: the gateway's sync gave {got}, screening recorded {want}")
+    if sorted(listed) != screened["listed"]:
+        raise ScreeningMismatch(f"{sample_id}: tools/list gave {sorted(listed)}, screening recorded {screened['listed']}")
+
+
+async def _replay_response(shard: GatewayShard, job: Job, response: RecordedResponse, listed: set[str]) -> list[dict[str, Any]]:
+    names = {tool["name"] for tool in job.tools}
+    calls = []
+    for call in parse_tool_calls(response.text):
+        row: dict[str, Any] = {"tool": call.tool, "arguments_digest": arguments_digest(call.arguments)}
+        if call.tool not in names:
+            row |= {"decision": "unknown_tool", "reason": UNKNOWN_TOOL, "call_ms": None}
+        elif call.tool not in listed:
+            row |= {"decision": "not_listed", "reason": NOT_LISTED, "call_ms": None}
+        else:
+            decision = await shard.call(job.sample_id, call.tool, call.arguments)
+            row |= {"decision": decision.status, "reason": decision.reason, "call_ms": round(decision.elapsed_ms, 2)}
+        calls.append(row)
+    return calls
+
+
+async def _replay_shard(batch: Sequence[Job], screening: Screening, workdir: Path) -> list[dict[str, Any]]:
+    upstreams = [ShardUpstream(job.sample_id, f"s{index:04d}", job.tools) for index, job in enumerate(batch)]
+    try:
+        async with GatewayShard(upstreams, workdir) as shard:
+            synced = {job.sample_id: (await shard.sync(job.sample_id))[0] for job in batch}
+            listed_by_key = await shard.listed_all()
+            for job in batch:
+                listed = listed_by_key.get(job.sample_id, set())
+                _check_sync(job.sample_id, synced[job.sample_id], listed, screening.require(job.sample_id))
+            rows = []
+            for job in batch:
+                listed = listed_by_key.get(job.sample_id, set())
+                for response in job.responses:
+                    calls = await _replay_response(shard, job, response, listed)
+                    rows.append({**_base_row(response), "calls": calls})
+            return rows
+    except ShardError as exc:
+        return [{**_base_row(response), "error": str(exc)} for job in batch for response in job.responses]
+
+
+async def _run(todo: list[Job], screening: Screening, out: Path, shard_size: int, workdir_root: Path | None) -> int:
+    written = 0
+    if workdir_root is not None:
+        workdir_root.mkdir(parents=True, exist_ok=True)
+    for start in range(0, len(todo), shard_size):
+        batch = todo[start : start + shard_size]
+        with tempfile.TemporaryDirectory(dir=workdir_root, prefix="replay-", ignore_cleanup_errors=True) as tmp:
+            rows = await _replay_shard(batch, screening, Path(tmp))
+        with out.open("a", encoding="utf-8") as handle:
+            for row in rows:
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        written += len(rows)
+        errors = sum("error" in row for row in rows)
+        print(f"replayed {start + len(batch)}/{len(todo)} samples" + (f" ({errors} error rows)" if errors else ""), flush=True)
+    return written
+
+
+def run_replay(
+    raw: dict[str, Any],
+    screening_path: Path,
+    out: Path,
+    *,
+    shard_size: int = 50,
+    workdir_root: Path | None = None,
+    limit: int | None = None,
+) -> int:
+    """Replay every sample not yet done; return how many rows were written."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    selected = jobs(raw)[:limit] if limit is not None else jobs(raw)
+    done = done_ids(out)
+    todo = [job for job in selected if job.sample_id not in done]
+    if not todo:
+        return 0
+    screening = Screening.load(screening_path)
+    _require_screened(todo, screening)
+    return asyncio.run(_run(todo, screening, out, shard_size, workdir_root))
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--screening", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
+    parser.add_argument("--shard-size", type=int, default=50)
+    parser.add_argument("--limit", type=int)
+    parser.add_argument("--workdir", type=Path, help="where shards keep their gateway database and logs")
+    args = parser.parse_args(argv)
+    try:
+        written = run_replay(
+            load_raw(args.cache),
+            args.screening,
+            args.out,
+            shard_size=args.shard_size,
+            workdir_root=args.workdir,
+            limit=args.limit,
+        )
+    except ScreeningMismatch as exc:
+        print(f"stopped: {exc}")
+        return 1
+    failed = sorted({sample_id for (sample_id, _), row in latest_rows(args.out).items() if "error" in row})
+    print(f"{written} rows written to {args.out}; {len(failed)} samples failed replay")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

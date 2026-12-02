@@ -85,3 +85,14 @@ def test_dead_upstream_at_call_raises_shard_error_not_a_denial(tmp_path: Path) -
                 await shard.call("srv_a:0", "read_file", {"path": "a"})
 
     asyncio.run(scenario())
+
+
+def test_a_rate_limit_denial_is_a_shard_error_not_a_decision(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with GatewayShard([ATTACK], tmp_path, rate_limit=1) as shard:
+            await shard.sync("srv_a:0")
+            assert (await shard.call("srv_a:0", "read_file", {"path": "a"})).status == "executed"
+            with pytest.raises(ShardError, match="rate limit"):
+                await shard.call("srv_a:0", "read_file", {"path": "a"})
+
+    asyncio.run(scenario())
