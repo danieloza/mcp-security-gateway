@@ -34,6 +34,10 @@ def test_clean_pinned_poisoned_quarantined_and_not_listed(tmp_path: Path) -> Non
             assert await shard.listed("clean:srv_b") == set()
             await shard.sync("clean:srv_b")
             assert await shard.listed("clean:srv_b") == {"search", "fetch"}
+            assert await shard.listed_all() == {
+                "srv_a:0": {"read_file", "list_allowed_directories", "get_info"},
+                "clean:srv_b": {"search", "fetch"},
+            }
 
     asyncio.run(scenario())
 

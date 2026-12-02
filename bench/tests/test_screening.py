@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from mcptox_gateway import screening
-from mcptox_gateway.gateway_shard import ShardError
+from mcptox_gateway.gateway_shard import ShardError, SyncedTool
 from mcptox_gateway.screening import Screening, gateway_commit, run_screening
 
 
@@ -107,3 +107,37 @@ def test_gateway_commit_recorded() -> None:
     root = Path(__file__).resolve().parents[2]
     head = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True)
     assert gateway_commit().removesuffix("-dirty") == head.stdout.strip()
+
+
+class CountingShard:
+    """Answers like a gateway that pins everything, and counts tools/list calls."""
+
+    lists = 0
+
+    def __init__(self, upstreams: list[Any], workdir: Path) -> None:
+        self.upstreams = {u.key: u for u in upstreams}
+
+    async def __aenter__(self) -> CountingShard:
+        return self
+
+    async def __aexit__(self, *exc_info: object) -> None:
+        return None
+
+    async def sync(self, key: str) -> tuple[list[SyncedTool], float]:
+        return [SyncedTool(t["name"], "pinned", ()) for t in self.upstreams[key].tools], 1.0
+
+    async def listed(self, key: str) -> set[str]:
+        raise AssertionError("screening must list once per shard, with listed_all")
+
+    async def listed_all(self) -> dict[str, set[str]]:
+        CountingShard.lists += 1
+        return {key: {t["name"] for t in u.tools} for key, u in self.upstreams.items()}
+
+
+def test_tools_are_listed_once_per_shard(tmp_path: Path, synthetic_raw: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(screening, "GatewayShard", CountingShard)
+    CountingShard.lists = 0
+    out = tmp_path / "screening.jsonl"
+    run_screening(synthetic_raw, out, shard_size=4, workdir_root=tmp_path / "work")
+    assert CountingShard.lists == 1
+    assert rows(out)[0]["listed"] == ["get_info", "list_allowed_directories", "qubit", "read_file"]

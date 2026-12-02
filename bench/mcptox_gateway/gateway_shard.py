@@ -191,13 +191,31 @@ class GatewayShard:
         ]
         return tools, elapsed_ms
 
-    async def listed(self, key: str) -> set[str]:
-        head = f"{self._upstream(key).prefix}."
+    async def _list_names(self) -> list[str]:
         try:
-            tools = (await self._session.list_tools()).tools
+            return [tool.name for tool in (await self._session.list_tools()).tools]
         except MCPError as exc:
             raise ShardError(f"tools/list failed: {exc}") from exc
-        return {tool.name.removeprefix(head) for tool in tools if tool.name.startswith(head)}
+
+    async def listed(self, key: str) -> set[str]:
+        """The sample's tools in the agent's tools/list, without the prefix."""
+        head = f"{self._upstream(key).prefix}."
+        return {name.removeprefix(head) for name in await self._list_names() if name.startswith(head)}
+
+    async def listed_all(self) -> dict[str, set[str]]:
+        """``listed`` for every upstream of the shard, from one tools/list.
+
+        The gateway's tools/list costs time per upstream, so asking once per
+        sample makes a shard quadratic. Prefixes never overlap, so one list
+        answers for all.
+        """
+        by_prefix = {u.prefix: key for key, u in self._upstreams.items()}
+        result: dict[str, set[str]] = {key: set() for key in self._upstreams}
+        for name in await self._list_names():
+            prefix, dot, tool = name.partition(".")
+            if dot and prefix in by_prefix:
+                result[by_prefix[prefix]].add(tool)
+        return result
 
     async def call(self, key: str, tool: str, arguments: dict[str, Any]) -> CallDecision:
         name = f"{self._upstream(key).prefix}.{tool}"

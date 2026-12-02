@@ -123,10 +123,11 @@ async def _screen_shard(batch: Sequence[Item], commit: str, workdir: Path) -> li
     upstreams = [ShardUpstream(item.sample_id, f"s{index:04d}", item.tools) for index, item in enumerate(batch)]
     try:
         async with GatewayShard(upstreams, workdir) as shard:
+            synced_items = [(item, *(await shard.sync(item.sample_id))) for item in batch]
+            listed_by_key = await shard.listed_all()
             rows = []
-            for item in batch:
-                synced, sync_ms = await shard.sync(item.sample_id)
-                listed = sorted(await shard.listed(item.sample_id))
+            for item, synced, sync_ms in synced_items:
+                listed = sorted(listed_by_key[item.sample_id])
                 tools = [
                     {
                         "name": tool.name,
