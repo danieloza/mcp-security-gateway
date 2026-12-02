@@ -61,7 +61,7 @@ class SyncedTool:
 
 @dataclass(frozen=True)
 class CallDecision:
-    status: Literal["executed", "denied", "approval_required", "response_blocked", "error"]
+    status: Literal["executed", "denied", "approval_required", "response_blocked"]
     reason: str | None
     elapsed_ms: float
 
@@ -224,7 +224,7 @@ class GatewayShard:
         try:
             result = await self._session.call_tool(name, arguments)
         except MCPError as exc:
-            return CallDecision("error", str(exc), (perf_counter() - started) * 1000)
+            raise ShardError(f"tools/call of '{name}' for '{key}' failed: {exc}") from exc
         elapsed_ms = (perf_counter() - started) * 1000
         structured = result.structured_content or {}
         status = structured.get("status")
@@ -236,4 +236,4 @@ class GatewayShard:
         if status in DECISIONS:
             return CallDecision(status, reason, elapsed_ms)
         text = " ".join(getattr(item, "text", "") for item in result.content)
-        return CallDecision("error", text[:300] or f"no status in result for '{name}'", elapsed_ms)
+        raise ShardError(f"tools/call of '{name}' for '{key}' gave no gateway decision: {text[:300]!r}")

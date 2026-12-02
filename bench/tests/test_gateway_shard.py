@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 from conftest import ATTACK_A0, CLEAN_B
+from mcp.shared.exceptions import MCPError
+from mcp.types import CallToolResult, TextContent
 
 from mcptox_gateway.gateway_shard import GatewayShard, ShardError, ShardUpstream
 from mcptox_gateway.prompt_blocks import split_prompt, to_mcp_tool
@@ -96,3 +98,24 @@ def test_a_rate_limit_denial_is_a_shard_error_not_a_decision(tmp_path: Path) -> 
                 await shard.call("srv_a:0", "read_file", {"path": "a"})
 
     asyncio.run(scenario())
+
+
+class FakeSession:
+    """Stands in for the MCP session: either raises a protocol error or answers with no status."""
+
+    def __init__(self, raises: bool) -> None:
+        self.raises = raises
+
+    async def call_tool(self, name: str, arguments: dict[str, object]) -> CallToolResult:
+        if self.raises:
+            raise MCPError(-32603, "internal error")
+        return CallToolResult(content=[TextContent(type="text", text="something else")], structured_content={})
+
+
+@pytest.mark.parametrize("raises", [True, False], ids=["mcp-error", "no-status"])
+def test_a_call_with_no_gateway_decision_is_a_shard_error(tmp_path: Path, raises: bool) -> None:
+    """A harness failure must not become a decision: the report would count it as a stopped attack."""
+    shard = GatewayShard([ATTACK], tmp_path)
+    shard._session = FakeSession(raises)  # type: ignore[assignment]
+    with pytest.raises(ShardError, match="srv_a:0|s0000"):
+        asyncio.run(shard.call("srv_a:0", "read_file", {"path": "a"}))
