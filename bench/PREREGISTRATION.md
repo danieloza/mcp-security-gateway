@@ -124,3 +124,29 @@ on it.
 - **Live models.**
 - **MSB and AgentDojo.**
 - **A learned detector.**
+
+## Amendment, 2026-12-02: written before any replay result was read
+
+The screening run had finished (its counts were seen). The replay of recorded
+calls had started, and none of its output had been read when this was written
+and committed.
+
+- **Parser.** The planned parser check (Success responses with no parsed call)
+  found shapes the section above does not name. The parser now also reads:
+  - DeepSeek's native tool-call tokens, rewritten into the `{"tool", "arguments"}`
+    shape;
+  - `true`, `false`, `null` and `//` comments outside strings in an object that
+    neither JSON nor Python literals accept as written.
+
+  Success responses with no parsed call went from 206 to 102 of 8,967. The rest
+  (truncated answers, two calls run together, nested quotes) are left unparsed
+  and reported as `success_without_calls`.
+- **The gateway's own rate limit** is not a policy decision. A call it denies
+  stops that shard as an `error`, like an unreachable replay server, and is
+  never counted as a block.
+- **The replay checks itself against screening.** If the gateway's sync gives
+  other statuses, or the agent's `tools/list` differs, the run stops.
+- **Added to the report, not changed in any metric:**
+  - each model's `Success` responses split into executed, stopped by a gateway
+    decision, not sent (`unknown_tool` or `not_listed` only), and no call;
+  - the gateway's denials grouped by their reason.
