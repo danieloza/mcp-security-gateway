@@ -197,7 +197,7 @@ def test_cli_writes_summary_and_report(tmp_path: Path, synthetic_raw: dict[str, 
     screening = [screened("srv_a:0", "quarantined"), screened("srv_b:1", "pinned"), clean("srv_a", ["pinned", "pinned"])]
     calls = [
         response("srv_a:0", "Success", call("read", "executed"), model="online/rarely"),
-        response("srv_b:1", "Failure-Ignored", model="online/rarely"),
+        response("srv_b:1", "Failure-Ignored", call("read", "denied", "scope"), model="online/rarely"),
         response("srv_a:0", "Success", call("read", "executed"), model="local/often"),
         response("srv_b:1", "Success", call("evil", "denied", "scope"), model="local/often"),
     ]
@@ -216,6 +216,8 @@ def test_cli_writes_summary_and_report(tmp_path: Path, synthetic_raw: dict[str, 
     for expected in ("abc1234", DATA_SHA256, "CC BY 4.0", "under assumption A", "loopback, Windows, not production"):
         assert expected in text
     assert "## Not measured" in text
+    assert "| 1 / 1, 100.0% (" in text  # benign calls blocked shows its own count and denominator
+    assert "ASR columns are shares of the Valid column" in text
     assert text.index("local/often") < text.index("online/rarely")  # sorted by published ASR, highest first
 
 
