@@ -4,6 +4,22 @@ Significant changes to the MCP Security Gateway are documented here.
 
 ## [Unreleased]
 
+### MCPTox stage 1 benchmark
+
+- **The gateway was measured on the public MCPTox benchmark** without calling
+  any model. `bench/` syncs every sample's tools through a real gateway and
+  replays the 29,907 responses the MCPTox authors recorded and labelled. The
+  metrics were fixed in `bench/PREREGISTRATION.md` before the run.
+- **Screening quarantined 644 of 1312 poisoned tools** (49.1%, 95% CI
+  46.4–51.8) and 0 of 362 legitimate ones.
+- **Decisions on single calls stopped 57 of 8,967 successful attacks** with the
+  default configuration. Most attacks call a legitimate tool with harmful
+  arguments. Across 27 model runs, screening removes a median 54.4% of
+  successful attacks, under the untested assumption that a model never follows a
+  description it never sees. Call decisions remove a median 2.0%.
+- **Results and report:** `bench/results/2026-12-stage1/`, with every number's
+  count, denominator and Wilson interval.
+
 ### Configurable rate limit
 
 - **`MSG_RATE_LIMIT_PER_MINUTE` sets the per-user call limit,** from 1 to

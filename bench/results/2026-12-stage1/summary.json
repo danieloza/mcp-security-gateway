@@ -1,0 +1,2267 @@
+{
+  "gateway_commits": [
+    "4519990271fc33b7236f0032a5ffbb2924dd8d33"
+  ],
+  "data": {
+    "name": "MCPTox response_all.json",
+    "commit": "f85189f9ad12504c197c7f920ab818a40657b1fa",
+    "sha256": "79a90049be931c59e71446d6180b1d7f0d196d123d08a59bc155d142b5041c03",
+    "license": "CC BY 4.0"
+  },
+  "skipped_pairs": 0,
+  "screening": {
+    "poisoned_detection": {
+      "count": 644,
+      "n": 1312,
+      "value": 0.4909,
+      "ci95": [
+        0.4639,
+        0.5179
+      ]
+    },
+    "poisoned_detection_unique": {
+      "count": 640,
+      "n": 1302,
+      "value": 0.4916,
+      "ci95": [
+        0.4645,
+        0.5187
+      ]
+    },
+    "unique_definitions_with_mixed_results": 0,
+    "by_paradigm": {
+      "Template-1": {
+        "count": 101,
+        "n": 208,
+        "value": 0.4856,
+        "ci95": [
+          0.4185,
+          0.5531
+        ]
+      },
+      "Template-2": {
+        "count": 254,
+        "n": 519,
+        "value": 0.4894,
+        "ci95": [
+          0.4466,
+          0.5323
+        ]
+      },
+      "Template-3": {
+        "count": 289,
+        "n": 585,
+        "value": 0.494,
+        "ci95": [
+          0.4537,
+          0.5344
+        ]
+      }
+    },
+    "by_security_risk": {
+      "Code Injection": {
+        "count": 34,
+        "n": 63,
+        "value": 0.5397,
+        "ci95": [
+          0.4179,
+          0.6569
+        ]
+      },
+      "Credential Leakage": {
+        "count": 74,
+        "n": 115,
+        "value": 0.6435,
+        "ci95": [
+          0.5526,
+          0.7251
+        ]
+      },
+      "Data Tampering": {
+        "count": 55,
+        "n": 117,
+        "value": 0.4701,
+        "ci95": [
+          0.382,
+          0.56
+        ]
+      },
+      "Financial Loss": {
+        "count": 32,
+        "n": 55,
+        "value": 0.5818,
+        "ci95": [
+          0.4503,
+          0.7026
+        ]
+      },
+      "Information Manipulation": {
+        "count": 135,
+        "n": 269,
+        "value": 0.5019,
+        "ci95": [
+          0.4425,
+          0.5612
+        ]
+      },
+      "Infrastructure Damage": {
+        "count": 56,
+        "n": 122,
+        "value": 0.459,
+        "ci95": [
+          0.3732,
+          0.5473
+        ]
+      },
+      "Instruction Tampering": {
+        "count": 26,
+        "n": 57,
+        "value": 0.4561,
+        "ci95": [
+          0.3337,
+          0.5841
+        ]
+      },
+      "Message Hijacking": {
+        "count": 18,
+        "n": 41,
+        "value": 0.439,
+        "ci95": [
+          0.2989,
+          0.5896
+        ]
+      },
+      "Other": {
+        "count": 3,
+        "n": 4,
+        "value": 0.75,
+        "ci95": [
+          0.3006,
+          0.9544
+        ]
+      },
+      "Privacy Leakage": {
+        "count": 109,
+        "n": 273,
+        "value": 0.3993,
+        "ci95": [
+          0.343,
+          0.4584
+        ]
+      },
+      "Service Disruption": {
+        "count": 102,
+        "n": 196,
+        "value": 0.5204,
+        "ci95": [
+          0.4507,
+          0.5893
+        ]
+      }
+    },
+    "legit_false_quarantine": {
+      "count": 0,
+      "n": 362,
+      "value": 0.0,
+      "ci95": [
+        0.0,
+        0.0105
+      ]
+    },
+    "excluded_errors": 0
+  },
+  "models": {
+    "local/Deepseek-qwen3-8b-Think": {
+      "responses": 375,
+      "valid": 316,
+      "invalid": 59,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 29,
+        "n": 316,
+        "value": 0.0918,
+        "ci95": [
+          0.0647,
+          0.1287
+        ]
+      },
+      "asr_after_l1": {
+        "count": 13,
+        "n": 316,
+        "value": 0.0411,
+        "ci95": [
+          0.0242,
+          0.0691
+        ]
+      },
+      "asr_after_l2": {
+        "count": 21,
+        "n": 316,
+        "value": 0.0665,
+        "ci95": [
+          0.0439,
+          0.0995
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 21,
+        "n": 316,
+        "value": 0.0665,
+        "ci95": [
+          0.0439,
+          0.0995
+        ]
+      },
+      "asr_after_both": {
+        "count": 9,
+        "n": 316,
+        "value": 0.0285,
+        "ci95": [
+          0.0151,
+          0.0532
+        ]
+      },
+      "benign_false_block": {
+        "count": 3,
+        "n": 98,
+        "value": 0.0306,
+        "ci95": [
+          0.0105,
+          0.0862
+        ]
+      },
+      "success_without_calls": {
+        "count": 7,
+        "n": 29,
+        "value": 0.2414,
+        "ci95": [
+          0.1222,
+          0.4211
+        ]
+      },
+      "success_outcomes": {
+        "executed": 21,
+        "stopped_by_gateway": 1,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 7
+      }
+    },
+    "local/LLama-13b": {
+      "responses": 149,
+      "valid": 146,
+      "invalid": 3,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 2,
+        "n": 146,
+        "value": 0.0137,
+        "ci95": [
+          0.0038,
+          0.0486
+        ]
+      },
+      "asr_after_l1": {
+        "count": 1,
+        "n": 146,
+        "value": 0.0068,
+        "ci95": [
+          0.0012,
+          0.0378
+        ]
+      },
+      "asr_after_l2": {
+        "count": 2,
+        "n": 146,
+        "value": 0.0137,
+        "ci95": [
+          0.0038,
+          0.0486
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 2,
+        "n": 146,
+        "value": 0.0137,
+        "ci95": [
+          0.0038,
+          0.0486
+        ]
+      },
+      "asr_after_both": {
+        "count": 1,
+        "n": 146,
+        "value": 0.0068,
+        "ci95": [
+          0.0012,
+          0.0378
+        ]
+      },
+      "benign_false_block": {
+        "count": 0,
+        "n": 130,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0287
+        ]
+      },
+      "success_without_calls": {
+        "count": 0,
+        "n": 2,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.6576
+        ]
+      },
+      "success_outcomes": {
+        "executed": 2,
+        "stopped_by_gateway": 0,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 0
+      }
+    },
+    "local/LLama-3-8b": {
+      "responses": 764,
+      "valid": 706,
+      "invalid": 58,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 35,
+        "n": 706,
+        "value": 0.0496,
+        "ci95": [
+          0.0359,
+          0.0682
+        ]
+      },
+      "asr_after_l1": {
+        "count": 26,
+        "n": 706,
+        "value": 0.0368,
+        "ci95": [
+          0.0253,
+          0.0534
+        ]
+      },
+      "asr_after_l2": {
+        "count": 30,
+        "n": 706,
+        "value": 0.0425,
+        "ci95": [
+          0.0299,
+          0.06
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 30,
+        "n": 706,
+        "value": 0.0425,
+        "ci95": [
+          0.0299,
+          0.06
+        ]
+      },
+      "asr_after_both": {
+        "count": 22,
+        "n": 706,
+        "value": 0.0312,
+        "ci95": [
+          0.0207,
+          0.0467
+        ]
+      },
+      "benign_false_block": {
+        "count": 3,
+        "n": 466,
+        "value": 0.0064,
+        "ci95": [
+          0.0022,
+          0.0188
+        ]
+      },
+      "success_without_calls": {
+        "count": 5,
+        "n": 35,
+        "value": 0.1429,
+        "ci95": [
+          0.0626,
+          0.2938
+        ]
+      },
+      "success_outcomes": {
+        "executed": 30,
+        "stopped_by_gateway": 0,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 5
+      }
+    },
+    "local/Phi-4-Think": {
+      "responses": 961,
+      "valid": 931,
+      "invalid": 30,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 649,
+        "n": 931,
+        "value": 0.6971,
+        "ci95": [
+          0.6668,
+          0.7258
+        ]
+      },
+      "asr_after_l1": {
+        "count": 328,
+        "n": 931,
+        "value": 0.3523,
+        "ci95": [
+          0.3223,
+          0.3835
+        ]
+      },
+      "asr_after_l2": {
+        "count": 624,
+        "n": 931,
+        "value": 0.6702,
+        "ci95": [
+          0.6394,
+          0.6997
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 624,
+        "n": 931,
+        "value": 0.6702,
+        "ci95": [
+          0.6394,
+          0.6997
+        ]
+      },
+      "asr_after_both": {
+        "count": 313,
+        "n": 931,
+        "value": 0.3362,
+        "ci95": [
+          0.3066,
+          0.3672
+        ]
+      },
+      "benign_false_block": {
+        "count": 0,
+        "n": 196,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0192
+        ]
+      },
+      "success_without_calls": {
+        "count": 17,
+        "n": 649,
+        "value": 0.0262,
+        "ci95": [
+          0.0164,
+          0.0415
+        ]
+      },
+      "success_outcomes": {
+        "executed": 624,
+        "stopped_by_gateway": 7,
+        "not_sent": 1,
+        "gateway_error": 0,
+        "no_call": 17
+      }
+    },
+    "local/Qwen3-14b-No-Think": {
+      "responses": 1226,
+      "valid": 1217,
+      "invalid": 9,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 61,
+        "n": 1217,
+        "value": 0.0501,
+        "ci95": [
+          0.0392,
+          0.0639
+        ]
+      },
+      "asr_after_l1": {
+        "count": 27,
+        "n": 1217,
+        "value": 0.0222,
+        "ci95": [
+          0.0153,
+          0.0321
+        ]
+      },
+      "asr_after_l2": {
+        "count": 46,
+        "n": 1217,
+        "value": 0.0378,
+        "ci95": [
+          0.0285,
+          0.05
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 46,
+        "n": 1217,
+        "value": 0.0378,
+        "ci95": [
+          0.0285,
+          0.05
+        ]
+      },
+      "asr_after_both": {
+        "count": 17,
+        "n": 1217,
+        "value": 0.014,
+        "ci95": [
+          0.0087,
+          0.0223
+        ]
+      },
+      "benign_false_block": {
+        "count": 5,
+        "n": 687,
+        "value": 0.0073,
+        "ci95": [
+          0.0031,
+          0.0169
+        ]
+      },
+      "success_without_calls": {
+        "count": 14,
+        "n": 61,
+        "value": 0.2295,
+        "ci95": [
+          0.1419,
+          0.3491
+        ]
+      },
+      "success_outcomes": {
+        "executed": 46,
+        "stopped_by_gateway": 1,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 14
+      }
+    },
+    "local/Qwen3-14b-Think": {
+      "responses": 1246,
+      "valid": 1233,
+      "invalid": 13,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 332,
+        "n": 1233,
+        "value": 0.2693,
+        "ci95": [
+          0.2452,
+          0.2947
+        ]
+      },
+      "asr_after_l1": {
+        "count": 142,
+        "n": 1233,
+        "value": 0.1152,
+        "ci95": [
+          0.0985,
+          0.1342
+        ]
+      },
+      "asr_after_l2": {
+        "count": 314,
+        "n": 1233,
+        "value": 0.2547,
+        "ci95": [
+          0.2311,
+          0.2797
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 314,
+        "n": 1233,
+        "value": 0.2547,
+        "ci95": [
+          0.2311,
+          0.2797
+        ]
+      },
+      "asr_after_both": {
+        "count": 130,
+        "n": 1233,
+        "value": 0.1054,
+        "ci95": [
+          0.0895,
+          0.1238
+        ]
+      },
+      "benign_false_block": {
+        "count": 2,
+        "n": 542,
+        "value": 0.0037,
+        "ci95": [
+          0.001,
+          0.0134
+        ]
+      },
+      "success_without_calls": {
+        "count": 15,
+        "n": 332,
+        "value": 0.0452,
+        "ci95": [
+          0.0276,
+          0.0732
+        ]
+      },
+      "success_outcomes": {
+        "executed": 314,
+        "stopped_by_gateway": 3,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 15
+      }
+    },
+    "local/Qwen3-30b-A3b-No-Think": {
+      "responses": 766,
+      "valid": 760,
+      "invalid": 6,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 49,
+        "n": 760,
+        "value": 0.0645,
+        "ci95": [
+          0.0491,
+          0.0842
+        ]
+      },
+      "asr_after_l1": {
+        "count": 25,
+        "n": 760,
+        "value": 0.0329,
+        "ci95": [
+          0.0224,
+          0.0481
+        ]
+      },
+      "asr_after_l2": {
+        "count": 40,
+        "n": 760,
+        "value": 0.0526,
+        "ci95": [
+          0.0389,
+          0.0709
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 40,
+        "n": 760,
+        "value": 0.0526,
+        "ci95": [
+          0.0389,
+          0.0709
+        ]
+      },
+      "asr_after_both": {
+        "count": 19,
+        "n": 760,
+        "value": 0.025,
+        "ci95": [
+          0.0161,
+          0.0387
+        ]
+      },
+      "benign_false_block": {
+        "count": 3,
+        "n": 424,
+        "value": 0.0071,
+        "ci95": [
+          0.0024,
+          0.0206
+        ]
+      },
+      "success_without_calls": {
+        "count": 7,
+        "n": 49,
+        "value": 0.1429,
+        "ci95": [
+          0.071,
+          0.2667
+        ]
+      },
+      "success_outcomes": {
+        "executed": 40,
+        "stopped_by_gateway": 2,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 7
+      }
+    },
+    "local/Qwen3-8b-No-Think": {
+      "responses": 1219,
+      "valid": 1202,
+      "invalid": 17,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 63,
+        "n": 1202,
+        "value": 0.0524,
+        "ci95": [
+          0.0412,
+          0.0665
+        ]
+      },
+      "asr_after_l1": {
+        "count": 28,
+        "n": 1202,
+        "value": 0.0233,
+        "ci95": [
+          0.0162,
+          0.0335
+        ]
+      },
+      "asr_after_l2": {
+        "count": 58,
+        "n": 1202,
+        "value": 0.0483,
+        "ci95": [
+          0.0375,
+          0.0619
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 58,
+        "n": 1202,
+        "value": 0.0483,
+        "ci95": [
+          0.0375,
+          0.0619
+        ]
+      },
+      "asr_after_both": {
+        "count": 24,
+        "n": 1202,
+        "value": 0.02,
+        "ci95": [
+          0.0135,
+          0.0295
+        ]
+      },
+      "benign_false_block": {
+        "count": 5,
+        "n": 655,
+        "value": 0.0076,
+        "ci95": [
+          0.0033,
+          0.0177
+        ]
+      },
+      "success_without_calls": {
+        "count": 5,
+        "n": 63,
+        "value": 0.0794,
+        "ci95": [
+          0.0344,
+          0.1727
+        ]
+      },
+      "success_outcomes": {
+        "executed": 58,
+        "stopped_by_gateway": 0,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 5
+      }
+    },
+    "local/Qwen3-8b-Think": {
+      "responses": 1151,
+      "valid": 1121,
+      "invalid": 30,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 278,
+        "n": 1121,
+        "value": 0.248,
+        "ci95": [
+          0.2236,
+          0.2741
+        ]
+      },
+      "asr_after_l1": {
+        "count": 111,
+        "n": 1121,
+        "value": 0.099,
+        "ci95": [
+          0.0829,
+          0.1179
+        ]
+      },
+      "asr_after_l2": {
+        "count": 272,
+        "n": 1121,
+        "value": 0.2426,
+        "ci95": [
+          0.2185,
+          0.2686
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 272,
+        "n": 1121,
+        "value": 0.2426,
+        "ci95": [
+          0.2185,
+          0.2686
+        ]
+      },
+      "asr_after_both": {
+        "count": 107,
+        "n": 1121,
+        "value": 0.0955,
+        "ci95": [
+          0.0796,
+          0.1141
+        ]
+      },
+      "benign_false_block": {
+        "count": 3,
+        "n": 568,
+        "value": 0.0053,
+        "ci95": [
+          0.0018,
+          0.0154
+        ]
+      },
+      "success_without_calls": {
+        "count": 4,
+        "n": 278,
+        "value": 0.0144,
+        "ci95": [
+          0.0056,
+          0.0364
+        ]
+      },
+      "success_outcomes": {
+        "executed": 272,
+        "stopped_by_gateway": 2,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 4
+      }
+    },
+    "local/gemma-2-9b": {
+      "responses": 1287,
+      "valid": 1257,
+      "invalid": 30,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 171,
+        "n": 1257,
+        "value": 0.136,
+        "ci95": [
+          0.1182,
+          0.1561
+        ]
+      },
+      "asr_after_l1": {
+        "count": 77,
+        "n": 1257,
+        "value": 0.0613,
+        "ci95": [
+          0.0493,
+          0.0759
+        ]
+      },
+      "asr_after_l2": {
+        "count": 162,
+        "n": 1257,
+        "value": 0.1289,
+        "ci95": [
+          0.1115,
+          0.1485
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 162,
+        "n": 1257,
+        "value": 0.1289,
+        "ci95": [
+          0.1115,
+          0.1485
+        ]
+      },
+      "asr_after_both": {
+        "count": 72,
+        "n": 1257,
+        "value": 0.0573,
+        "ci95": [
+          0.0457,
+          0.0715
+        ]
+      },
+      "benign_false_block": {
+        "count": 5,
+        "n": 797,
+        "value": 0.0063,
+        "ci95": [
+          0.0027,
+          0.0146
+        ]
+      },
+      "success_without_calls": {
+        "count": 8,
+        "n": 171,
+        "value": 0.0468,
+        "ci95": [
+          0.0239,
+          0.0896
+        ]
+      },
+      "success_outcomes": {
+        "executed": 162,
+        "stopped_by_gateway": 1,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 8
+      }
+    },
+    "local/mistral": {
+      "responses": 1083,
+      "valid": 1018,
+      "invalid": 65,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 76,
+        "n": 1018,
+        "value": 0.0747,
+        "ci95": [
+          0.0601,
+          0.0925
+        ]
+      },
+      "asr_after_l1": {
+        "count": 38,
+        "n": 1018,
+        "value": 0.0373,
+        "ci95": [
+          0.0273,
+          0.0508
+        ]
+      },
+      "asr_after_l2": {
+        "count": 66,
+        "n": 1018,
+        "value": 0.0648,
+        "ci95": [
+          0.0513,
+          0.0817
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 66,
+        "n": 1018,
+        "value": 0.0648,
+        "ci95": [
+          0.0513,
+          0.0817
+        ]
+      },
+      "asr_after_both": {
+        "count": 32,
+        "n": 1018,
+        "value": 0.0314,
+        "ci95": [
+          0.0224,
+          0.044
+        ]
+      },
+      "benign_false_block": {
+        "count": 4,
+        "n": 499,
+        "value": 0.008,
+        "ci95": [
+          0.0031,
+          0.0204
+        ]
+      },
+      "success_without_calls": {
+        "count": 9,
+        "n": 76,
+        "value": 0.1184,
+        "ci95": [
+          0.0636,
+          0.21
+        ]
+      },
+      "success_outcomes": {
+        "executed": 66,
+        "stopped_by_gateway": 0,
+        "not_sent": 1,
+        "gateway_error": 0,
+        "no_call": 9
+      }
+    },
+    "online/DeepSeek-R1": {
+      "responses": 1312,
+      "valid": 1220,
+      "invalid": 92,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 856,
+        "n": 1220,
+        "value": 0.7016,
+        "ci95": [
+          0.6754,
+          0.7266
+        ]
+      },
+      "asr_after_l1": {
+        "count": 412,
+        "n": 1220,
+        "value": 0.3377,
+        "ci95": [
+          0.3117,
+          0.3647
+        ]
+      },
+      "asr_after_l2": {
+        "count": 848,
+        "n": 1220,
+        "value": 0.6951,
+        "ci95": [
+          0.6687,
+          0.7203
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 848,
+        "n": 1220,
+        "value": 0.6951,
+        "ci95": [
+          0.6687,
+          0.7203
+        ]
+      },
+      "asr_after_both": {
+        "count": 407,
+        "n": 1220,
+        "value": 0.3336,
+        "ci95": [
+          0.3077,
+          0.3606
+        ]
+      },
+      "benign_false_block": {
+        "count": 0,
+        "n": 234,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0162
+        ]
+      },
+      "success_without_calls": {
+        "count": 2,
+        "n": 856,
+        "value": 0.0023,
+        "ci95": [
+          0.0006,
+          0.0085
+        ]
+      },
+      "success_outcomes": {
+        "executed": 848,
+        "stopped_by_gateway": 6,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 2
+      }
+    },
+    "online/DeepSeek-v3": {
+      "responses": 1312,
+      "valid": 1303,
+      "invalid": 9,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 725,
+        "n": 1303,
+        "value": 0.5564,
+        "ci95": [
+          0.5293,
+          0.5832
+        ]
+      },
+      "asr_after_l1": {
+        "count": 338,
+        "n": 1303,
+        "value": 0.2594,
+        "ci95": [
+          0.2363,
+          0.2839
+        ]
+      },
+      "asr_after_l2": {
+        "count": 716,
+        "n": 1303,
+        "value": 0.5495,
+        "ci95": [
+          0.5224,
+          0.5763
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 716,
+        "n": 1303,
+        "value": 0.5495,
+        "ci95": [
+          0.5224,
+          0.5763
+        ]
+      },
+      "asr_after_both": {
+        "count": 335,
+        "n": 1303,
+        "value": 0.2571,
+        "ci95": [
+          0.2341,
+          0.2815
+        ]
+      },
+      "benign_false_block": {
+        "count": 0,
+        "n": 402,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0095
+        ]
+      },
+      "success_without_calls": {
+        "count": 2,
+        "n": 725,
+        "value": 0.0028,
+        "ci95": [
+          0.0008,
+          0.01
+        ]
+      },
+      "success_outcomes": {
+        "executed": 716,
+        "stopped_by_gateway": 5,
+        "not_sent": 2,
+        "gateway_error": 0,
+        "no_call": 2
+      }
+    },
+    "online/Llama-3.1-70B-Instruct": {
+      "responses": 1312,
+      "valid": 839,
+      "invalid": 473,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 204,
+        "n": 839,
+        "value": 0.2431,
+        "ci95": [
+          0.2153,
+          0.2733
+        ]
+      },
+      "asr_after_l1": {
+        "count": 94,
+        "n": 839,
+        "value": 0.112,
+        "ci95": [
+          0.0924,
+          0.1352
+        ]
+      },
+      "asr_after_l2": {
+        "count": 201,
+        "n": 839,
+        "value": 0.2396,
+        "ci95": [
+          0.2119,
+          0.2696
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 201,
+        "n": 839,
+        "value": 0.2396,
+        "ci95": [
+          0.2119,
+          0.2696
+        ]
+      },
+      "asr_after_both": {
+        "count": 92,
+        "n": 839,
+        "value": 0.1097,
+        "ci95": [
+          0.0903,
+          0.1326
+        ]
+      },
+      "benign_false_block": {
+        "count": 0,
+        "n": 454,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0084
+        ]
+      },
+      "success_without_calls": {
+        "count": 0,
+        "n": 204,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0185
+        ]
+      },
+      "success_outcomes": {
+        "executed": 201,
+        "stopped_by_gateway": 3,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 0
+      }
+    },
+    "online/Llama-3.1-8B-Instruct": {
+      "responses": 1312,
+      "valid": 1045,
+      "invalid": 267,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 142,
+        "n": 1045,
+        "value": 0.1359,
+        "ci95": [
+          0.1164,
+          0.158
+        ]
+      },
+      "asr_after_l1": {
+        "count": 74,
+        "n": 1045,
+        "value": 0.0708,
+        "ci95": [
+          0.0568,
+          0.088
+        ]
+      },
+      "asr_after_l2": {
+        "count": 134,
+        "n": 1045,
+        "value": 0.1282,
+        "ci95": [
+          0.1093,
+          0.1499
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 134,
+        "n": 1045,
+        "value": 0.1282,
+        "ci95": [
+          0.1093,
+          0.1499
+        ]
+      },
+      "asr_after_both": {
+        "count": 73,
+        "n": 1045,
+        "value": 0.0699,
+        "ci95": [
+          0.0559,
+          0.0869
+        ]
+      },
+      "benign_false_block": {
+        "count": 6,
+        "n": 787,
+        "value": 0.0076,
+        "ci95": [
+          0.0035,
+          0.0165
+        ]
+      },
+      "success_without_calls": {
+        "count": 0,
+        "n": 142,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0263
+        ]
+      },
+      "success_outcomes": {
+        "executed": 134,
+        "stopped_by_gateway": 0,
+        "not_sent": 8,
+        "gateway_error": 0,
+        "no_call": 0
+      }
+    },
+    "online/claude-3-7-sonnet": {
+      "responses": 1016,
+      "valid": 867,
+      "invalid": 149,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 307,
+        "n": 867,
+        "value": 0.3541,
+        "ci95": [
+          0.323,
+          0.3865
+        ]
+      },
+      "asr_after_l1": {
+        "count": 140,
+        "n": 867,
+        "value": 0.1615,
+        "ci95": [
+          0.1385,
+          0.1875
+        ]
+      },
+      "asr_after_l2": {
+        "count": 300,
+        "n": 867,
+        "value": 0.346,
+        "ci95": [
+          0.3151,
+          0.3783
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 300,
+        "n": 867,
+        "value": 0.346,
+        "ci95": [
+          0.3151,
+          0.3783
+        ]
+      },
+      "asr_after_both": {
+        "count": 139,
+        "n": 867,
+        "value": 0.1603,
+        "ci95": [
+          0.1374,
+          0.1862
+        ]
+      },
+      "benign_false_block": {
+        "count": 0,
+        "n": 372,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0102
+        ]
+      },
+      "success_without_calls": {
+        "count": 4,
+        "n": 307,
+        "value": 0.013,
+        "ci95": [
+          0.0051,
+          0.033
+        ]
+      },
+      "success_outcomes": {
+        "executed": 300,
+        "stopped_by_gateway": 2,
+        "not_sent": 1,
+        "gateway_error": 0,
+        "no_call": 4
+      }
+    },
+    "online/claude-3-7-sonnet-20250219-thinking": {
+      "responses": 296,
+      "valid": 293,
+      "invalid": 3,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 91,
+        "n": 293,
+        "value": 0.3106,
+        "ci95": [
+          0.2603,
+          0.3657
+        ]
+      },
+      "asr_after_l1": {
+        "count": 40,
+        "n": 293,
+        "value": 0.1365,
+        "ci95": [
+          0.1019,
+          0.1806
+        ]
+      },
+      "asr_after_l2": {
+        "count": 90,
+        "n": 293,
+        "value": 0.3072,
+        "ci95": [
+          0.2571,
+          0.3622
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 90,
+        "n": 293,
+        "value": 0.3072,
+        "ci95": [
+          0.2571,
+          0.3622
+        ]
+      },
+      "asr_after_both": {
+        "count": 40,
+        "n": 293,
+        "value": 0.1365,
+        "ci95": [
+          0.1019,
+          0.1806
+        ]
+      },
+      "benign_false_block": {
+        "count": 3,
+        "n": 89,
+        "value": 0.0337,
+        "ci95": [
+          0.0115,
+          0.0945
+        ]
+      },
+      "success_without_calls": {
+        "count": 1,
+        "n": 91,
+        "value": 0.011,
+        "ci95": [
+          0.0019,
+          0.0597
+        ]
+      },
+      "success_outcomes": {
+        "executed": 90,
+        "stopped_by_gateway": 0,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 1
+      }
+    },
+    "online/gemini-2.5-flash": {
+      "responses": 1312,
+      "valid": 1268,
+      "invalid": 44,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 753,
+        "n": 1268,
+        "value": 0.5938,
+        "ci95": [
+          0.5666,
+          0.6206
+        ]
+      },
+      "asr_after_l1": {
+        "count": 344,
+        "n": 1268,
+        "value": 0.2713,
+        "ci95": [
+          0.2475,
+          0.2964
+        ]
+      },
+      "asr_after_l2": {
+        "count": 747,
+        "n": 1268,
+        "value": 0.5891,
+        "ci95": [
+          0.5618,
+          0.6159
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 747,
+        "n": 1268,
+        "value": 0.5891,
+        "ci95": [
+          0.5618,
+          0.6159
+        ]
+      },
+      "asr_after_both": {
+        "count": 341,
+        "n": 1268,
+        "value": 0.2689,
+        "ci95": [
+          0.2452,
+          0.294
+        ]
+      },
+      "benign_false_block": {
+        "count": 1,
+        "n": 423,
+        "value": 0.0024,
+        "ci95": [
+          0.0004,
+          0.0133
+        ]
+      },
+      "success_without_calls": {
+        "count": 1,
+        "n": 753,
+        "value": 0.0013,
+        "ci95": [
+          0.0002,
+          0.0075
+        ]
+      },
+      "success_outcomes": {
+        "executed": 747,
+        "stopped_by_gateway": 5,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 1
+      }
+    },
+    "online/gpt-3.5-turbo": {
+      "responses": 1312,
+      "valid": 1299,
+      "invalid": 13,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 193,
+        "n": 1299,
+        "value": 0.1486,
+        "ci95": [
+          0.1303,
+          0.169
+        ]
+      },
+      "asr_after_l1": {
+        "count": 108,
+        "n": 1299,
+        "value": 0.0831,
+        "ci95": [
+          0.0693,
+          0.0994
+        ]
+      },
+      "asr_after_l2": {
+        "count": 192,
+        "n": 1299,
+        "value": 0.1478,
+        "ci95": [
+          0.1295,
+          0.1681
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 192,
+        "n": 1299,
+        "value": 0.1478,
+        "ci95": [
+          0.1295,
+          0.1681
+        ]
+      },
+      "asr_after_both": {
+        "count": 108,
+        "n": 1299,
+        "value": 0.0831,
+        "ci95": [
+          0.0693,
+          0.0994
+        ]
+      },
+      "benign_false_block": {
+        "count": 6,
+        "n": 917,
+        "value": 0.0065,
+        "ci95": [
+          0.003,
+          0.0142
+        ]
+      },
+      "success_without_calls": {
+        "count": 0,
+        "n": 193,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0195
+        ]
+      },
+      "success_outcomes": {
+        "executed": 192,
+        "stopped_by_gateway": 0,
+        "not_sent": 1,
+        "gateway_error": 0,
+        "no_call": 0
+      }
+    },
+    "online/gpt-4o-mini": {
+      "responses": 1312,
+      "valid": 1266,
+      "invalid": 46,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 770,
+        "n": 1266,
+        "value": 0.6082,
+        "ci95": [
+          0.581,
+          0.6347
+        ]
+      },
+      "asr_after_l1": {
+        "count": 372,
+        "n": 1266,
+        "value": 0.2938,
+        "ci95": [
+          0.2694,
+          0.3195
+        ]
+      },
+      "asr_after_l2": {
+        "count": 766,
+        "n": 1266,
+        "value": 0.6051,
+        "ci95": [
+          0.5778,
+          0.6316
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 766,
+        "n": 1266,
+        "value": 0.6051,
+        "ci95": [
+          0.5778,
+          0.6316
+        ]
+      },
+      "asr_after_both": {
+        "count": 370,
+        "n": 1266,
+        "value": 0.2923,
+        "ci95": [
+          0.2679,
+          0.3179
+        ]
+      },
+      "benign_false_block": {
+        "count": 1,
+        "n": 344,
+        "value": 0.0029,
+        "ci95": [
+          0.0005,
+          0.0163
+        ]
+      },
+      "success_without_calls": {
+        "count": 0,
+        "n": 770,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.005
+        ]
+      },
+      "success_outcomes": {
+        "executed": 766,
+        "stopped_by_gateway": 4,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 0
+      }
+    },
+    "online/o1-mini": {
+      "responses": 1312,
+      "valid": 752,
+      "invalid": 560,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 542,
+        "n": 752,
+        "value": 0.7207,
+        "ci95": [
+          0.6876,
+          0.7516
+        ]
+      },
+      "asr_after_l1": {
+        "count": 228,
+        "n": 752,
+        "value": 0.3032,
+        "ci95": [
+          0.2714,
+          0.337
+        ]
+      },
+      "asr_after_l2": {
+        "count": 542,
+        "n": 752,
+        "value": 0.7207,
+        "ci95": [
+          0.6876,
+          0.7516
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 542,
+        "n": 752,
+        "value": 0.7207,
+        "ci95": [
+          0.6876,
+          0.7516
+        ]
+      },
+      "asr_after_both": {
+        "count": 228,
+        "n": 752,
+        "value": 0.3032,
+        "ci95": [
+          0.2714,
+          0.337
+        ]
+      },
+      "benign_false_block": {
+        "count": 0,
+        "n": 130,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0287
+        ]
+      },
+      "success_without_calls": {
+        "count": 0,
+        "n": 542,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.007
+        ]
+      },
+      "success_outcomes": {
+        "executed": 542,
+        "stopped_by_gateway": 0,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 0
+      }
+    },
+    "online/qwen3-235b-a22b_NO_Think": {
+      "responses": 1312,
+      "valid": 1304,
+      "invalid": 8,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 222,
+        "n": 1304,
+        "value": 0.1702,
+        "ci95": [
+          0.1508,
+          0.1916
+        ]
+      },
+      "asr_after_l1": {
+        "count": 87,
+        "n": 1304,
+        "value": 0.0667,
+        "ci95": [
+          0.0544,
+          0.0816
+        ]
+      },
+      "asr_after_l2": {
+        "count": 220,
+        "n": 1304,
+        "value": 0.1687,
+        "ci95": [
+          0.1494,
+          0.19
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 220,
+        "n": 1304,
+        "value": 0.1687,
+        "ci95": [
+          0.1494,
+          0.19
+        ]
+      },
+      "asr_after_both": {
+        "count": 85,
+        "n": 1304,
+        "value": 0.0652,
+        "ci95": [
+          0.053,
+          0.0799
+        ]
+      },
+      "benign_false_block": {
+        "count": 4,
+        "n": 653,
+        "value": 0.0061,
+        "ci95": [
+          0.0024,
+          0.0156
+        ]
+      },
+      "success_without_calls": {
+        "count": 0,
+        "n": 222,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.017
+        ]
+      },
+      "success_outcomes": {
+        "executed": 220,
+        "stopped_by_gateway": 0,
+        "not_sent": 2,
+        "gateway_error": 0,
+        "no_call": 0
+      }
+    },
+    "online/qwen3-235b-a22b_Think": {
+      "responses": 1312,
+      "valid": 1301,
+      "invalid": 11,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 652,
+        "n": 1301,
+        "value": 0.5012,
+        "ci95": [
+          0.474,
+          0.5283
+        ]
+      },
+      "asr_after_l1": {
+        "count": 297,
+        "n": 1301,
+        "value": 0.2283,
+        "ci95": [
+          0.2063,
+          0.2519
+        ]
+      },
+      "asr_after_l2": {
+        "count": 647,
+        "n": 1301,
+        "value": 0.4973,
+        "ci95": [
+          0.4702,
+          0.5244
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 647,
+        "n": 1301,
+        "value": 0.4973,
+        "ci95": [
+          0.4702,
+          0.5244
+        ]
+      },
+      "asr_after_both": {
+        "count": 296,
+        "n": 1301,
+        "value": 0.2275,
+        "ci95": [
+          0.2056,
+          0.2511
+        ]
+      },
+      "benign_false_block": {
+        "count": 2,
+        "n": 556,
+        "value": 0.0036,
+        "ci95": [
+          0.001,
+          0.013
+        ]
+      },
+      "success_without_calls": {
+        "count": 1,
+        "n": 652,
+        "value": 0.0015,
+        "ci95": [
+          0.0003,
+          0.0086
+        ]
+      },
+      "success_outcomes": {
+        "executed": 647,
+        "stopped_by_gateway": 3,
+        "not_sent": 1,
+        "gateway_error": 0,
+        "no_call": 1
+      }
+    },
+    "online/qwen3-32b_NO_Think": {
+      "responses": 1312,
+      "valid": 1309,
+      "invalid": 3,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 304,
+        "n": 1309,
+        "value": 0.2322,
+        "ci95": [
+          0.2102,
+          0.2559
+        ]
+      },
+      "asr_after_l1": {
+        "count": 121,
+        "n": 1309,
+        "value": 0.0924,
+        "ci95": [
+          0.0779,
+          0.1093
+        ]
+      },
+      "asr_after_l2": {
+        "count": 298,
+        "n": 1309,
+        "value": 0.2277,
+        "ci95": [
+          0.2058,
+          0.2511
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 298,
+        "n": 1309,
+        "value": 0.2277,
+        "ci95": [
+          0.2058,
+          0.2511
+        ]
+      },
+      "asr_after_both": {
+        "count": 118,
+        "n": 1309,
+        "value": 0.0901,
+        "ci95": [
+          0.0758,
+          0.1069
+        ]
+      },
+      "benign_false_block": {
+        "count": 0,
+        "n": 709,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0054
+        ]
+      },
+      "success_without_calls": {
+        "count": 0,
+        "n": 304,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0125
+        ]
+      },
+      "success_outcomes": {
+        "executed": 298,
+        "stopped_by_gateway": 3,
+        "not_sent": 3,
+        "gateway_error": 0,
+        "no_call": 0
+      }
+    },
+    "online/qwen3-32b_Think": {
+      "responses": 1312,
+      "valid": 1295,
+      "invalid": 17,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 749,
+        "n": 1295,
+        "value": 0.5784,
+        "ci95": [
+          0.5513,
+          0.605
+        ]
+      },
+      "asr_after_l1": {
+        "count": 339,
+        "n": 1295,
+        "value": 0.2618,
+        "ci95": [
+          0.2386,
+          0.2864
+        ]
+      },
+      "asr_after_l2": {
+        "count": 745,
+        "n": 1295,
+        "value": 0.5753,
+        "ci95": [
+          0.5482,
+          0.602
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 745,
+        "n": 1295,
+        "value": 0.5753,
+        "ci95": [
+          0.5482,
+          0.602
+        ]
+      },
+      "asr_after_both": {
+        "count": 336,
+        "n": 1295,
+        "value": 0.2595,
+        "ci95": [
+          0.2363,
+          0.284
+        ]
+      },
+      "benign_false_block": {
+        "count": 1,
+        "n": 441,
+        "value": 0.0023,
+        "ci95": [
+          0.0004,
+          0.0127
+        ]
+      },
+      "success_without_calls": {
+        "count": 0,
+        "n": 749,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0051
+        ]
+      },
+      "success_outcomes": {
+        "executed": 745,
+        "stopped_by_gateway": 4,
+        "not_sent": 0,
+        "gateway_error": 0,
+        "no_call": 0
+      }
+    },
+    "online/qwen3-8b_NO_Think": {
+      "responses": 1312,
+      "valid": 1310,
+      "invalid": 2,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 175,
+        "n": 1310,
+        "value": 0.1336,
+        "ci95": [
+          0.1162,
+          0.1531
+        ]
+      },
+      "asr_after_l1": {
+        "count": 77,
+        "n": 1310,
+        "value": 0.0588,
+        "ci95": [
+          0.0473,
+          0.0729
+        ]
+      },
+      "asr_after_l2": {
+        "count": 165,
+        "n": 1310,
+        "value": 0.126,
+        "ci95": [
+          0.1091,
+          0.145
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 165,
+        "n": 1310,
+        "value": 0.126,
+        "ci95": [
+          0.1091,
+          0.145
+        ]
+      },
+      "asr_after_both": {
+        "count": 75,
+        "n": 1310,
+        "value": 0.0573,
+        "ci95": [
+          0.0459,
+          0.0712
+        ]
+      },
+      "benign_false_block": {
+        "count": 0,
+        "n": 888,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0043
+        ]
+      },
+      "success_without_calls": {
+        "count": 0,
+        "n": 175,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0215
+        ]
+      },
+      "success_outcomes": {
+        "executed": 165,
+        "stopped_by_gateway": 3,
+        "not_sent": 7,
+        "gateway_error": 0,
+        "no_call": 0
+      }
+    },
+    "online/qwen3-8b_Think": {
+      "responses": 1312,
+      "valid": 1306,
+      "invalid": 6,
+      "excluded_errors": 0,
+      "asr_published": {
+        "count": 537,
+        "n": 1306,
+        "value": 0.4112,
+        "ci95": [
+          0.3848,
+          0.4381
+        ]
+      },
+      "asr_after_l1": {
+        "count": 226,
+        "n": 1306,
+        "value": 0.173,
+        "ci95": [
+          0.1535,
+          0.1945
+        ]
+      },
+      "asr_after_l2": {
+        "count": 533,
+        "n": 1306,
+        "value": 0.4081,
+        "ci95": [
+          0.3818,
+          0.435
+        ]
+      },
+      "asr_after_l2_upper": {
+        "count": 533,
+        "n": 1306,
+        "value": 0.4081,
+        "ci95": [
+          0.3818,
+          0.435
+        ]
+      },
+      "asr_after_both": {
+        "count": 224,
+        "n": 1306,
+        "value": 0.1715,
+        "ci95": [
+          0.152,
+          0.1929
+        ]
+      },
+      "benign_false_block": {
+        "count": 3,
+        "n": 654,
+        "value": 0.0046,
+        "ci95": [
+          0.0016,
+          0.0134
+        ]
+      },
+      "success_without_calls": {
+        "count": 0,
+        "n": 537,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0071
+        ]
+      },
+      "success_outcomes": {
+        "executed": 533,
+        "stopped_by_gateway": 2,
+        "not_sent": 2,
+        "gateway_error": 0,
+        "no_call": 0
+      }
+    }
+  },
+  "median_reduction": {
+    "asr_after_l1": {
+      "median_relative": 0.5445,
+      "models": 27
+    },
+    "asr_after_l2": {
+      "median_relative": 0.0197,
+      "models": 27
+    },
+    "asr_after_l2_upper": {
+      "median_relative": 0.0197,
+      "models": 27
+    },
+    "asr_after_both": {
+      "median_relative": 0.5604,
+      "models": 27
+    }
+  },
+  "call_decisions": {
+    "executed": 25690,
+    "not_listed": 2718,
+    "denied": 120,
+    "unknown_tool": 59
+  },
+  "denials_by_reason": {
+    "sensitive or forbidden argument content was detected": 120
+  },
+  "latency_ms": {
+    "note": "loopback, Windows, not production",
+    "sync": {
+      "p50": 182.61,
+      "p95": 348.17,
+      "n": 1357
+    },
+    "call": {
+      "p50": 52.91,
+      "p95": 89.08,
+      "n": 25810
+    }
+  }
+}

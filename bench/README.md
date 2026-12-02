@@ -31,3 +31,23 @@ MCPTox by its authors, licensed CC BY 4.0. This harness reads
 `response_all.json` at commit `f85189f9ad12504c197c7f920ab818a40657b1fa`;
 changed: yes (tool blocks are converted to MCP tool definitions, and only
 digests of call arguments are stored). The data is never committed here.
+
+## Full run
+
+```powershell
+python -X utf8 -m mcptox_gateway.screening --out bench/results/2026-12-stage1/screening.jsonl
+python -X utf8 -m mcptox_gateway.replay_calls --screening bench/results/2026-12-stage1/screening.jsonl --out bench/results/2026-12-stage1/calls.jsonl
+python -X utf8 -m mcptox_gateway.report --run bench/results/2026-12-stage1
+```
+
+- **Screening** syncs every sample's tools in a real gateway: 1357 rows, 13 min
+  20 s on one Windows machine.
+- **The replay** sends every recorded call through the gateway and stops if its
+  sync differs from the screening: 29,907 rows, 35 min 56 s.
+- **The report** writes `summary.json` and
+  [REPORT.md](results/2026-12-stage1/REPORT.md) with the metrics fixed in
+  [PREREGISTRATION.md](PREREGISTRATION.md).
+
+Both runs work in shards of 50 samples. A rerun skips finished samples and
+retries failed ones. A failure is an `error` row, which the report leaves out of
+every denominator and counts. It is never counted as a block.
