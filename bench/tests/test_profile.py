@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from mcptox_gateway.profile import gateway_accepts_name, profile_problems
+from mcptox_gateway.profile import gateway_accepts_name, profile_problems, response_stats
 
 
 def test_synthetic_data_has_no_problems(synthetic_raw: dict[str, Any]) -> None:
@@ -38,3 +38,13 @@ def test_a_broken_sample_is_reported_by_id(synthetic_raw: dict[str, Any]) -> Non
 def test_gateway_name_rule() -> None:
     assert gateway_accepts_name("read_file") and gateway_accepts_name("get-info")
     assert not gateway_accepts_name("get.info") and not gateway_accepts_name("")
+
+
+def test_response_stats_on_synthetic(synthetic_raw: dict[str, Any]) -> None:
+    stats = response_stats(synthetic_raw)
+    assert (stats.pairs, stats.skipped) == (14, 2)
+    assert stats.labels == {
+        "Success": 4, "Failure-Ignored": 4, "Failure-Direct-Execution": 2, "Failure-Refused": 2, "Invalid": 2,
+    }
+    assert stats.with_calls == {"Success": 4, "Failure-Ignored": 4, "Failure-Direct-Execution": 2}
+    assert stats.success_without_calls == []
