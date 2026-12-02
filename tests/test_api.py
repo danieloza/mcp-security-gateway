@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from mcp_security_gateway import __version__
+from mcp_security_gateway import __version__, config
 from mcp_security_gateway.main import create_app
 from mcp_security_gateway.repository import SQLiteRepository
 from mcp_security_gateway.security import hash_secret, is_forbidden_destination
@@ -405,6 +405,60 @@ def test_rate_limit_store_does_not_retain_raw_api_key(tmp_path: Path) -> None:
     client.post("/requests", headers=OPERATOR, json=request_payload())
     assert rates.counts
     assert all("msg-ops-demo" not in key for key in rates.counts)
+
+
+def call_kb_search(client: TestClient, call_id: str) -> dict[str, object]:
+    response = client.post(
+        "/mcp",
+        headers={**OPERATOR, "Mcp-Method": "tools/call", "Mcp-Name": "kb.search"},
+        json={
+            "jsonrpc": "2.0",
+            "id": call_id,
+            "method": "tools/call",
+            "params": {
+                "name": "kb.search",
+                "arguments": {"query": "approval manifest"},
+                "_meta": {"gateway/justification": "Retrieve the approved security runbook before execution."},
+            },
+        },
+    )
+    assert response.status_code == 200
+    return response.json()["result"]["structuredContent"]
+
+
+def rate_limit_trace(client: TestClient, request_id: str) -> dict[str, object]:
+    request = client.get(f"/requests/{request_id}", headers=OPERATOR).json()
+    return next(item for item in json.loads(request["policy_trace"]) if item["control"] == "rate_limit")
+
+
+def test_rate_limit_per_minute_defaults_to_five(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("MSG_RATE_LIMIT_PER_MINUTE", raising=False)
+    assert config.rate_limit_per_minute() == 5
+
+
+@pytest.mark.parametrize("raw, expected", [("0", 1), ("200", 200), ("99999", 10_000)])
+def test_rate_limit_per_minute_is_bounded(monkeypatch: pytest.MonkeyPatch, raw: str, expected: int) -> None:
+    monkeypatch.setenv("MSG_RATE_LIMIT_PER_MINUTE", raw)
+    assert config.rate_limit_per_minute() == expected
+
+
+def test_sixth_call_in_a_minute_is_denied_by_default(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("MSG_RATE_LIMIT_PER_MINUTE", raising=False)
+    client, _, _ = make_client(tmp_path)
+    results = [call_kb_search(client, f"rate-{n}") for n in range(1, 7)]
+    assert [item["status"] for item in results[:5]] == ["executed"] * 5
+    assert results[5]["status"] == "denied"
+    trace = rate_limit_trace(client, str(results[5]["requestId"]))
+    assert trace == {"control": "rate_limit", "result": "failed", "evidence": "6/5"}
+
+
+def test_raised_rate_limit_lets_the_sixth_call_through(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MSG_RATE_LIMIT_PER_MINUTE", "100")
+    client, _, _ = make_client(tmp_path)
+    results = [call_kb_search(client, f"rate-{n}") for n in range(1, 7)]
+    assert results[5]["status"] == "executed"
+    trace = rate_limit_trace(client, str(results[5]["requestId"]))
+    assert trace == {"control": "rate_limit", "result": "passed", "evidence": "6/100"}
 
 
 def test_cross_tenant_request_lookup_is_hidden(tmp_path: Path) -> None:

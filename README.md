@@ -607,6 +607,10 @@ the agent sees it, as for any upstream. The scheduled reset clears the gateway
 but not the retrieval server's traces, which hold the questions asked; those go
 when the container restarts.
 
+**The gateway's own rate limit** is 5 tool calls a minute per user in an
+organization. `MSG_RATE_LIMIT_PER_MINUTE` changes it, from 1 to 10,000; it is
+read on every call.
+
 **Sandbox mode adds these limits to the gateway's own:**
 - **Per address:** 120 requests a minute per client address
   (`MSG_SANDBOX_IP_LIMIT_PER_MINUTE`).

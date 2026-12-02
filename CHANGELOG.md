@@ -4,6 +4,13 @@ Significant changes to the MCP Security Gateway are documented here.
 
 ## [Unreleased]
 
+### Configurable rate limit
+
+- **`MSG_RATE_LIMIT_PER_MINUTE` sets the per-user call limit,** from 1 to
+  10,000; the default stays 5 a minute. It was fixed at 5, which made a
+  benchmark replay of thousands of calls impossible. Tests pin the default
+  (the sixth call in a minute is denied, evidence `6/5`) and a raised limit.
+
 ### A real retrieval upstream in the sandbox
 
 - **The sandbox runs a second upstream, the Danex retrieval server** from
