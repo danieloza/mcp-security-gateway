@@ -8,3 +8,6 @@ build/
 dist/
 output/
 docs/LINKEDIN_POST*.md
+bench/.venv/
+bench/.cache/
+bench/**/*.egg-info/

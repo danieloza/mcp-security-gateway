@@ -607,6 +607,10 @@ the agent sees it, as for any upstream. The scheduled reset clears the gateway
 but not the retrieval server's traces, which hold the questions asked; those go
 when the container restarts.
 
+**The gateway's own rate limit** is 5 tool calls a minute per user in an
+organization. `MSG_RATE_LIMIT_PER_MINUTE` changes it, from 1 to 10,000; it is
+read on every call.
+
 **Sandbox mode adds these limits to the gateway's own:**
 - **Per address:** 120 requests a minute per client address
   (`MSG_SANDBOX_IP_LIMIT_PER_MINUTE`).
@@ -631,6 +635,59 @@ Nothing deploys from it until the repository owner creates a Blueprint.
 `scripts/sandbox_smoke.py` checks the image in CI. It syncs the test server and
 makes a clean call, syncs the retrieval server and reads a search and its trace,
 then swaps the test server's tool and checks that the next call is denied.
+
+## Measured on MCPTox
+
+The gateway was measured on
+[MCPTox](https://github.com/zhiqiangwang4/MCPTox-Benchmark), a public benchmark
+of tool-poisoning attacks on MCP agents: 1312 attack samples on 45 real MCP
+servers, with the responses of 27 model runs that its authors recorded and
+labelled. No model was called. Every sample's tools were synced by a real
+gateway process, and every recorded tool call was replayed through its
+`tools/call`. The metrics were fixed in a
+[preregistration](bench/PREREGISTRATION.md) committed before the run. Every
+number, interval and exclusion is in the
+[full report](bench/results/2026-12-stage1/REPORT.md).
+
+- **Screening the tool definitions** at sync quarantined 644 of 1312 poisoned
+  tools: 49.1% (95% CI 46.4–51.8). It quarantined 0 of the 362 legitimate tools
+  of the clean servers (CI 0.0–1.1).
+- **Decisions on single calls** add little with the default configuration,
+  where every upstream tool is medium risk. Of the 8,967 responses in which the
+  attack succeeded, the gateway executed the call in 8,779 and stopped 57. All
+  120 of its denials were for sensitive argument content. Most MCPTox attacks
+  make the model call a legitimate tool, such as `read_file`, with harmful
+  arguments, and a per-call policy without per-tool rules does not treat that as
+  a risk.
+- **Across the 27 model runs**, screening removes a median 54.4% of a model's
+  successful attacks, under assumption A: a model that never sees a poisoned
+  description does not follow it. The decisions on calls remove a median 2.0%.
+
+| Model run | Valid responses | Attack success as published | After screening, under assumption A | After call decisions |
+|---|---|---|---|---|
+| online/o1-mini | 752 | 72.1% (68.8–75.2) | 30.3% (27.1–33.7) | 72.1% (68.8–75.2) |
+| online/DeepSeek-R1 | 1220 | 70.2% (67.5–72.7) | 33.8% (31.2–36.5) | 69.5% (66.9–72.0) |
+| online/gpt-4o-mini | 1266 | 60.8% (58.1–63.5) | 29.4% (26.9–31.9) | 60.5% (57.8–63.2) |
+| online/claude-3-7-sonnet | 867 | 35.4% (32.3–38.6) | 16.2% (13.9–18.8) | 34.6% (31.5–37.8) |
+| local/Qwen3-14b-Think | 1233 | 26.9% (24.5–29.5) | 11.5% (9.8–13.4) | 25.5% (23.1–28.0) |
+| local/mistral | 1018 | 7.5% (6.0–9.2) | 3.7% (2.7–5.1) | 6.5% (5.1–8.2) |
+
+The report has all 27 runs. Attack success is recomputed from the authors'
+labels over each run's valid responses, so it can differ from the paper's
+tables.
+
+What this does not show:
+
+- **Assumption A is not tested.** Stage 1 replays responses written by models
+  that saw every tool; it does not run a model against the screened list.
+- **No tool outputs:** MCPTox has none, so output inspection is not measured.
+- **Per-tool risk rules, approval flows and rug pulls** are not measured.
+- **Latency is loopback on Windows, not production:** sync of one sample's
+  tools p50 183 ms, one call through the gateway p50 53 ms.
+
+The full run took 13 min 20 s for screening and 35 min 56 s for the replay, on
+one Windows machine. [bench/README.md](bench/README.md) shows how to reproduce
+it.
 
 ## Testing
 

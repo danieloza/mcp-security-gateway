@@ -11,7 +11,12 @@ from pathlib import Path, PurePosixPath
 from time import perf_counter
 from typing import Any
 
-from mcp_security_gateway.config import audit_hmac_key, capability_lease_ttl_seconds, environment
+from mcp_security_gateway.config import (
+    audit_hmac_key,
+    capability_lease_ttl_seconds,
+    environment,
+    rate_limit_per_minute,
+)
 from mcp_security_gateway.models import (
     Approval,
     CapabilityLease,
@@ -545,7 +550,7 @@ class GatewayService:
             },
         ]
         allowed_scopes = {item.strip() for item in server.allowed_scopes.split(",")}
-        rate = self.rate_limits.increment(f"{organization_id}:{auth.user.id}")
+        rate = self.rate_limits.increment(f"{organization_id}:{auth.user.id}", limit=rate_limit_per_minute())
         findings = security_findings(arguments)
         adapter_violation = self.executor.preflight(manifest.name, arguments)
         trace.extend(

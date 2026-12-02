@@ -82,6 +82,11 @@ def _bounded_int(name: str, default: int, low: int, high: int) -> int:
     return max(low, min(int(os.getenv(name, str(default))), high))
 
 
+def rate_limit_per_minute() -> int:
+    """Calls one user may make per organization in a minute; read on every call."""
+    return _bounded_int("MSG_RATE_LIMIT_PER_MINUTE", 5, 1, 10_000)
+
+
 def sandbox_ip_limit_per_minute() -> int:
     return _bounded_int("MSG_SANDBOX_IP_LIMIT_PER_MINUTE", 120, 10, 1_000)
 

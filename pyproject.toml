@@ -51,3 +51,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 mcp_security_gateway = ["*.html", "*.css", "*.js"]
+
+[tool.pytest.ini_options]
+# The benchmark harness in bench/ has its own tests and configuration.
+testpaths = ["tests"]
