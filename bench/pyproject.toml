@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcptox-gateway-bench"
+version = "0.1.0"
+description = "Replays the MCPTox benchmark through the MCP Security Gateway."
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+  "mcp>=2.3.0,<3.0.0",
+  "httpx>=0.28.0,<1.0.0",
+  "fastapi>=0.116.0,<1.0.0",
+  "uvicorn>=0.35.0,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.4.0,<10.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["mcptox_gateway*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "e2e: starts the replay server and a gateway process",
+]
