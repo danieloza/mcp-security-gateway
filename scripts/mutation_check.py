@@ -180,7 +180,13 @@ SUITES: dict[str, tuple[str, list[tuple[str, str, list[tuple[str, str]]]]]] = {
                 ("text = text.casefold()", "pass"),
             ]),
             ("backslash to slash skipped in globs", TOOL_RULES, [
-                ('text = text.replace("\\\\", "/")', "pass"),
+                ('text = posixpath.normpath(text.replace("\\\\", "/"))', "text = posixpath.normpath(text)"),
+            ]),
+            ("path not resolved before glob", TOOL_RULES, [
+                ('text = posixpath.normpath(text.replace("\\\\", "/"))', 'text = text.replace("\\\\", "/")'),
+            ]),
+            ("glob pattern backslashes kept", TOOL_RULES, [
+                ('        text = text.replace("\\\\", "/")\n    return Matcher(kind, (text,))', "        pass\n    return Matcher(kind, (text,))"),
             ]),
             ("invisible characters kept", DETECTORS_FILE, [
                 ('text = INVISIBLE.sub("", text)', "pass"),

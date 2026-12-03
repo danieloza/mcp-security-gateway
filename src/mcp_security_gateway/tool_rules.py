@@ -7,11 +7,18 @@ argument value, so a hit is safe to log.
 
 Values are compared after `normalize_text` (invisible characters dropped, case
 folded, trimmed). A value that is not a string is compared as canonical JSON.
+
+`glob` also turns backslashes into slashes and resolves `.` and `..` segments in
+the value (`posixpath.normpath`), so `/workspace/../etc/passwd` is compared as
+`/etc/passwd`. `prefix`, `equals`, `contains` and `keywords` are raw text
+matches and do not resolve anything. Scope paths with `glob`, never with
+`prefix`: an allow `prefix` of `/workspace/` does not stop `/workspace/../etc`.
 """
 
 from __future__ import annotations
 
-import re
+import fnmatch
+import posixpath
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -20,10 +27,9 @@ from .argument_detectors import DETECTORS, normalize_text
 from .security import canonical_json, digest_json
 
 MATCHER_KINDS = ("equals", "prefix", "contains", "keywords", "glob")
-RULE_REASON_PREFIX = "Blocked by tool rule: "
-RULE_ERROR_REASON = "Tool rules could not be evaluated for this call."
+RULE_REASON_PREFIX = "tool policy rule matched: "
+RULE_ERROR_REASON = "rule evaluation error"
 
-_WORD = re.compile(r"\w+")
 
 
 def normalize_value(value: Any) -> str:
@@ -32,26 +38,23 @@ def normalize_value(value: Any) -> str:
     return normalize_text(canonical_json(value))
 
 
-def _glob_match(pattern: str, text: str) -> bool:
-    """Whole-string match with `*` (any run) and `?` (one character), without regexes."""
-    p = t = 0
-    star = -1
-    resume = 0
-    while t < len(text):
-        if p < len(pattern) and pattern[p] == "*":
-            star, resume = p, t
-            p += 1
-        elif p < len(pattern) and (pattern[p] == "?" or pattern[p] == text[t]):
-            p += 1
-            t += 1
-        elif star >= 0:
-            resume += 1
-            p, t = star + 1, resume
-        else:
-            return False
-    while p < len(pattern) and pattern[p] == "*":
-        p += 1
-    return p == len(pattern)
+def _tokens(text: str) -> set[str]:
+    """Maximal runs of alphanumeric characters and underscores."""
+    found: set[str] = set()
+    current: list[str] = []
+    for char in text:
+        if char.isalnum() or char == "_":
+            current.append(char)
+        elif current:
+            found.add("".join(current))
+            current = []
+    if current:
+        found.add("".join(current))
+    return found
+
+
+def _is_token(word: str) -> bool:
+    return bool(word) and all(char.isalnum() or char == "_" for char in word)
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,11 +71,11 @@ class Matcher:
         if self.kind == "contains":
             return self.values[0] in text
         if self.kind == "keywords":
-            words = set(_WORD.findall(text))
+            words = _tokens(text)
             return any(keyword in words for keyword in self.values)
         if self.kind == "glob":
-            text = text.replace("\\", "/")
-            return _glob_match(self.values[0], text)
+            text = posixpath.normpath(text.replace("\\", "/"))
+            return fnmatch.fnmatchcase(text, self.values[0])
         raise ValueError(f"Unknown matcher kind: {self.kind}")
 
 
@@ -153,10 +156,13 @@ def _parse_matcher(raw: Any, where: str) -> Matcher:
         if not isinstance(value, list) or not value:
             raise ValueError(f"{where} keywords must be a non-empty list")
         words = tuple(_need_text(item, f"{where} keyword") for item in value)
-        if any(not _WORD.fullmatch(word) for word in words):
+        if not all(_is_token(word) for word in words):
             raise ValueError(f"{where} keywords must be single words")
         return Matcher(kind, words)
-    return Matcher(kind, (_need_text(value, f"{where} {kind}"),))
+    text = _need_text(value, f"{where} {kind}")
+    if kind == "glob":
+        text = text.replace("\\", "/")
+    return Matcher(kind, (text,))
 
 
 def _parse_matchers(raw: Any, where: str) -> tuple[Matcher, ...]:
@@ -205,11 +211,11 @@ def parse_tool_policy(tools: Any = None, detectors: Any = None) -> ToolPolicy:
         if not isinstance(detectors, list):
             raise ValueError("detectors must be a list")
         names = tuple(detectors)
-        if len(set(names)) != len(names):
-            raise ValueError("detectors must not repeat")
         for item in names:
             if not isinstance(item, str) or item not in DETECTORS:
                 raise ValueError(f"Unknown detector: {item!r}")
+        if len(set(names)) != len(names):
+            raise ValueError("detectors must not repeat")
     return ToolPolicy(parsed_tools, names, digest_json(_canonical(parsed_tools, names)))
 
 

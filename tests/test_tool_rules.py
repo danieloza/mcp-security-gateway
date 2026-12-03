@@ -2,7 +2,15 @@ import time
 
 import pytest
 
-from mcp_security_gateway.tool_rules import EMPTY_POLICY, MATCHER_KINDS, RuleHit, evaluate, parse_tool_policy
+from mcp_security_gateway.tool_rules import (
+    EMPTY_POLICY,
+    MATCHER_KINDS,
+    RULE_ERROR_REASON,
+    RULE_REASON_PREFIX,
+    RuleHit,
+    evaluate,
+    parse_tool_policy,
+)
 
 
 def _policy(rule):
@@ -28,6 +36,8 @@ def _arg_policy(**rules):
         ({"glob": "*/.ssh/*"}, "/home/u/.sshd/id_rsa", False),
         ({"glob": "a?c"}, "abc", True),
         ({"glob": "a?c"}, "abbc", False),
+        ({"glob": "[ab]x"}, "bx", True),
+        ({"glob": "[ab]x"}, "cx", False),
     ],
 )
 def test_each_matcher_kind(matcher, value, hit):
@@ -124,6 +134,8 @@ def test_detector_hits_follow_tool_hits():
         ({"t": {"arguments": {"a": {}}}}, None),
         (None, "secret_file_path"),
         (None, ["secret_file_path", "secret_file_path"]),
+        (None, [["x"]]),
+        (None, [{"a": 1}]),
     ],
 )
 def test_invalid_config_is_rejected(tools, detectors):
@@ -161,3 +173,39 @@ def test_hits_carry_rule_and_path_never_the_value():
     hits = evaluate(policy, "t", {"a": "secret-marker"})
     assert hits
     assert "secret-marker" not in repr(hits)
+
+
+def test_reason_constants_are_the_planned_strings():
+    assert RULE_REASON_PREFIX == "tool policy rule matched: "
+    assert RULE_ERROR_REASON == "rule evaluation error"
+
+
+def test_dot_dot_segments_do_not_escape_an_allowed_glob():
+    policy = _policy({"arguments": {"path": {"allow": [{"glob": "/workspace/*"}]}}})
+    assert evaluate(policy, "t", {"path": "/workspace/notes.txt"}) == []
+    hits = evaluate(policy, "t", {"path": "/workspace/../etc/passwd"})
+    assert hits == [RuleHit("arg:t.path:allow", "$.path")]
+
+
+def test_dot_dot_segments_still_hit_a_deny_glob_on_the_real_target():
+    policy = _policy({"arguments": {"path": {"deny": [{"glob": "/etc/*"}]}}})
+    assert evaluate(policy, "t", {"path": "/workspace/../etc/passwd"})
+
+
+def test_windows_style_glob_pattern_hits_slash_and_backslash_values():
+    policy = _arg_policy(deny=[{"glob": r"c:\users\*\.ssh\*"}])
+    assert evaluate(policy, "t", {"a": r"C:\Users\a\.ssh\id_rsa"})
+    assert evaluate(policy, "t", {"a": "C:/Users/a/.ssh/id_rsa"})
+
+
+def test_prefix_is_a_raw_text_match_and_does_not_resolve_dot_dot():
+    """Deliberate: prefix also serves SQL and other text. Scope paths with glob."""
+    policy = _policy({"arguments": {"path": {"allow": [{"prefix": "/workspace/"}]}}})
+    assert evaluate(policy, "t", {"path": "/workspace/../etc/passwd"}) == []
+
+
+def test_keyword_tokens_are_alphanumeric_or_underscore_runs():
+    policy = _arg_policy(deny=[{"keywords": ["drop_table"]}])
+    assert evaluate(policy, "t", {"a": "x;drop_table;y"})
+    assert not evaluate(policy, "t", {"a": "drop table"})
+    assert not evaluate(policy, "t", {"a": "xdrop_table"})
