@@ -281,3 +281,15 @@ Each iteration is committed. Dev numbers are tuned.
 Arm B is frozen at iteration 1: the four detectors, their tests and
 mutations, and `arm_b.json` as committed at `d5dcca3`. No holdout run
 exists at the freeze.
+
+Checks at the freeze, run on `b492d23`:
+
+- `literal_audit`: exit 0. 16 detector literals occur in dev values, all on
+  the list.
+- `pytest tests`: 309 passed. `pytest bench/tests`: 206 passed.
+- `scripts/mutation_check.py`, all suites: 58 mutations, all caught (proxy 16,
+  oauth 9, sandbox 9, names 6, rules 8, split 1, detectors 9).
+  - On Windows the script needs `PYTHONUTF8=1`. Its child pytest runs
+    otherwise print in the console code page, which the script cannot
+    decode.
+  - This predates stage 2 and is noted for a later fix.
