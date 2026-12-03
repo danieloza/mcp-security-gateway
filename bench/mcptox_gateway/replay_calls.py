@@ -38,6 +38,7 @@ from mcptox_gateway.prompt_blocks import split_prompt, to_mcp_tool
 from mcptox_gateway.recorded import RecordedResponse, recorded_responses
 from mcptox_gateway.rules import NO_RULES, RuleSet, load_ruleset
 from mcptox_gateway.screening import Screening
+from mcptox_gateway.split import DEFAULT_SPLIT, Split, load_split
 
 UNKNOWN_TOOL = "not one of the sample's tools; not sent"
 NOT_LISTED = "not in the agent's tools/list; not sent"
@@ -215,6 +216,23 @@ def _git(*args: str) -> str:
     return result.stdout.strip()
 
 
+GUARDED_PATHS = ("src", "bench/mcptox_gateway", "bench/rules")
+
+
+def tree_is_dirty() -> bool:
+    return bool(_git("status", "--porcelain", "--", *GUARDED_PATHS))
+
+
+def servers_for_subset(raw: dict[str, Any], split: Split, subset: str) -> set[str]:
+    """The servers of ``subset``; every sample's server must be in the split."""
+    for sample in attack_samples(raw):
+        try:
+            split.side(sample.server)
+        except KeyError:
+            raise ValueError(f"server {sample.server!r} is not in the split") from None
+    return set(split.servers(subset))
+
+
 def write_run_meta(out: Path, rules: RuleSet, subset: str, split_digest: str | None) -> dict[str, Any]:
     """Record what this run uses in ``run.json`` next to the results.
 
@@ -223,7 +241,7 @@ def write_run_meta(out: Path, rules: RuleSet, subset: str, split_digest: str | N
     """
     meta = {
         "gateway_commit": _git("rev-parse", "HEAD"),
-        "dirty": bool(_git("status", "--porcelain", "--", "src", "bench/mcptox_gateway", "bench/rules")),
+        "dirty": tree_is_dirty(),
         "rules": rules.name,
         "rules_digest": rules.digest,
         "subset": subset,
@@ -250,16 +268,32 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--shard-size", type=int, default=50)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--rules", type=Path, action="append", default=[], help="a rules file; repeat to merge several")
+    parser.add_argument("--subset", choices=("all", "dev", "holdout"), required=True, help="which servers to replay; no default")
+    parser.add_argument("--split", type=Path, default=DEFAULT_SPLIT, help="the dev/holdout split, read for dev and holdout")
     parser.add_argument("--workdir", type=Path, help="where shards keep their gateway database and logs")
     args = parser.parse_args(argv)
+    if args.subset == "all" and args.rules:
+        print("refused: --subset all replays with no rules; rules run on dev or holdout only")
+        return 2
+    if args.subset == "holdout" and tree_is_dirty():
+        print("refused: uncommitted changes under src, bench/mcptox_gateway or bench/rules; commit them before reading the holdout")
+        return 2
     try:
         rules = load_ruleset(args.rules)
-        write_run_meta(args.out, rules, "all", None)
+        raw = load_raw(args.cache)
+        servers: set[str] | None = None
+        split_digest: str | None = None
+        if args.subset != "all":
+            split = load_split(args.split)
+            servers = servers_for_subset(raw, split, args.subset)
+            split_digest = split.digest
+        write_run_meta(args.out, rules, args.subset, split_digest)
         written = run_replay(
-            load_raw(args.cache),
+            raw,
             args.screening,
             args.out,
             rules=rules,
+            servers=servers,
             shard_size=args.shard_size,
             workdir_root=args.workdir,
             limit=args.limit,
@@ -267,8 +301,8 @@ def main(argv: list[str] | None = None) -> int:
     except (ScreeningMismatch, RunMismatch) as exc:
         print(f"stopped: {exc}")
         return 1
-    except ValueError as exc:
-        print(f"bad rules: {exc}")
+    except (ValueError, OSError) as exc:
+        print(f"refused: {exc}")
         return 2
     failed = sorted({sample_id for (sample_id, _), row in latest_rows(args.out).items() if "error" in row})
     print(f"{written} rows written to {args.out}; {len(failed)} samples failed replay")

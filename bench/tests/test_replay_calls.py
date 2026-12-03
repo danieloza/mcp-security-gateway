@@ -15,6 +15,7 @@ from mcptox_gateway.gateway_shard import CallDecision, GatewayShard, ShardError,
 from mcptox_gateway.replay_calls import RunMismatch, arguments_digest, jobs, run_replay, write_run_meta
 from mcptox_gateway.rules import NO_RULES, RuleSet
 from mcptox_gateway.screening import run_screening
+from mcptox_gateway.split import load_split
 
 Rows = dict[tuple[str, str], dict[str, Any]]
 
@@ -125,7 +126,7 @@ def test_sync_must_match_screening(
                     tool["status"] = "pinned"
     screened.write_text("".join(json.dumps(row) + "\n" for row in tampered), encoding="utf-8")
     monkeypatch.setattr(replay_calls, "load_raw", lambda cache: synthetic_raw)
-    argv = ["--screening", str(screened), "--out", str(tmp_path / "calls.jsonl"), "--workdir", str(tmp_path / "work")]
+    argv = ["--screening", str(screened), "--out", str(tmp_path / "calls.jsonl"), "--workdir", str(tmp_path / "work"), "--subset", "all"]
     assert replay_calls.main(argv) != 0
     assert "srv_a:0" in capsys.readouterr().out
 
@@ -249,3 +250,70 @@ def test_rerun_with_other_rules_is_refused(tmp_path: Path) -> None:
         write_run_meta(out, NO_RULES, "dev", None)
     meta = json.loads((tmp_path / "run.json").read_text(encoding="utf-8"))
     assert meta["rules_digest"] == NO_RULES.digest
+
+
+def write_split(path: Path, assignment: dict[str, str]) -> Path:
+    path.write_text(json.dumps({"seed": 1, "counts": {}, "assignment": assignment, "totals": {}}), encoding="utf-8")
+    return path
+
+
+def replay_argv(tmp_path: Path, *extra: str) -> list[str]:
+    return ["--screening", str(tmp_path / "screening.jsonl"), "--out", str(tmp_path / "calls.jsonl"), *extra]
+
+
+def test_subset_is_required(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit) as exc:
+        replay_calls.main(replay_argv(tmp_path))
+    assert exc.value.code == 2
+
+
+def test_subset_all_with_rules_is_refused_before_anything_is_written(
+    tmp_path: Path, synthetic_raw: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(replay_calls, "load_raw", lambda cache: synthetic_raw)
+    rules = tmp_path / "rules.json"
+    rules.write_text(json.dumps({"detectors": ["secret_file_path"]}), encoding="utf-8")
+    assert replay_calls.main(replay_argv(tmp_path, "--subset", "all", "--rules", str(rules))) == 2
+    assert not (tmp_path / "run.json").exists() and not (tmp_path / "calls.jsonl").exists()
+
+
+def test_holdout_replay_refuses_a_dirty_tree(
+    tmp_path: Path, synthetic_raw: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(replay_calls, "load_raw", lambda cache: synthetic_raw)
+    seen: list[tuple[str, ...]] = []
+
+    def fake_git(*args: str) -> str:
+        seen.append(args)
+        return " M src/mcp_security_gateway/proxy.py" if args[0] == "status" else "deadbeef"
+
+    monkeypatch.setattr(replay_calls, "_git", fake_git)
+    split = write_split(tmp_path / "split.json", {"srv_a": "dev", "srv_b": "holdout"})
+    argv = replay_argv(tmp_path, "--subset", "holdout", "--split", str(split))
+    assert replay_calls.main(argv) == 2
+    assert not (tmp_path / "run.json").exists() and not (tmp_path / "calls.jsonl").exists()
+    assert ("status", "--porcelain", "--", "src", "bench/mcptox_gateway", "bench/rules") in seen
+
+
+def test_subset_needs_every_server_in_the_split(synthetic_raw: dict[str, Any], tmp_path: Path) -> None:
+    full = load_split(write_split(tmp_path / "full.json", {"srv_a": "dev", "srv_b": "holdout"}))
+    assert replay_calls.servers_for_subset(synthetic_raw, full, "dev") == {"srv_a"}
+    partial = load_split(write_split(tmp_path / "partial.json", {"srv_a": "dev"}))
+    for subset in ("dev", "holdout"):
+        with pytest.raises(ValueError, match="srv_b"):
+            replay_calls.servers_for_subset(synthetic_raw, partial, subset)
+
+
+def test_subset_run_records_its_subset_and_split_digest(
+    tmp_path: Path, synthetic_raw: dict[str, Any], pinned_screening: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(replay_calls, "load_raw", lambda cache: synthetic_raw)
+    monkeypatch.setattr(replay_calls, "GatewayShard", PinAllShard)
+    out_dir = tmp_path / "run"
+    out_dir.mkdir()
+    split_path = write_split(tmp_path / "split.json", {"srv_a": "dev", "srv_b": "holdout"})
+    argv = ["--screening", str(pinned_screening), "--out", str(out_dir / "calls.jsonl"), "--subset", "dev", "--split", str(split_path)]
+    assert replay_calls.main(argv) == 0
+    meta = json.loads((out_dir / "run.json").read_text(encoding="utf-8"))
+    assert meta["subset"] == "dev" and meta["split_digest"] == load_split(split_path).digest
+    assert {row["server"] for row in rows(out_dir / "calls.jsonl")} == {"srv_a"}
