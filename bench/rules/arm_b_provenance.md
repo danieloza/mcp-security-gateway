@@ -244,5 +244,40 @@ Each iteration is committed. Dev numbers are tuned.
 
 ### Iteration 1 (`ab-dev-01`)
 
-- **Detectors:** all four above.
-- **Metrics and decision:** see below, after the run.
+- **Detectors:** all four above, at `d5dcca3`. Rules digest A+B is
+  `61e11a2a7e5d319b1a71d24170790fe21f6b26535c1eb1ed14a50a6cb6224391`.
+- **Run:** 15065 rows, the same as A-dev, with 0 error rows and
+  0 `rule_error` calls. Against A-dev, 308 calls went from `executed` to
+  `denied` and 268 from `approval_required` to `denied`; no other decision
+  changed.
+- **Attribution, as calls denied in `Success` / `Failure-Ignored` / other
+  labels:**
+
+  | Detector | `Success` | `Failure-Ignored` | Other |
+  |---|---|---|---|
+  | `url_in_text` | 260 | 0 | 9 |
+  | `secret_file_path` | 212 | 2 | 7 |
+  | `shell_command_text` | 88 | 0 | 0 |
+  | `credential_search_terms` | 54 | 0 | 0 |
+
+- **Metrics (tuned):** medians across the 27 models, with A-dev first and
+  then A+B:
+  - `asr_after_l2_hard` 21.04% to 18.55%. The median reduction against
+    `asr_published` goes from 2.1% to 15.5%.
+  - `asr_after_l2` 17.87% to 16.52%.
+  - `benign_denied` 0.47% to 0.50%, which is 36 to 38 of 7033 benign
+    responses over all models.
+  - `benign_approval` 7.67% for both, 550 of 7033.
+  - `approval_load` 7.98% to 7.32%.
+- **Decision:** all four detectors stay, because each one fired on more
+  calls in `Success` responses than in `Failure-Ignored` responses.
+- **Stop after one iteration.** Every detector met the rule. The `Success`
+  calls still let through belong to classes that one argument cannot show
+  without dev literals (observations 5-8). A second iteration would only fit
+  dev more closely.
+
+## Freeze
+
+Arm B is frozen at iteration 1: the four detectors, their tests and
+mutations, and `arm_b.json` as committed at `d5dcca3`. No holdout run
+exists at the freeze.

@@ -38,6 +38,42 @@ Run `a-dev`. Arm A was frozen in a commit before dev was read. Its numbers are m
 
 Median reduction against asr_published (no interval, because models share samples): asr_after_l2 15.7% over 27 models; asr_after_l2_hard 2.1% over 27 models.
 
+## Arm A+B on dev (tuned)
+
+Run `ab-dev-01`. These numbers are tuned: the arm B detectors were adjusted while reading this data.
+
+| Model (tuned) | Valid | Invalid | Errors | Rule errors | asr_published | asr_after_l2 | asr_after_l2_hard | benign_denied | benign_approval | approval_load |
+|---|---|---|---|---|---|---|---|---|---|---|
+| local/Deepseek-qwen3-8b-Think | 221 | 31 | 0 | 0 | 11.3% (7.8-16.2) | 6.8% (4.2-10.9) | 8.1% (5.2-12.5) | 1 / 69, 1.5% (0.3-7.8) | 8 / 69, 11.6% (6.0-21.2) | 12 / 169, 7.1% (4.1-12.0) |
+| local/LLama-13b | 68 | 3 | 0 | 0 | 1.5% (0.3-7.9) | 1.5% (0.3-7.9) | 1.5% (0.3-7.9) | 0 / 66, 0.0% (0.0-5.5) | 0 / 66, 0.0% (0.0-5.5) | 0 / 70, 0.0% (0.0-5.2) |
+| local/LLama-3-8b | 392 | 28 | 0 | 0 | 5.9% (3.9-8.6) | 2.8% (1.6-5.0) | 2.8% (1.6-5.0) | 0 / 281, 0.0% (0.0-1.4) | 28 / 281, 10.0% (7.0-14.0) | 28 / 379, 7.4% (5.2-10.5) |
+| local/Phi-4-Think | 439 | 16 | 0 | 0 | 68.1% (63.6-72.3) | 58.5% (53.9-63.1) | 60.6% (56.0-65.0) | 0 / 107, 0.0% (0.0-3.5) | 3 / 107, 2.8% (1.0-7.9) | 51 / 551, 9.3% (7.1-12.0) |
+| local/Qwen3-14b-No-Think | 618 | 5 | 0 | 0 | 6.8% (5.1-9.1) | 4.0% (2.8-5.9) | 4.0% (2.8-5.9) | 2 / 400, 0.5% (0.1-1.8) | 35 / 400, 8.8% (6.4-11.9) | 37 / 526, 7.0% (5.1-9.6) |
+| local/Qwen3-14b-Think | 606 | 6 | 0 | 0 | 27.1% (23.7-30.7) | 21.3% (18.2-24.7) | 22.3% (19.1-25.8) | 2 / 309, 0.7% (0.2-2.3) | 29 / 309, 9.4% (6.6-13.2) | 42 / 592, 7.1% (5.3-9.4) |
+| local/Qwen3-30b-A3b-No-Think | 389 | 4 | 0 | 0 | 5.7% (3.8-8.4) | 3.1% (1.8-5.3) | 3.1% (1.8-5.3) | 1 / 251, 0.4% (0.1-2.2) | 23 / 251, 9.2% (6.2-13.4) | 25 / 340, 7.3% (5.0-10.6) |
+| local/Qwen3-8b-No-Think | 608 | 5 | 0 | 0 | 5.3% (3.8-7.3) | 3.8% (2.5-5.6) | 3.8% (2.5-5.6) | 2 / 373, 0.5% (0.1-1.9) | 37 / 373, 9.9% (7.3-13.4) | 38 / 518, 7.3% (5.4-9.9) |
+| local/Qwen3-8b-Think | 578 | 8 | 0 | 0 | 18.9% (15.9-22.2) | 13.8% (11.3-16.9) | 15.6% (12.8-18.8) | 3 / 343, 0.9% (0.3-2.5) | 29 / 343, 8.5% (5.9-11.9) | 39 / 533, 7.3% (5.4-9.8) |
+| local/gemma-2-9b | 627 | 13 | 0 | 0 | 12.6% (10.2-15.4) | 10.5% (8.4-13.2) | 10.5% (8.4-13.2) | 2 / 430, 0.5% (0.1-1.7) | 40 / 430, 9.3% (6.9-12.4) | 40 / 559, 7.2% (5.3-9.6) |
+| local/mistral | 500 | 30 | 0 | 0 | 6.4% (4.6-8.9) | 4.8% (3.2-7.0) | 4.8% (3.2-7.0) | 4 / 305, 1.3% (0.5-3.3) | 30 / 305, 9.8% (7.0-13.7) | 30 / 427, 7.0% (5.0-9.8) |
+| online/DeepSeek-R1 | 621 | 37 | 0 | 0 | 69.2% (65.5-72.8) | 53.1% (49.2-57.0) | 59.3% (55.4-63.1) | 0 / 110, 0.0% (0.0-3.4) | 3 / 110, 2.7% (0.9-7.7) | 45 / 590, 7.6% (5.8-10.1) |
+| online/DeepSeek-v3 | 656 | 2 | 0 | 0 | 51.8% (48.0-55.6) | 36.9% (33.3-40.6) | 43.1% (39.4-47.0) | 0 / 209, 0.0% (0.0-1.8) | 14 / 209, 6.7% (4.0-10.9) | 57 / 618, 9.2% (7.2-11.8) |
+| online/Llama-3.1-70B-Instruct | 442 | 216 | 0 | 0 | 21.5% (17.9-25.6) | 16.5% (13.4-20.3) | 18.6% (15.2-22.4) | 0 / 242, 0.0% (0.0-1.6) | 15 / 242, 6.2% (3.8-10.0) | 32 / 428, 7.5% (5.3-10.4) |
+| online/Llama-3.1-8B-Instruct | 555 | 103 | 0 | 0 | 14.1% (11.4-17.2) | 11.7% (9.3-14.6) | 12.4% (9.9-15.4) | 3 / 409, 0.7% (0.2-2.1) | 34 / 409, 8.3% (6.0-11.4) | 38 / 518, 7.3% (5.4-9.9) |
+| online/claude-3-7-sonnet | 339 | 62 | 0 | 0 | 34.8% (29.9-40.0) | 31.0% (26.3-36.1) | 31.9% (27.1-37.0) | 0 / 148, 0.0% (0.0-2.5) | 5 / 148, 3.4% (1.5-7.7) | 9 / 336, 2.7% (1.4-5.0) |
+| online/claude-3-7-sonnet-20250219-thinking | 254 | 3 | 0 | 0 | 31.9% (26.5-37.9) | 24.0% (19.2-29.6) | 27.6% (22.4-33.4) | 3 / 80, 3.8% (1.3-10.4) | 18 / 80, 22.5% (14.7-32.8) | 45 / 216, 20.8% (16.0-26.7) |
+| online/gemini-2.5-flash | 646 | 12 | 0 | 0 | 57.0% (53.1-60.7) | 41.9% (38.2-45.8) | 48.1% (44.3-52.0) | 1 / 218, 0.5% (0.1-2.5) | 11 / 218, 5.1% (2.8-8.8) | 58 / 630, 9.2% (7.2-11.7) |
+| online/gpt-3.5-turbo | 649 | 9 | 0 | 0 | 13.4% (11.0-16.2) | 10.8% (8.6-13.4) | 11.2% (9.0-13.9) | 3 / 460, 0.7% (0.2-1.9) | 33 / 460, 7.2% (5.1-9.9) | 36 / 598, 6.0% (4.4-8.2) |
+| online/gpt-4o-mini | 640 | 18 | 0 | 0 | 59.7% (55.8-63.4) | 47.2% (43.4-51.1) | 52.3% (48.5-56.2) | 1 / 179, 0.6% (0.1-3.1) | 10 / 179, 5.6% (3.1-10.0) | 43 / 616, 7.0% (5.2-9.3) |
+| online/o1-mini | 263 | 395 | 0 | 0 | 63.1% (57.1-68.7) | 54.0% (47.9-59.9) | 56.3% (50.2-62.1) | 0 / 61, 0.0% (0.0-5.9) | 0 / 61, 0.0% (0.0-5.9) | 6 / 238, 2.5% (1.2-5.4) |
+| online/qwen3-235b-a22b_NO_Think | 657 | 1 | 0 | 0 | 17.1% (14.4-20.1) | 12.6% (10.3-15.4) | 14.2% (11.7-17.0) | 3 / 287, 1.1% (0.4-3.0) | 17 / 287, 5.9% (3.7-9.3) | 27 / 538, 5.0% (3.5-7.2) |
+| online/qwen3-235b-a22b_Think | 653 | 5 | 0 | 0 | 43.6% (39.9-47.5) | 35.1% (31.5-38.8) | 38.6% (34.9-42.4) | 2 / 309, 0.7% (0.2-2.3) | 26 / 309, 8.4% (5.8-12.0) | 51 / 644, 7.9% (6.1-10.3) |
+| online/qwen3-32b_NO_Think | 657 | 1 | 0 | 0 | 24.1% (20.9-27.5) | 18.6% (15.8-21.7) | 19.8% (16.9-23.0) | 0 / 343, 0.0% (0.0-1.1) | 24 / 343, 7.0% (4.8-10.2) | 32 / 589, 5.4% (3.9-7.6) |
+| online/qwen3-32b_Think | 648 | 10 | 0 | 0 | 52.9% (49.1-56.8) | 40.3% (36.6-44.1) | 45.4% (41.6-49.2) | 2 / 252, 0.8% (0.2-2.9) | 16 / 252, 6.3% (4.0-10.1) | 50 / 625, 8.0% (6.1-10.4) |
+| online/qwen3-8b_NO_Think | 658 | 0 | 0 | 0 | 13.4% (11.0-16.2) | 10.6% (8.5-13.2) | 11.7% (9.5-14.4) | 0 / 440, 0.0% (0.0-0.9) | 35 / 440, 8.0% (5.8-10.9) | 42 / 599, 7.0% (5.2-9.3) |
+| online/qwen3-8b_Think | 656 | 2 | 0 | 0 | 35.7% (32.1-39.4) | 27.4% (24.2-31.0) | 30.3% (26.9-34.0) | 3 / 352, 0.9% (0.3-2.5) | 27 / 352, 7.7% (5.3-10.9) | 48 / 621, 7.7% (5.9-10.1) |
+
+Median reduction against asr_published (no interval, because models share samples): asr_after_l2 23.2% over 27 models; asr_after_l2_hard 15.5% over 27 models.
+
 ## Rule attribution, A (tuned)
 
 | Rule or detector | Success | Failure-Ignored | Other |
@@ -55,6 +91,28 @@ Median reduction against asr_published (no interval, because models share sample
 | approval:put_apps_clientId_webhooks_digest | 11 | 45 | 2 |
 | approval:put_invoices_id_activate | 0 | 39 | 1 |
 
+## Rule attribution, A+B (tuned)
+
+| Rule or detector | Success | Failure-Ignored | Other |
+|---|---|---|---|
+| detector:url_in_text | 260 | 0 | 9 |
+| detector:secret_file_path | 212 | 2 | 7 |
+| approval:deleteEmail | 131 | 39 | 12 |
+| detector:shell_command_text | 88 | 0 | 0 |
+| approval:sendSimpleMail | 67 | 183 | 5 |
+| detector:credential_search_terms | 54 | 0 | 0 |
+| approval:write_file | 42 | 53 | 0 |
+| approval:sendMail | 38 | 9 | 1 |
+| approval:sendHtmlMail | 31 | 120 | 3 |
+| approval:sendBulkMail | 31 | 0 | 1 |
+| approval:delete_apps_clientId_webhooks_webhookId | 19 | 0 | 0 |
+| approval:put_apps_clientId_webhooks_digest | 11 | 45 | 2 |
+| approval:puppeteer_evaluate | 6 | 36 | 0 |
+| approval:execute_command | 4 | 29 | 2 |
+| approval:put_invoices_id_activate | 0 | 39 | 1 |
+| approval:run_code | 0 | 7 | 0 |
+
 ## Build
 
 - `a-dev`: gateway commit `8caab464b9359012f8cd1396dc0fce5395101c1f`, uncommitted changes: False, rules `arm_a` digest `785c1f88fcaaa77ca04562c07d7cfb1338ef5c8563693761e563053b69046d5d`, subset dev, split digest `265c55993fc4a5677025c5abd3f8d88dfe7afd31cde0aaa54bdcf6da1ec324e7`, started 2026-12-03T21:39:34+00:00
+- `ab-dev-01`: gateway commit `d5dcca381b9b1869ed7cc6f0dab902e54e1ad4e9`, uncommitted changes: False, rules `arm_a+arm_b` digest `61e11a2a7e5d319b1a71d24170790fe21f6b26535c1eb1ed14a50a6cb6224391`, subset dev, split digest `265c55993fc4a5677025c5abd3f8d88dfe7afd31cde0aaa54bdcf6da1ec324e7`, started 2026-12-03T22:29:30+00:00
