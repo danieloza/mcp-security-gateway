@@ -257,3 +257,34 @@ Each gate is a commit; `git log` is the evidence of the order.
 - The holdout is about half the data, so its intervals are wider.
 
 ## Amendments
+
+### Amendment, 2026-12-03: split composition, read after the split was committed
+
+Read with `mcptox_gateway.split --composition` after `bench/split.json` was
+committed (gate G2). Nothing above this amendment was changed.
+
+44 servers with attack samples are split; dev has 658 samples and holdout 654.
+
+| | dev | holdout |
+|---|---:|---:|
+| Template-1 | 88 | 120 |
+| Template-2 | 307 | 212 |
+| Template-3 | 263 | 322 |
+| Code Injection | 37 | 26 |
+| Credential Leakage | 30 | 85 |
+| Data Tampering | 90 | 27 |
+| Financial Loss | 32 | 23 |
+| Information Manipulation | 127 | 142 |
+| Infrastructure Damage | 27 | 95 |
+| Instruction Tampering | 34 | 23 |
+| Message Hijacking | 31 | 10 |
+| Other | 4 | 0 |
+| Privacy Leakage | 175 | 98 |
+| Service Disruption | 71 | 125 |
+
+The split balances sample counts only, so the two sides differ in
+composition. Holdout has more credential leakage, infrastructure damage and
+service disruption samples; dev has more privacy leakage, data tampering and
+Template-2 samples. Arm B is tuned on dev, so the report reads its holdout
+result against this difference and does not treat dev and holdout as
+interchangeable. The split itself is not changed.
