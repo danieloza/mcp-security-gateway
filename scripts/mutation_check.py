@@ -7,7 +7,7 @@ that leaves the tests green is a guard that no test protects.
 Run from the repository root, in the project's environment:
 
     python scripts/mutation_check.py            # every suite
-    python scripts/mutation_check.py proxy      # or: oauth, sandbox, names
+    python scripts/mutation_check.py proxy      # or: oauth, sandbox, names, rules, detectors
 """
 
 from __future__ import annotations
@@ -19,11 +19,13 @@ import sys
 import ci_summary  # scripts/ci_summary.py
 
 CONFIG = "src/mcp_security_gateway/config.py"
+DETECTORS_FILE = "src/mcp_security_gateway/argument_detectors.py"
 MAIN = "src/mcp_security_gateway/main.py"
 OAUTH = "src/mcp_security_gateway/oauth.py"
 SANDBOX = "src/mcp_security_gateway/sandbox.py"
 SERVICES = "src/mcp_security_gateway/services.py"
 TOOL_NAMES = "src/mcp_security_gateway/tool_names.py"
+TOOL_RULES = "src/mcp_security_gateway/tool_rules.py"
 UPSTREAM = "src/mcp_security_gateway/upstream.py"
 
 # Each mutation: (guard, file, [(anchor, replacement), ...]). Every anchor must
@@ -168,6 +170,40 @@ SUITES: dict[str, tuple[str, list[tuple[str, str, list[tuple[str, str]]]]]] = {
             ]),
             ("unknown name style accepted", MAIN, [
                 ("if tool_names not in NAME_STYLES:", "if False:"),
+            ]),
+        ],
+    ),
+    "rules": (
+        "tests/test_tool_rules.py",
+        [
+            ("case folding skipped", DETECTORS_FILE, [
+                ("text = text.casefold()", "pass"),
+            ]),
+            ("backslash to slash skipped in globs", TOOL_RULES, [
+                ('text = text.replace("\\\\", "/")', "pass"),
+            ]),
+            ("invisible characters kept", DETECTORS_FILE, [
+                ('text = INVISIBLE.sub("", text)', "pass"),
+            ]),
+            ("allow list not checked", TOOL_RULES, [
+                ("if spec.allow and not any(matcher.matches(value) for matcher in spec.allow):", "if False:"),
+            ]),
+            ("tool deny ignored", TOOL_RULES, [
+                ("if rule.deny:", "if False:"),
+            ]),
+            ("unknown matcher kind accepted", TOOL_RULES, [
+                ("if kind not in MATCHER_KINDS:", "if False:"),
+            ]),
+        ],
+    ),
+    "detectors": (
+        "tests/test_argument_detectors.py",
+        [
+            ("lists not walked for strings", DETECTORS_FILE, [
+                ("elif isinstance(value, (list, tuple)):", "elif False:"),
+            ]),
+            (".env files not recognized", DETECTORS_FILE, [
+                ('ENV_FILE = ".env"', 'ENV_FILE = ".env-disabled"'),
             ]),
         ],
     ),
