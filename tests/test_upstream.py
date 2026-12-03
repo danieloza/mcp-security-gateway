@@ -456,6 +456,7 @@ def test_rule_evaluation_error_fails_closed(tmp_path: Path, monkeypatch: pytest.
     assert structured["reason"] == "rule evaluation error"
     entry = tool_rules_entry(request)
     assert entry is not None and entry["result"] == "error"
+    assert entry["evidence"]["error"] == "RuntimeError"
     assert "boom" not in request["policy_trace"]
     assert "boom" not in json.dumps(structured)
 

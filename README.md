@@ -568,8 +568,9 @@ upstream, after the argument checks and before the approval gate:
   argument, nested ones included.
 - **Fail closed.** A bad configuration stops the gateway at start with a
   message naming the upstream. If evaluating the rules raises at run time, the
-  call is denied with the reason `rule evaluation error`; the trace records
-  only the exception's class name.
+  call is denied with the reason `rule evaluation error`; the `tool_rules`
+  trace entry records the exception's class name as `error`, and the
+  message is never recorded.
 - **Reasons and traces never hold the value.** A blocked call says
   `tool policy rule matched: arg:read_query.query:deny`, listing each rule id
   once. The `tool_rules` entry in the policy trace carries a digest of the

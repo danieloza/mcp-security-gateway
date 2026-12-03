@@ -608,14 +608,17 @@ class GatewayService:
 
         rule_check = self._tool_rule_check(server.id, manifest.name, arguments)
         if rule_check is not None:
+            rule_evidence: dict[str, Any] = {
+                "rules_digest": rule_check.digest,
+                "hits": [{"rule": hit.rule, "path": hit.path} for hit in rule_check.hits],
+            }
+            if rule_check.error:
+                rule_evidence["error"] = rule_check.error  # exception class name only, never its text
             trace.append(
                 {
                     "control": "tool_rules",
                     "result": "error" if rule_check.error else "failed" if rule_check.hits else "passed",
-                    "evidence": {
-                        "rules_digest": rule_check.digest,
-                        "hits": [{"rule": hit.rule, "path": hit.path} for hit in rule_check.hits],
-                    },
+                    "evidence": rule_evidence,
                 }
             )
 
