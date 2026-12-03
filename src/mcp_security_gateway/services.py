@@ -45,6 +45,7 @@ from mcp_security_gateway.security import (
 from mcp_security_gateway.injection import inspect_value
 from mcp_security_gateway.state import InMemoryRateLimitStore, RateLimitStore
 from mcp_security_gateway.tool_names import alias_map, resolve
+from mcp_security_gateway.tool_rules import RULE_ERROR_REASON, RULE_REASON_PREFIX, RuleHit, evaluate
 from mcp_security_gateway.tool_registry import (
     manifest_as_protocol_tool,
     public_manifest,
@@ -61,6 +62,15 @@ from mcp_security_gateway.upstream import (
 
 class UpstreamDrift(PermissionError):
     """The upstream's definition of a pinned tool no longer matches the pin."""
+
+
+@dataclass(frozen=True, slots=True)
+class RuleCheck:
+    """Outcome of the per-tool rules for one call; `error` is an exception class name, never its text."""
+
+    hits: tuple[RuleHit, ...]
+    error: str | None
+    digest: str
 
 
 @dataclass(slots=True)
@@ -287,6 +297,18 @@ class GatewayService:
             "annotations": definition["annotations"],
         }
 
+    def _tool_rule_check(self, server_id: str, tool_name: str, arguments: dict[str, Any]) -> RuleCheck | None:
+        """Run the upstream's rules on a call. None: not an upstream, or no rules configured."""
+        entry = self.upstreams.get(server_id)
+        if entry is None or entry[0].policy.is_empty:
+            return None
+        config = entry[0]
+        try:
+            upstream_name = config.upstream_name(tool_name) or ""
+            return RuleCheck(tuple(evaluate(config.policy, upstream_name, arguments)), None, config.policy.digest)
+        except Exception as exc:  # fail closed: the caller turns this into a block
+            return RuleCheck((), type(exc).__name__, config.policy.digest)
+
     def _upstream_drift(self, manifest: ToolManifest) -> dict[str, Any] | None:
         """Compare a pinned tool with what its upstream serves now. None means unchanged."""
         config, client = self._upstream_entry(manifest.organization_id, manifest.mcp_server_id)
@@ -429,7 +451,13 @@ class GatewayService:
         for tool in self.repo.list_server_tools(organization_id, server_id):
             if tool.name not in served:
                 results.append({"tool": tool.name, "status": "missing_upstream"})
-        return {"server_id": server_id, "synced_at": utc_now_iso(), "results": results}
+        offered = {tool.get("name") for tool in tools}
+        return {
+            "server_id": server_id,
+            "synced_at": utc_now_iso(),
+            "results": results,
+            "rules_for_unknown_tools": sorted(name for name in config.policy.tools if name not in offered),
+        }
 
     def _incident(self, organization_id: str, subject_id: str, severity: str, summary: str) -> None:
         self.repo.save_incident(
@@ -578,6 +606,19 @@ class GatewayService:
             )
         )
 
+        rule_check = self._tool_rule_check(server.id, manifest.name, arguments)
+        if rule_check is not None:
+            trace.append(
+                {
+                    "control": "tool_rules",
+                    "result": "error" if rule_check.error else "failed" if rule_check.hits else "passed",
+                    "evidence": {
+                        "rules_digest": rule_check.digest,
+                        "hits": [{"rule": hit.rule, "path": hit.path} for hit in rule_check.hits],
+                    },
+                }
+            )
+
         # A proxied tool is re-read from its upstream on every call: a definition
         # that changed after it was pinned (a rug pull) quarantines the tool here.
         upstream_state: str | None = None
@@ -647,6 +688,20 @@ class GatewayService:
             risk_reason = "sensitive or forbidden argument content was detected"
             incident_severity = "critical"
             incident_summary = "Potential secret exfiltration or forbidden destination was blocked."
+        elif rule_check and rule_check.error:
+            policy_id = "pol_hard_block"
+            status = "blocked"
+            execution_status = "not_executed"
+            risk_reason = RULE_ERROR_REASON
+            incident_severity = "high"
+            incident_summary = "Tool policy rules could not be evaluated; the call failed closed."
+        elif rule_check and rule_check.hits:
+            policy_id = "pol_hard_block"
+            status = "blocked"
+            execution_status = "not_executed"
+            risk_reason = RULE_REASON_PREFIX + ", ".join(dict.fromkeys(hit.rule for hit in rule_check.hits))
+            incident_severity = "high"
+            incident_summary = "A tool policy rule blocked the call."
         elif adapter_violation:
             policy_id = "pol_hard_block"
             status = "blocked"

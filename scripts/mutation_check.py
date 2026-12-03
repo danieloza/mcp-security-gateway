@@ -76,6 +76,23 @@ SUITES: dict[str, tuple[str, list[tuple[str, str, list[tuple[str, str]]]]]] = {
             ("withheld output may be executed again", SERVICES, [
                 ('{"executed", "output_withheld", "failed"}', '{"executed", "failed"}'),
             ]),
+            ("rule hits ignored", SERVICES, [
+                ("elif rule_check and rule_check.hits:", "elif False:"),
+            ]),
+            ("rule evaluation error does not block", SERVICES, [
+                ("elif rule_check and rule_check.error:", "elif False:"),
+            ]),
+            ("rule evaluation exception not caught", SERVICES, [
+                ("        except Exception as exc:  # fail closed: the caller turns this into a block",
+                 "        except ZeroDivisionError as exc:"),
+            ]),
+            ("rules for unknown tools never reported", SERVICES, [
+                ('"rules_for_unknown_tools": sorted(name for name in config.policy.tools if name not in offered),',
+                 '"rules_for_unknown_tools": [],'),
+            ]),
+            ("configured tool rules dropped", UPSTREAM, [
+                ("config = replace(config, policy=policy)", "config = replace(config, policy=EMPTY_POLICY)"),
+            ]),
         ],
     ),
     "oauth": (

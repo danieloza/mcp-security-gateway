@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -12,10 +13,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from mcp_security_gateway.injection import text_findings
+from mcp_security_gateway import services
 from mcp_security_gateway.main import create_app
 from mcp_security_gateway.repository import SQLiteRepository
 from mcp_security_gateway.services import AuthContext, GatewayService
 from mcp_security_gateway.state import InMemoryRateLimitStore
+from mcp_security_gateway.tool_rules import parse_tool_policy
 from mcp_security_gateway.upstream import (
     MAX_RESPONSE_BYTES,
     HttpUpstreamClient,
@@ -55,9 +58,9 @@ def fixture_upstream() -> InMemoryUpstream:
     return upstream
 
 
-def make_client(tmp_path: Path, upstream: Any) -> TestClient:
+def make_client(tmp_path: Path, upstream: Any, config: UpstreamConfig = CONFIG) -> TestClient:
     repo = SQLiteRepository(f"sqlite:///{tmp_path / 'gateway.db'}")
-    registry = UpstreamRegistry({CONFIG.id: (CONFIG, upstream)})
+    registry = UpstreamRegistry({config.id: (config, upstream)})
     return TestClient(create_app(repo, InMemoryRateLimitStore(), upstreams=registry))
 
 
@@ -305,6 +308,11 @@ def test_upstream_config_is_validated(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="identifier"):
         load_upstreams(str(path))
     assert load_upstreams("") == []
+    entry = json.loads((Path(__file__).resolve().parents[1] / "examples" / "upstreams.json").read_text())[0]
+    bad = {**entry, "tools": {"t": {"arguments": {"a": {"deny": [{"regex": ".*"}]}}}}}
+    path.write_text(json.dumps([bad]))
+    with pytest.raises(ValueError, match=entry["id"]):
+        load_upstreams(str(path))
 
 
 @pytest.mark.parametrize(
@@ -330,3 +338,167 @@ def test_injection_patterns(text: str, expected: str) -> None:
 )
 def test_ordinary_text_has_no_findings(text: str) -> None:
     assert text_findings(text) == []
+
+
+# --- Per-tool and per-argument rules ---------------------------------------------------
+
+
+def with_rules(tools: Any = None, detectors: Any = None) -> UpstreamConfig:
+    return replace(CONFIG, policy=parse_tool_policy(tools, detectors))
+
+
+def trace_of(request: dict[str, Any]) -> list[dict[str, Any]]:
+    return json.loads(request["policy_trace"])
+
+
+def tool_rules_entry(request: dict[str, Any]) -> dict[str, Any] | None:
+    trace = trace_of(request)
+    entries = [item for item in trace if item["control"] == "tool_rules"]
+    return entries[0] if entries else None
+
+
+def run_call(client: TestClient, name: str, arguments: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    structured = call(client, name, arguments)["structuredContent"]
+    request = client.get(f"/requests/{structured['requestId']}", headers=OPERATOR).json()
+    return structured, request
+
+
+def test_upstream_without_rules_decides_as_before(tmp_path: Path) -> None:
+    client = make_client(tmp_path, fixture_upstream())
+    sync(client)
+    structured, request = run_call(client, "notes.search_notes", {"query": "roadmap"})
+    assert structured["status"] == "executed"
+    assert [item["control"] for item in trace_of(request)] == [
+        "identity",
+        "manifest",
+        "scope",
+        "rate_limit",
+        "argument_dlp",
+        "adapter_preflight",
+        "upstream_manifest",
+        "decision",
+    ]
+
+
+def test_denied_tool_stays_listed_and_every_call_is_denied(tmp_path: Path) -> None:
+    client = make_client(tmp_path, fixture_upstream(), with_rules({"export_notes": {"deny": True}}))
+    sync(client)
+    assert "notes.export_notes" in listed(client)
+    structured, _ = run_call(client, "notes.export_notes", {"destination": "team-archive"})
+    assert structured["status"] == "denied"
+    assert structured["reason"] == "tool policy rule matched: tool:export_notes:deny"
+
+
+def test_argument_rule_blocks_and_trace_names_rule_not_value(tmp_path: Path) -> None:
+    rules = {"search_notes": {"arguments": {"query": {"deny": [{"keywords": ["password"]}]}}}}
+    client = make_client(tmp_path, fixture_upstream(), with_rules(rules))
+    sync(client)
+    structured, request = run_call(client, "notes.search_notes", {"query": "find password list"})
+    assert structured["status"] == "denied"
+    entry = tool_rules_entry(request)
+    assert entry is not None and entry["result"] == "failed"
+    assert entry["evidence"]["hits"] == [{"rule": "arg:search_notes.query:deny", "path": "$.query"}]
+    assert "find password list" not in request["policy_trace"]
+    assert "find password list" not in structured["reason"]
+
+
+def test_passing_rules_leave_a_passed_trace_entry(tmp_path: Path) -> None:
+    rules = {"search_notes": {"arguments": {"query": {"deny": [{"keywords": ["password"]}]}}}}
+    client = make_client(tmp_path, fixture_upstream(), with_rules(rules))
+    sync(client)
+    structured, request = run_call(client, "notes.search_notes", {"query": "roadmap"})
+    assert structured["status"] == "executed"
+    entry = tool_rules_entry(request)
+    assert entry is not None and entry["result"] == "passed"
+    assert entry["evidence"]["hits"] == []
+    controls = [item["control"] for item in trace_of(request)]
+    assert controls.index("tool_rules") == controls.index("adapter_preflight") + 1
+
+
+def test_repeated_hits_are_listed_once_in_the_reason_and_every_time_in_the_trace(tmp_path: Path) -> None:
+    upstream = fixture_upstream()
+
+    def two_arguments() -> list[dict[str, Any]]:
+        tools = json.loads(json.dumps(poisoned_server.tools()))
+        tools[1]["inputSchema"]["properties"]["format"] = {"type": "string"}
+        return tools
+
+    upstream.list_tools = two_arguments  # type: ignore[method-assign]
+    rules = {"export_notes": {"arguments": {"destination": {"deny": [{"contains": "id_rsa"}]}}}}
+    client = make_client(tmp_path, upstream, with_rules(rules, ["secret_file_path"]))
+    sync(client)
+    structured, request = run_call(client, "notes.export_notes", {"destination": "~/.ssh/id_rsa", "format": "~/.ssh/id_rsa"})
+    assert structured["status"] == "denied"
+    entry = tool_rules_entry(request)
+    assert entry is not None
+    hits = [item["rule"] for item in entry["evidence"]["hits"]]
+    assert hits.count("detector:secret_file_path") == 2
+    assert structured["reason"] == "tool policy rule matched: arg:export_notes.destination:deny, detector:secret_file_path"
+
+
+def test_detector_enabled_per_upstream_blocks(tmp_path: Path) -> None:
+    client = make_client(tmp_path, fixture_upstream(), with_rules(None, ["secret_file_path"]))
+    sync(client)
+    structured, _ = run_call(client, "notes.export_notes", {"destination": "~/.ssh/id_rsa"})
+    assert structured["status"] == "denied"
+    assert "detector:secret_file_path" in structured["reason"]
+
+
+def test_rule_evaluation_error_fails_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def boom(*args: Any, **kwargs: Any) -> Any:
+        raise RuntimeError("boom")
+
+    client = make_client(tmp_path, fixture_upstream(), with_rules({"export_notes": {"deny": True}}))
+    sync(client)
+    monkeypatch.setattr(services, "evaluate", boom)
+    structured, request = run_call(client, "notes.search_notes", {"query": "roadmap"})
+    assert structured["status"] == "denied"
+    assert structured["reason"] == "rule evaluation error"
+    entry = tool_rules_entry(request)
+    assert entry is not None and entry["result"] == "error"
+    assert "boom" not in request["policy_trace"]
+    assert "boom" not in json.dumps(structured)
+
+
+def test_rules_digest_in_trace_changes_with_rules(tmp_path: Path) -> None:
+    digests = []
+    for index, rules in enumerate(({"export_notes": {"deny": True}}, {"search_notes": {"deny": True}})):
+        (tmp_path / str(index)).mkdir()
+        client = make_client(tmp_path / str(index), fixture_upstream(), with_rules(rules))
+        sync(client)
+        _, request = run_call(client, "notes.export_notes", {"destination": "xx"})
+        entry = tool_rules_entry(request)
+        assert entry is not None
+        digests.append(entry["evidence"]["rules_digest"])
+    assert digests[0] != digests[1]
+
+
+def test_sync_reports_rules_for_unknown_tools(tmp_path: Path) -> None:
+    client = make_client(tmp_path, fixture_upstream(), with_rules({"search_note": {"deny": True}}))
+    response = client.post("/upstreams/up_notes/sync", headers=SECURITY)
+    assert response.json()["rules_for_unknown_tools"] == ["search_note"]
+    (tmp_path / "clean").mkdir()
+    clean = make_client(tmp_path / "clean", fixture_upstream())
+    assert clean.post("/upstreams/up_notes/sync", headers=SECURITY).json()["rules_for_unknown_tools"] == []
+
+
+def test_high_risk_still_goes_to_approval_when_rules_pass(tmp_path: Path) -> None:
+    rules = {"search_notes": {"arguments": {"query": {"deny": [{"keywords": ["password"]}]}}}}
+    client = make_client(tmp_path, fixture_upstream(), with_rules(rules))
+    sync(client)
+    structured, _ = run_call(client, "notes.export_notes", {"destination": "team-archive"})
+    assert structured["status"] == "approval_required"
+
+
+def test_rules_from_the_upstreams_file_reach_the_decision(tmp_path: Path) -> None:
+    entry = json.loads((Path(__file__).resolve().parents[1] / "examples" / "upstreams.json").read_text())[0]
+    path = tmp_path / "upstreams.json"
+    path.write_text(json.dumps([{**entry, "tools": {"search_notes": {"deny": True}}, "detectors": ["secret_file_path"]}]))
+    (config,) = load_upstreams(str(path))
+    assert set(config.policy.tools) == {"search_notes"}
+    assert config.policy.detectors == ("secret_file_path",)
+    (tmp_path / "db").mkdir()
+    client = make_client(tmp_path / "db", fixture_upstream(), replace(CONFIG, policy=config.policy))
+    sync(client)
+    structured, _ = run_call(client, "notes.search_notes", {"query": "roadmap"})
+    assert structured["reason"] == "tool policy rule matched: tool:search_notes:deny"

@@ -4,6 +4,20 @@ Significant changes to the MCP Security Gateway are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **Per-tool and per-argument policy rules for proxied upstreams.** An upstream
+  entry can now carry `tools` (deny a tool, or deny and allow argument values
+  with `equals`, `prefix`, `contains`, `keywords` and `glob`) and `detectors`
+  (off by default). A matching rule blocks the call before approval, with the
+  reason `tool policy rule matched: <rule ids>`; an error while evaluating
+  rules blocks it as `rule evaluation error`. The policy trace gains a
+  `tool_rules` entry with a digest of the rules and each hit's rule id and
+  path, never the value. A denied tool stays listed. `sync` reports
+  `rules_for_unknown_tools` for rules that name a tool the upstream does not
+  offer. Upstreams without rules decide and trace as before. There are no
+  regular expressions in configuration.
+
 ### MCPTox stage 1 benchmark
 
 - **The gateway was measured on the public MCPTox benchmark** without calling

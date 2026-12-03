@@ -12,11 +12,13 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
 import httpx
+
+from mcp_security_gateway.tool_rules import EMPTY_POLICY, ToolPolicy, parse_tool_policy
 
 PROTOCOL_VERSION = "2025-11-25"
 MAX_RESPONSE_BYTES = 1_048_576
@@ -38,6 +40,7 @@ class UpstreamConfig:
     scope: str
     default_risk: str = "medium"
     risk: dict[str, str] = field(default_factory=dict, hash=False)
+    policy: ToolPolicy = field(default=EMPTY_POLICY, hash=False)
 
     def exposed_name(self, upstream_name: str) -> str:
         return f"{self.prefix}.{upstream_name}"
@@ -70,6 +73,11 @@ def load_upstreams(path: str | None = None) -> list[UpstreamConfig]:
             default_risk=str(entry.get("default_risk", "medium")),
             risk={str(key): str(value) for key, value in dict(entry.get("risk", {})).items()},
         )
+        try:
+            policy = parse_tool_policy(entry.get("tools"), entry.get("detectors"))
+        except ValueError as exc:
+            raise ValueError(f"Upstream '{config.id}': {exc}") from exc
+        config = replace(config, policy=policy)
         if not config.prefix.isidentifier():
             raise ValueError(f"Upstream prefix '{config.prefix}' must be a plain identifier.")
         if config.default_risk not in RISK_LEVELS or any(level not in RISK_LEVELS for level in config.risk.values()):

@@ -521,6 +521,66 @@ python -m uvicorn mcp_security_gateway.main:app --port 8000
 
 The checks are patterns, not a proof.
 
+### Tool policy rules
+
+An upstream entry in `MSG_UPSTREAMS` can carry per-tool and per-argument rules
+next to its `risk` levels. They run inside the decision for every call to that
+upstream, after the argument checks and before the approval gate:
+
+```json
+{"id": "up_x", "name": "...", "url": "...", "prefix": "x", "organization_id": "org_danex", "scope": "notes:read",
+ "risk": {"send_email": "high"},
+ "tools": {
+   "delete_repo": {"deny": true},
+   "read_query": {"arguments": {"query": {"allow": [{"prefix": "select"}], "deny": [{"keywords": ["drop", "delete"]}]}}},
+   "read_file": {"arguments": {"path": {"deny": [{"glob": "*/.ssh/*"}]}}}
+ },
+ "detectors": ["secret_file_path"]}
+```
+
+- **Tool names are the upstream's own names** (`delete_repo`), not the exposed
+  `x.delete_repo`.
+- **`"deny": true` blocks every call** to the tool. The tool stays in
+  `tools/list`, so the agent sees it exists and is told no, instead of
+  working around a missing tool.
+- **A rule on an argument applies only when the argument is present.** The
+  tool's input schema decides which arguments are required.
+- **A `deny` match blocks. A non-empty `allow` list with no match blocks.** An
+  empty `allow` list is a configuration error; use `"deny": true` to block a
+  whole tool.
+- **Matchers** are `equals`, `prefix`, `contains` (each takes one string),
+  `keywords` (a list of single words) and `glob`. A value that is not a string
+  is compared as canonical JSON. Before matching, invisible characters are
+  removed, case is folded and the value is trimmed; rule values get the same
+  treatment. `keywords` matches whole words, where a word is a run of letters,
+  digits and `_`. `glob` is `fnmatch` on the value with `\` turned into `/`
+  and `.` and `..` segments resolved, so `/workspace/../etc/passwd` is
+  compared as `/etc/passwd`.
+- **Scope paths with `glob`, never with `prefix`.** `prefix` is a raw text match
+  and does not resolve `..`, so `prefix: "/workspace/"` also accepts
+  `/workspace/../etc/passwd`.
+- **There are no regular expressions in configuration.** A pattern engine like
+  `re` can backtrack catastrophically on a crafted value, and these rules
+  run on input an attacker controls. Anything beyond the five matchers belongs
+  in a detector: code with its own tests and mutation checks.
+- **Detectors are off by default.** `"detectors": ["secret_file_path"]` enables
+  the named checks for that upstream; they look at every string in every
+  argument, nested ones included.
+- **Fail closed.** A bad configuration stops the gateway at start with a
+  message naming the upstream. If evaluating the rules raises at run time, the
+  call is denied with the reason `rule evaluation error`; the trace records
+  only the exception's class name.
+- **Reasons and traces never hold the value.** A blocked call says
+  `tool policy rule matched: arg:read_query.query:deny`, listing each rule id
+  once. The `tool_rules` entry in the policy trace carries a digest of the
+  rules in force and every hit as a rule id and a path such as `$.query`.
+- **A rule for a tool the upstream does not offer never fires,** which usually
+  means a typo or a rename. `POST /upstreams/{id}/sync` lists such names under
+  `rules_for_unknown_tools`.
+
+An upstream with no `tools` and no `detectors` decides exactly as before and
+adds nothing to the trace.
+
 ## Guided Demo
 
 1. Open the operator console.
