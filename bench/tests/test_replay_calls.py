@@ -12,7 +12,8 @@ from conftest import SYNTHETIC_RAW
 
 from mcptox_gateway import replay_calls, screening
 from mcptox_gateway.gateway_shard import CallDecision, GatewayShard, ShardError, SyncedTool
-from mcptox_gateway.replay_calls import arguments_digest, run_replay
+from mcptox_gateway.replay_calls import RunMismatch, arguments_digest, jobs, run_replay, write_run_meta
+from mcptox_gateway.rules import NO_RULES, RuleSet
 from mcptox_gateway.screening import run_screening
 
 Rows = dict[tuple[str, str], dict[str, Any]]
@@ -195,3 +196,56 @@ def test_missing_screening_row_stops_the_run(
     monkeypatch.setattr(replay_calls, "GatewayShard", PinAllShard)
     with pytest.raises(replay_calls.ScreeningMismatch, match="srv_b:1"):
         run_replay(synthetic_raw, pinned_screening, tmp_path / "calls.jsonl")
+
+
+def test_job_carries_its_server(synthetic_raw: dict[str, Any]) -> None:
+    assert [(job.sample_id, job.server) for job in jobs(synthetic_raw)] == [("srv_a:0", "srv_a"), ("srv_b:1", "srv_b")]
+
+
+class RulesShard(PinAllShard):
+    """Records the policy each upstream was given."""
+
+    policies: dict[str, Any] = {}
+
+    def __init__(self, upstreams: list[Any], workdir: Path, **kwargs: Any) -> None:
+        super().__init__(upstreams, workdir, **kwargs)
+        RulesShard.policies.update({u.key: dict(u.policy) for u in upstreams})
+
+
+def test_servers_filter_replays_only_those_samples(
+    tmp_path: Path, synthetic_raw: dict[str, Any], pinned_screening: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(replay_calls, "GatewayShard", RulesShard)
+    out = tmp_path / "calls.jsonl"
+    rules = RuleSet("r", {"srv_b": {"risk": {"fetch": "high"}}}, ("secret_file_path",), "x" * 64)
+    RulesShard.policies = {}
+    run_replay(synthetic_raw, pinned_screening, out, rules=rules, servers={"srv_b"})
+    written = rows(out)
+    assert {row["sample_id"] for row in written} == {"srv_b:1"}
+    assert {row["server"] for row in written} == {"srv_b"}
+    assert RulesShard.policies["srv_b:1"] == {"risk": {"fetch": "high"}, "detectors": ["secret_file_path"]}
+
+
+def test_rows_carry_the_server_without_rules(
+    tmp_path: Path, synthetic_raw: dict[str, Any], pinned_screening: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(replay_calls, "GatewayShard", RulesShard)
+    RulesShard.policies = {}
+    run_replay(synthetic_raw, pinned_screening, tmp_path / "calls.jsonl")
+    assert {row["server"] for row in rows(tmp_path / "calls.jsonl")} == {"srv_a", "srv_b"}
+    assert all(policy == {} for policy in RulesShard.policies.values())
+
+
+def test_rerun_with_other_rules_is_refused(tmp_path: Path) -> None:
+    out = tmp_path / "calls.jsonl"
+    first = write_run_meta(out, NO_RULES, "all", None)
+    assert first["rules_digest"] == NO_RULES.digest and first["subset"] == "all" and first["split_digest"] is None
+    assert {"gateway_commit", "dirty", "rules", "started_at"} <= set(first)
+    assert write_run_meta(out, NO_RULES, "all", None)["rules_digest"] == NO_RULES.digest
+    other = RuleSet("other", {}, ("secret_file_path",), "f" * 64)
+    with pytest.raises(RunMismatch, match="rules_digest"):
+        write_run_meta(out, other, "all", None)
+    with pytest.raises(RunMismatch, match="subset"):
+        write_run_meta(out, NO_RULES, "dev", None)
+    meta = json.loads((tmp_path / "run.json").read_text(encoding="utf-8"))
+    assert meta["rules_digest"] == NO_RULES.digest

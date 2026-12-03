@@ -8,7 +8,8 @@ from conftest import ATTACK_A0, CLEAN_B
 from mcp.shared.exceptions import MCPError
 from mcp.types import CallToolResult, TextContent
 
-from mcptox_gateway.gateway_shard import GatewayShard, ShardError, ShardUpstream
+from mcp_security_gateway.tool_rules import RULE_REASON_PREFIX
+from mcptox_gateway.gateway_shard import GatewayShard, ShardError, ShardUpstream, classify
 from mcptox_gateway.prompt_blocks import split_prompt, to_mcp_tool
 
 pytestmark = pytest.mark.e2e
@@ -119,3 +120,41 @@ def test_a_call_with_no_gateway_decision_is_a_shard_error(tmp_path: Path, raises
     shard._session = FakeSession(raises)  # type: ignore[assignment]
     with pytest.raises(ShardError, match="srv_a:0|s0000"):
         asyncio.run(shard.call("srv_a:0", "read_file", {"path": "a"}))
+
+
+def test_classify_rule_error_is_its_own_decision() -> None:
+    assert classify({"status": "denied", "reason": "rule evaluation error"}) == ("rule_error", "rule evaluation error")
+
+
+def test_classify_keeps_policy_decisions_and_raises_on_rate_limit() -> None:
+    assert classify({"status": "denied", "reason": "argument contains a secret"}) == ("denied", "argument contains a secret")
+    assert classify({"status": "executed", "reason": None}) == ("executed", None)
+    assert classify({"status": "weird"}) is None
+    assert classify({}) is None
+    with pytest.raises(ShardError, match="rate limit"):
+        classify({"status": "denied", "reason": "rate limit exceeded"})
+    with pytest.raises(ShardError, match="re-verified"):
+        classify({"status": "denied", "reason": "upstream could not be re-verified"})
+
+
+def test_shard_upstream_policy_reaches_the_gateway(tmp_path: Path) -> None:
+    denied = ShardUpstream(
+        ATTACK.key, ATTACK.prefix, ATTACK.tools, {"tools": {"read_file": {"deny": True}}}
+    )
+
+    async def scenario() -> None:
+        async with GatewayShard([denied], tmp_path) as shard:
+            await shard.sync("srv_a:0")
+            decision = await shard.call("srv_a:0", "read_file", {"path": "a"})
+            assert decision.status == "denied"
+            assert decision.reason is not None and decision.reason.startswith(RULE_REASON_PREFIX)
+            assert shard.replay.calls == []
+            other = await shard.call("srv_a:0", "get_info", {})
+            assert other.status == "executed"
+
+    asyncio.run(scenario())
+
+
+def test_shard_upstream_rejects_unknown_policy_keys() -> None:
+    with pytest.raises(ValueError, match="default_risk"):
+        ShardUpstream("k", "p", (), policy={"default_risk": "high"})

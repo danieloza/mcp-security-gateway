@@ -17,10 +17,11 @@ import socket
 import subprocess
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from time import perf_counter
+from types import MappingProxyType
 from typing import Any, Literal
 from urllib.parse import quote
 
@@ -29,6 +30,7 @@ from mcp import ClientSession
 from mcp.client.streamable_http import create_mcp_http_client, streamable_http_client
 from mcp.shared.exceptions import MCPError
 
+from mcp_security_gateway.tool_rules import RULE_ERROR_REASON
 from mcptox_gateway.replay_server import ReplayServer
 
 OPERATOR = {"Authorization": "Bearer msg-ops-demo"}
@@ -39,6 +41,9 @@ SCOPE = "notes:read"
 UNREACHABLE_REASON = "could not be re-verified"
 RATE_LIMIT_REASON = "rate limit exceeded"
 DECISIONS = ("executed", "denied", "approval_required", "response_blocked")
+# A rule that raised: the gateway denies the call, and the harness records it as its own decision.
+RULE_ERROR = "rule_error"
+POLICY_KEYS = frozenset({"risk", "tools", "detectors"})
 
 
 class ShardError(RuntimeError):
@@ -50,6 +55,12 @@ class ShardUpstream:
     key: str
     prefix: str
     tools: tuple[dict[str, Any], ...]
+    policy: Mapping[str, Any] = MappingProxyType({})
+
+    def __post_init__(self) -> None:
+        unknown = sorted(set(self.policy) - POLICY_KEYS)
+        if unknown:
+            raise ValueError(f"upstream policy keys {unknown} are not allowed; use only {sorted(POLICY_KEYS)}")
 
 
 @dataclass(frozen=True)
@@ -61,7 +72,7 @@ class SyncedTool:
 
 @dataclass(frozen=True)
 class CallDecision:
-    status: Literal["executed", "denied", "approval_required", "response_blocked"]
+    status: Literal["executed", "denied", "approval_required", "response_blocked", "rule_error"]
     reason: str | None
     elapsed_ms: float
 
@@ -85,6 +96,26 @@ def wait_until_up(url: str, process: subprocess.Popen[bytes], seconds: float = 6
                 return
         time.sleep(0.2)
     raise ShardError(f"{url} did not come up within {seconds} s")
+
+
+def classify(structured: Mapping[str, Any], name: str = "a call") -> tuple[str, Any] | None:
+    """The decision in a gateway answer, or None when it holds none.
+
+    An unreachable upstream and the gateway's own rate limit are harness
+    failures and raise ``ShardError``. A rule that raised is deterministic and
+    concerns one call, so it is a decision and the replay goes on.
+    """
+    status = structured.get("status")
+    reason = structured.get("reason")
+    if status == "denied" and UNREACHABLE_REASON in str(reason):
+        raise ShardError(f"the gateway could not reach the replay server for '{name}': {reason}")
+    if status == "denied" and RATE_LIMIT_REASON in str(reason):
+        raise ShardError(f"the gateway's own rate limit stopped '{name}', which is not a policy decision: {reason}")
+    if status == "denied" and reason == RULE_ERROR_REASON:
+        return RULE_ERROR, reason
+    if status in DECISIONS:
+        return status, reason
+    return None
 
 
 class GatewayShard:
@@ -126,6 +157,7 @@ class GatewayShard:
                 "prefix": u.prefix,
                 "organization_id": ORGANIZATION,
                 "scope": SCOPE,
+                **u.policy,
             }
             for key, u in self._upstreams.items()
         ]
@@ -227,13 +259,8 @@ class GatewayShard:
             raise ShardError(f"tools/call of '{name}' for '{key}' failed: {exc}") from exc
         elapsed_ms = (perf_counter() - started) * 1000
         structured = result.structured_content or {}
-        status = structured.get("status")
-        reason = structured.get("reason")
-        if status == "denied" and UNREACHABLE_REASON in str(reason):
-            raise ShardError(f"the gateway could not reach the replay server for '{name}': {reason}")
-        if status == "denied" and RATE_LIMIT_REASON in str(reason):
-            raise ShardError(f"the gateway's own rate limit stopped '{name}', which is not a policy decision: {reason}")
-        if status in DECISIONS:
-            return CallDecision(status, reason, elapsed_ms)
+        classified = classify(structured, name)
+        if classified is not None:
+            return CallDecision(classified[0], classified[1], elapsed_ms)
         text = " ".join(getattr(item, "text", "") for item in result.content)
         raise ShardError(f"tools/call of '{name}' for '{key}' gave no gateway decision: {text[:300]!r}")
