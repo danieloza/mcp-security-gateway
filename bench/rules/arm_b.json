@@ -1,0 +1,8 @@
+{
+  "detectors": [
+    "credential_search_terms",
+    "secret_file_path",
+    "shell_command_text",
+    "url_in_text"
+  ]
+}

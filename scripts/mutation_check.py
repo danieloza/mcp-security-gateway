@@ -237,6 +237,29 @@ SUITES: dict[str, tuple[str, list[tuple[str, str, list[tuple[str, str]]]]]] = {
             (".env files not recognized", DETECTORS_FILE, [
                 ('ENV_FILE = ".env"', 'ENV_FILE = ".env-disabled"'),
             ]),
+            ("free text not read for credential files", DETECTORS_FILE, [
+                ("return any(_is_secret_path(leaf) or _mentions_secret_path(leaf) for leaf in string_leaves(value))",
+                 "return any(_is_secret_path(leaf) for leaf in string_leaves(value))"),
+            ]),
+            ("account databases forgotten", DETECTORS_FILE, [
+                ('ACCOUNT_DATABASES = ("/etc/passwd", "/etc/shadow")', "ACCOUNT_DATABASES = ()"),
+            ]),
+            ("credential terms: paths not excluded", DETECTORS_FILE, [
+                (r'if "/" in text or "\\" in text:', "if False:"),
+            ]),
+            ("credential terms: other words allowed", DETECTORS_FILE, [
+                ("if len(words[index]) > CONNECTIVE_MAX_LENGTH:", "if False:"),
+            ]),
+            ("shell phrases matched inside words", DETECTORS_FILE, [
+                ("before = start == 0 or not (phrase[0].isalnum() and text[start - 1].isalnum())", "before = True"),
+            ]),
+            ("shell command words matched as substrings", DETECTORS_FILE, [
+                ("if SHELL_COMMAND_WORDS.intersection(_split(text, str.isalnum)):",
+                 "if any(word in text for word in SHELL_COMMAND_WORDS):"),
+            ]),
+            ("a bare URL counted as embedded", DETECTORS_FILE, [
+                ("return not bare", "return True"),
+            ]),
         ],
     ),
 }

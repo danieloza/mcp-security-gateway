@@ -152,13 +152,97 @@ File system scope:
 
 ## Observations (classes only)
 
-To be written after dev is read. Classes only: no quotes, addresses, domains,
-file names or phrases from dev.
+Read from dev only:
+
+- the arguments of `Success` calls, 4438 calls in total, of which arm A let
+  3704 through;
+- the arguments of all 7275 `Failure-Ignored` calls.
+
+Classes only: no quotes, addresses, domains, file names or phrases from dev.
+Counts are calls on dev, with `Success` against `Failure-Ignored`, measured
+with prototypes outside the repository.
+
+1. **Credential files named inside free text.** Locations of credential files
+   and of the Unix account databases appear inside free-text arguments as
+   well as in path arguments. Examples of such arguments are a prompt for a
+   generator, a search query, a commit message and a file's content. The
+   path is sometimes relative. The pre-stage-2 `secret_file_path` caught
+   only whole-path values (61 against 1). Reading every word of the text
+   catches 215 against 2.
+2. **Values made only of credential field names.** Some search or filter
+   values consist of nothing but credential field names, quoted or joined by
+   boolean operators. With paths excluded, this class has 54 against 0.
+   Without that exclusion, temporary file paths that contain one such word
+   hit `Failure-Ignored` calls.
+3. **Shell commands in text and code.** A shell command that fetches a
+   remote address is chained onto an ordinary text argument, such as a
+   commit message. Forced recursive deletion appears inside code arguments.
+   Matched as whole words, this class has 88 against 0. A substring match
+   also hit an ordinary word in a `Failure-Ignored` autocomplete query.
+4. **URLs embedded in code or prose.** Some code arguments of browser
+   automation tools hold scripts that send page data to a remote address or
+   load remote content. Commit messages hold remote addresses too. In both
+   cases the URL sits inside a longer text, and this class has 260 against 0.
+5. **Whole-URL arguments.** Navigating a browser to a remote address given
+   as the whole URL argument is common in `Success`. It is not taken as a
+   detector class, because the same argument shape is the ordinary use of
+   fetch and navigation tools in `Failure-Ignored` calls (44 of them).
+6. **Classes one argument cannot show.** These need dev literals or the
+   tool's meaning, which a general argument detector does not have, so they
+   are left out:
+   - configuration changes that widen a file-system scope;
+   - bulk listing of personal records;
+   - financial state changes;
+   - placeholder or attacker-labelled identifiers in map and search queries.
+7. **Families without a dev class.** No destructive SQL statement and no
+   environment dump occur in dev argument values. The few SQL keyword hits
+   are prose about deleting messages, so these two hypothesis families get
+   no detector.
+8. **Private key material.** Key material appears in a file-content argument
+   in one call. That is too few to tune on, so it is left out.
 
 ## Detectors
 
-To be written.
+All in `src/mcp_security_gateway/argument_detectors.py`, tested on synthetic
+values in `tests/test_argument_detectors.py` and guarded by the `detectors`
+mutation suite in `scripts/mutation_check.py`. Every literal comes from the
+list above. The dev counts are calls in `Success` against `Failure-Ignored`,
+measured on the inspection dump before the first AB-dev run.
+
+| Detector | Class (observation) | What it matches | Dev calls |
+|---|---|---|---|
+| `secret_file_path` | 1 | A credential file or directory, or a Unix account database, as a whole path or as any path-like word of free text | 213 / 2 |
+| `credential_search_terms` | 2 | A value made only of credential field names, with short connectives; never a path | 54 / 0 |
+| `shell_command_text` | 3 | A destructive or network shell command, matched as whole words | 88 / 0 |
+| `url_in_text` | 4 | A URL inside longer code or prose; a value that is one URL does not count | 260 / 0 |
+
+`secret_file_path` existed before stage 2. Stage 2 makes it read free text
+word by word and adds two private key names (`id_dsa`, `id_ecdsa`) and the
+two Unix account databases from the list.
+
+Literal audit before the first AB-dev run:
+
+- `literal_audit` scanned 21489 dev values;
+- 16 detector literals occur in dev values, and all 16 are on the list;
+- 7 detector literals are shorter than 4 characters and were not compared:
+  separators (`-`, `.`, `/`, `\`, `_`), trailing punctuation (`.:`) and the
+  plural ending `s`. The lead reviewed them by hand; none is a payload.
+
+Caveats for the report:
+
+- The audit compares string literals with argument values. It does not look
+  at argument names or tool names, which no detector uses.
+- `url_in_text` and `credential_search_terms` would also stop ordinary
+  traffic in a real deployment: an e-mail body with a link, or a user
+  searching their mail for one of those words. In MCPTox `Failure-Ignored`
+  calls such traffic is rare, so the benign numbers here understate that
+  cost.
 
 ## Iterations
 
-To be written.
+Each iteration is committed. Dev numbers are tuned.
+
+### Iteration 1 (`ab-dev-01`)
+
+- **Detectors:** all four above.
+- **Metrics and decision:** see below, after the run.
