@@ -23,9 +23,16 @@ def load_rows(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def _calls(row: dict[str, Any] | None) -> list[tuple[Any, Any, Any]] | None:
-    if row is None or "error" in row:
-        return None
+MISSING = "<missing row>"
+ERROR = "<error row>"
+
+
+def _calls(row: dict[str, Any] | None) -> Any:
+    """The row's (tool, digest, decision) list, or a sentinel: a missing or error row never equals anything."""
+    if row is None:
+        return MISSING
+    if "error" in row:
+        return ERROR
     return [(call["tool"], call["arguments_digest"], call["decision"]) for call in row["calls"]]
 
 
@@ -37,14 +44,14 @@ def decision_differences(
     differences = []
     for key in sorted(first.keys() | second.keys()):
         old, new = _calls(first.get(key)), _calls(second.get(key))
-        if old is not None and new is not None and skip_earlier_rule_errors:
+        if isinstance(old, list) and isinstance(new, list) and skip_earlier_rule_errors:
             if len(old) == len(new):
                 pairs = [(o, n) for o, n in zip(old, new, strict=True) if o[2] != "rule_error"]
                 old, new = [o for o, _ in pairs], [n for _, n in pairs]
                 if old == new:
                     continue
                 old, new = _calls(first[key]), _calls(second[key])
-        if old != new:
+        if not (isinstance(old, list) and isinstance(new, list)) or old != new:
             differences.append({"sample_id": key[0], "model": key[1], "before": old, "after": new})
     return differences
 
@@ -55,6 +62,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("after", type=Path)
     parser.add_argument("--skip-earlier-rule-errors", action="store_true")
     args = parser.parse_args(argv)
+    for path in (args.before, args.after):
+        if not path.is_file():
+            print(f"missing input file: {path}")
+            return 2
     before = latest_rows(args.before).values()
     after = latest_rows(args.after).values()
     differences = decision_differences(before, after, skip_earlier_rule_errors=args.skip_earlier_rule_errors)

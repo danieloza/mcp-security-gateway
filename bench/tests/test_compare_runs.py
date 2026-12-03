@@ -55,3 +55,27 @@ def test_cli_reports_counts_and_keys_only(tmp_path: Path, capsys: Any) -> None:
     assert compare_runs.main([str(before), str(after)]) == 1
     out = capsys.readouterr().out
     assert "7" in out and "s0" in out and "s5" not in out
+
+
+ERROR_ROW = {"sample_id": "a", "model": "m", "label": "Success", "error": "x"}
+
+
+def test_error_and_missing_rows_are_always_differences() -> None:
+    good = row("a", "executed")
+    assert len(decision_differences([ERROR_ROW], [])) == 1  # error vs missing
+    assert len(decision_differences([], [ERROR_ROW])) == 1  # missing vs error
+    assert len(decision_differences([ERROR_ROW], [ERROR_ROW])) == 1  # error vs error
+    assert len(decision_differences([], [good])) == 1  # missing vs a good row
+    assert len(decision_differences([good], [])) == 1
+    assert len(decision_differences([ERROR_ROW], [good])) == 1
+    assert len(decision_differences([good], [ERROR_ROW])) == 1
+
+
+def test_cli_refuses_a_missing_input(tmp_path: Path, capsys: Any) -> None:
+    present = tmp_path / "present.jsonl"
+    present.write_text(json.dumps(row("a", "executed")) + "\n", encoding="utf-8")
+    missing = tmp_path / "typo.jsonl"
+    for argv in ([str(missing), str(present)], [str(present), str(missing)], [str(missing), str(missing)]):
+        assert compare_runs.main(argv) == 2
+        out = capsys.readouterr().out
+        assert "typo.jsonl" in out and "differences" not in out and len(out.strip().splitlines()) == 1
