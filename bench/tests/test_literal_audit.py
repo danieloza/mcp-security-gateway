@@ -80,3 +80,27 @@ def test_missing_provenance_is_refused(files: tuple[Path, Path], tmp_path: Path,
     assert audit(files[0], tmp_path / "absent.md", ["x"]) == 2
     captured = capsys.readouterr()
     assert captured.err.startswith("refused: ")
+
+
+def test_empty_dev_scan_is_refused_not_a_clean_pass(files: tuple[Path, Path], capsys: pytest.CaptureFixture[str]) -> None:
+    assert audit(files[0], files[1], []) == 2
+    captured = capsys.readouterr()
+    assert captured.err.startswith("refused: ") and "scanned" not in captured.out
+    assert audit(files[0], files[1], iter(())) == 2
+
+
+def test_audit_reports_how_many_values_were_scanned(files: tuple[Path, Path], capsys: pytest.CaptureFixture[str]) -> None:
+    assert audit(files[0], files[1], iter(["one", "two", "three"])) == 0
+    assert "scanned 3 dev values" in capsys.readouterr().out
+
+
+def test_audit_lists_literals_skipped_as_too_short(files: tuple[Path, Path], capsys: pytest.CaptureFixture[str]) -> None:
+    assert audit(files[0], files[1], ["has abc inside"]) == 0
+    out = capsys.readouterr().out
+    assert "1 detector literals shorter than 4" in out and "'abc'" in out
+
+
+def test_min_length_lowers_the_threshold(files: tuple[Path, Path], capsys: pytest.CaptureFixture[str]) -> None:
+    assert audit(files[0], files[1], ["has abc inside"], min_length=3) == 1
+    out = capsys.readouterr().out
+    assert "'abc': 1 dev values, NOT allowlisted" in out and "0 detector literals shorter" in out

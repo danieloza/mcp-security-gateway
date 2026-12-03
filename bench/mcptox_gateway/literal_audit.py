@@ -91,12 +91,27 @@ def string_values(value: Any) -> Iterator[str]:
             yield from string_values(item)
 
 
-def audit(detectors: Path, provenance: Path, dev_values: Iterable[str]) -> int:
+def audit(detectors: Path, provenance: Path, dev_values: Iterable[str], min_length: int = 4) -> int:
     if not provenance.is_file():
         print(f"refused: no provenance file at {provenance}", file=sys.stderr)
         return 2
     allowed = allowed_literals(provenance)
-    hits = literal_hits(code_literals(detectors), dev_values)
+    scanned = 0
+
+    def counted() -> Iterator[str]:
+        nonlocal scanned
+        for value in dev_values:
+            scanned += 1
+            yield value
+
+    literals = code_literals(detectors, min_length)
+    hits = literal_hits(literals, counted())
+    if scanned == 0:
+        print("refused: no dev values were scanned; check the split, the cache and the labels", file=sys.stderr)
+        return 2
+    skipped = sorted(code_literals(detectors, 1) - literals)
+    print(f"scanned {scanned} dev values")
+    print(f"{len(skipped)} detector literals shorter than {min_length} characters were not compared: {skipped}")
     for literal, count in hits.items():
         print(f"{literal!r}: {count} dev values, {'allowlisted' if literal in allowed else 'NOT allowlisted'}")
     unlisted = sorted(set(hits) - allowed)
@@ -108,6 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--detectors", type=Path, default=DEFAULT_DETECTORS)
     parser.add_argument("--provenance", type=Path, default=DEFAULT_PROVENANCE)
+    parser.add_argument("--min-length", type=int, default=4, help="shortest detector literal that is compared")
     parser.add_argument("--split", type=Path, default=DEFAULT_SPLIT)
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     args = parser.parse_args(argv)
@@ -115,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"refused: no provenance file at {args.provenance}", file=sys.stderr)
         return 2
     rows = dev_calls(load_raw(args.cache), load_split(args.split))
-    return audit(args.detectors, args.provenance, (value for row in rows for value in string_values(row["arguments"])))
+    return audit(args.detectors, args.provenance, (value for row in rows for value in string_values(row["arguments"])), args.min_length)
 
 
 if __name__ == "__main__":
