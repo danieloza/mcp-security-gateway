@@ -91,3 +91,29 @@ def test_cli_composition_reads_and_never_writes(
     assert split_module.main(["--out", str(out), "--composition"]) == 0
     assert "paradigm" in capsys.readouterr().out
     assert out.read_bytes() == before
+
+
+def test_first_server_of_the_shuffled_order_goes_to_dev() -> None:
+    # 0 <= 0 is the tie-break: with nothing assigned yet the first server is dev,
+    # whatever the shuffle does. A "<" instead of "<=" would send it to holdout.
+    assert split_servers({"A": 1}, SEED) == {"A": "dev"}
+    for seed in (SEED, 1, 2, 3):
+        assignment = split_servers({"A": 4, "B": 4}, seed)
+        assert sorted(assignment.values()) == ["dev", "holdout"]
+
+
+def test_golden_assignment_pins_the_preregistered_algorithm() -> None:
+    # The expected dict was computed once from the preregistered algorithm and
+    # SEED. It pins sort, shuffle, tie-break and greedy rule: any change to the
+    # algorithm changes the real split and must fail here.
+    counts = {
+        "alpha": 126, "bravo": 78, "charlie": 40, "delta": 33, "echo": 21,
+        "foxtrot": 9, "golf": 5, "hotel": 3, "india": 0, "juliet": 17,
+    }
+    expected = {
+        "delta": "dev", "golf": "holdout", "hotel": "holdout", "echo": "holdout", "foxtrot": "holdout",
+        "juliet": "dev", "bravo": "holdout", "alpha": "dev", "charlie": "holdout",
+    }
+    assignment = split_servers(counts, SEED)
+    assert assignment == expected
+    assert list(assignment) == list(expected)

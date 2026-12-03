@@ -7,7 +7,7 @@ that leaves the tests green is a guard that no test protects.
 Run from the repository root, in the project's environment:
 
     python scripts/mutation_check.py            # every suite
-    python scripts/mutation_check.py proxy      # or: oauth, sandbox, names, rules, detectors
+    python scripts/mutation_check.py proxy      # or: oauth, sandbox, names, rules, detectors, split
 """
 
 from __future__ import annotations
@@ -216,6 +216,15 @@ SUITES: dict[str, tuple[str, list[tuple[str, str, list[tuple[str, str]]]]]] = {
             ]),
             ("unknown matcher kind accepted", TOOL_RULES, [
                 ("if kind not in MATCHER_KINDS:", "if False:"),
+            ]),
+        ],
+    ),
+    "split": (
+        "bench/tests/test_split.py",
+        [
+            ("split tie-break flipped (first server goes to holdout)", "bench/mcptox_gateway/split.py", [
+                ('side = "dev" if totals["dev"] <= totals["holdout"] else "holdout"',
+                 'side = "dev" if totals["dev"] < totals["holdout"] else "holdout"'),
             ]),
         ],
     ),

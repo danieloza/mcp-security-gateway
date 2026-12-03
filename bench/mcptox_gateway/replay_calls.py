@@ -212,7 +212,15 @@ def run_replay(
 
 
 def _git(*args: str) -> str:
-    result = subprocess.run(["git", *args], capture_output=True, text=True, check=True, encoding="utf-8")
+    """Run git against the repository root, whatever the current directory is.
+
+    Pathspecs such as ``src`` are relative to the directory git runs in, so a
+    run from a subdirectory would see an empty status and pass the holdout guard.
+    """
+    top = subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True, encoding="utf-8"
+    ).stdout.strip()
+    result = subprocess.run(["git", "-C", top, *args], capture_output=True, text=True, check=True, encoding="utf-8")
     return result.stdout.strip()
 
 

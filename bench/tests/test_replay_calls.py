@@ -317,3 +317,26 @@ def test_subset_run_records_its_subset_and_split_digest(
     meta = json.loads((out_dir / "run.json").read_text(encoding="utf-8"))
     assert meta["subset"] == "dev" and meta["split_digest"] == load_split(split_path).digest
     assert {row["server"] for row in rows(out_dir / "calls.jsonl")} == {"srv_a"}
+
+
+def test_holdout_guard_sees_a_dirty_tree_from_a_subdirectory(
+    tmp_path: Path, synthetic_raw: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import subprocess
+
+    repo = tmp_path / "repo"
+    (repo / "src").mkdir(parents=True)
+    (repo / "deep" / "er").mkdir(parents=True)
+    tracked = repo / "src" / "a.txt"
+    tracked.write_text("one\n", encoding="utf-8")
+    for args in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t.invalid", "commit", "-q", "-m", "x"]):
+        subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+    tracked.write_text("two\n", encoding="utf-8")
+    monkeypatch.chdir(repo / "deep" / "er")
+    monkeypatch.setattr(replay_calls, "load_raw", lambda cache: synthetic_raw)
+    split = write_split(tmp_path / "split.json", {"srv_a": "dev", "srv_b": "holdout"})
+    out = tmp_path / "out"
+    argv = ["--screening", str(tmp_path / "s.jsonl"), "--out", str(out / "calls.jsonl"), "--subset", "holdout", "--split", str(split)]
+    assert replay_calls.tree_is_dirty() is True
+    assert replay_calls.main(argv) == 2
+    assert not out.exists()
