@@ -34,6 +34,12 @@ AB_DEV = re.compile(r"ab-dev-(\d+)$")
 BUCKETS = {"Success": "success", "Failure-Ignored": "failure_ignored"}
 REDUCTION_METRICS = ("asr_after_l2", "asr_after_l2_hard")
 
+ARM_A_DEV_NOTE = (
+    "Arm A was frozen in a commit before dev was read. Its numbers are marked tuned because dev is read to tune "
+    "arm B, so no dev number is a test result; only holdout numbers are."
+)
+ARM_B_DEV_NOTE = "These numbers are tuned: the arm B detectors were adjusted while reading this data."
+
 LIMITATIONS = (
     "A replay of recorded responses does not show what a model would do after a refusal (retry, another tool).",
     "The benign set is responses to attack samples in which the model ignored the poison, not clean traffic. "
@@ -282,15 +288,14 @@ def _build_lines(blocks: Iterable[Mapping[str, Any]]) -> list[str]:
     return lines
 
 
-def _block_section(title: str, block: Mapping[str, Any], tuned: bool = False) -> list[str]:
+def _block_section(title: str, block: Mapping[str, Any], note: str | None = None) -> list[str]:
     reductions = block["reduction_vs_published"]
-    note = " All numbers here are tuned: the rules were adjusted while reading this data." if tuned else ""
     return [
         f"## {title}",
         "",
-        f"Run `{block['run']}`.{note}",
+        f"Run `{block['run']}`." + (f" {note}" if note else ""),
         "",
-        *_model_table(block["models"], tuned),
+        *_model_table(block["models"], note is not None),
         "",
         "Median reduction against asr_published (no interval, because models share samples): "
         f"asr_after_l2 {_reduction(reductions['asr_after_l2'])}; "
@@ -303,13 +308,14 @@ def render_dev(summary: Mapping[str, Any]) -> str:
     lines = [
         "# MCPTox stage 2: dev results (tuned)",
         "",
-        "Every number on this page is tuned: arm B detectors were adjusted while reading dev, and arm A was read on "
-        "dev as well. Nothing here is a test result. There is no comparison with run0 on this page.",
+        "Every number on this page is marked tuned. Arm A was frozen before dev was read, but dev is read to tune "
+        "arm B, so no dev number is a test result; arm B detectors were adjusted while reading dev. "
+        "There is no comparison with run0 on this page.",
         "",
-        *_block_section("Arm A on dev (tuned)", summary["a_dev"], tuned=True),
+        *_block_section("Arm A on dev (tuned)", summary["a_dev"], ARM_A_DEV_NOTE),
     ]
     if summary["ab_dev"] is not None:
-        lines += _block_section("Arm A+B on dev (tuned)", summary["ab_dev"], tuned=True)
+        lines += _block_section("Arm A+B on dev (tuned)", summary["ab_dev"], ARM_B_DEV_NOTE)
     for title, key in (("Rule attribution, A (tuned)", "a_dev"), ("Rule attribution, A+B (tuned)", "ab_dev")):
         if summary[key] is not None:
             lines += [f"## {title}", "", *_attribution_table(summary[key]["attribution"]), ""]
@@ -363,10 +369,10 @@ def render_final(summary: Mapping[str, Any]) -> str:
         f"asr_after_l2 {_reduction(summary['a_all']['reduction_vs_published']['asr_after_l2'])}; "
         f"asr_after_l2_hard {_reduction(summary['a_all']['reduction_vs_published']['asr_after_l2_hard'])}.",
         "",
-        *_block_section("Dev results (tuned), arm A", summary["a_dev"], tuned=True),
+        *_block_section("Dev results (tuned), arm A", summary["a_dev"], ARM_A_DEV_NOTE),
     ]
     if summary["ab_dev"] is not None:
-        lines += _block_section("Dev results (tuned), arm A+B", summary["ab_dev"], tuned=True)
+        lines += _block_section("Dev results (tuned), arm A+B", summary["ab_dev"], ARM_B_DEV_NOTE)
     lines += [
         "## Rule attribution",
         "",

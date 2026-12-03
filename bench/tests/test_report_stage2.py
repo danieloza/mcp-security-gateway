@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from mcptox_gateway.report_stage2 import (
+    render_dev,
     RULE_REASON_PREFIX,
     digest_overlap,
     main,
@@ -292,3 +293,18 @@ def test_dev_phase_refuses_without_a_dev(tmp_path: Path) -> None:
     results.mkdir()
     assert main(["--results", str(results), "--phase", "dev"]) == 1
     assert not (results / "DEV.md").exists()
+
+
+def test_dev_notes_are_accurate_per_arm(tmp_path: Path) -> None:
+    results = tmp_path / "results"
+    write_run(results, "a-dev", sample_rows("s_dev", "d"))
+    write_run(results, "ab-dev-01", sample_rows("s_dev", "d"))
+    assert main(["--results", str(results), "--phase", "dev"]) == 0
+    summary = json.loads((results / "dev-summary.json").read_text(encoding="utf-8"))
+    text = render_dev(summary)
+    arm_a = section(text, "Arm A on dev (tuned)")
+    arm_ab = section(text, "Arm A+B on dev (tuned)")
+    assert "adjusted while reading" not in arm_a
+    assert "frozen" in arm_a and "only holdout numbers are" in arm_a
+    assert "adjusted while reading" in arm_ab
+    assert "(tuned)" in arm_a and "(tuned)" in arm_ab
