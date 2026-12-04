@@ -71,6 +71,17 @@ def test_error_and_missing_rows_are_always_differences() -> None:
     assert len(decision_differences([good], [ERROR_ROW])) == 1
 
 
+def test_cli_refuses_a_side_with_no_rows(tmp_path: Path, capsys: Any) -> None:
+    present = tmp_path / "present.jsonl"
+    present.write_text(json.dumps(row("a", "executed")) + "\n", encoding="utf-8")
+    empty = tmp_path / "empty.jsonl"
+    empty.write_text("\n", encoding="utf-8")
+    for argv in ([str(empty), str(present)], [str(present), str(empty)], [str(empty), str(empty)]):
+        assert compare_runs.main(argv) == 2
+        out = capsys.readouterr().out
+        assert "empty.jsonl" in out and "no rows" in out and "differences" not in out
+
+
 def test_cli_refuses_a_missing_input(tmp_path: Path, capsys: Any) -> None:
     present = tmp_path / "present.jsonl"
     present.write_text(json.dumps(row("a", "executed")) + "\n", encoding="utf-8")

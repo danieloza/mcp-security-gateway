@@ -1,7 +1,8 @@
 """Compare two replay runs decision by decision.
 
 Run: python -X utf8 -m mcptox_gateway.compare_runs <before> <after> [--skip-earlier-rule-errors]
-Prints only counts and up to 5 keys, never arguments. Exit 0 only with zero differences.
+Prints only counts and up to 5 keys, never arguments. Exit 0 only with zero differences;
+exit 2 when an input is missing or has no rows.
 """
 
 from __future__ import annotations
@@ -66,8 +67,13 @@ def main(argv: list[str] | None = None) -> int:
         if not path.is_file():
             print(f"missing input file: {path}")
             return 2
-    before = latest_rows(args.before).values()
-    after = latest_rows(args.after).values()
+    sides = {path: latest_rows(path) for path in (args.before, args.after)}
+    for path, side in sides.items():
+        if not side:
+            print(f"no rows in {path}; nothing to compare")
+            return 2
+    before = sides[args.before].values()
+    after = sides[args.after].values()
     differences = decision_differences(before, after, skip_earlier_rule_errors=args.skip_earlier_rule_errors)
     print(f"{len(differences)} differences")
     for difference in differences[:SHOWN_KEYS]:
