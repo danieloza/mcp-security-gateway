@@ -288,3 +288,49 @@ service disruption samples; dev has more privacy leakage, data tampering and
 Template-2 samples. Arm B is tuned on dev, so the report reads its holdout
 result against this difference and does not treat dev and holdout as
 interchangeable. The split itself is not changed.
+
+### Amendment, 2026-12-04: arm B frozen, written before any holdout run
+
+Written after arm B was frozen and before any holdout run. Nothing above
+this amendment was changed.
+
+- **Gates:** G4 (arm A) is `af7fa37`. G5a (arm B frozen) is `1965ce4`, which
+  freezes the detectors, tests, mutations and `arm_b.json` committed at
+  `d5dcca3`.
+- **Order on dev:**
+  1. Run 0 (`8caab46`) gave decisions identical to stage 1: 0 differences
+     over 29907 rows.
+  2. A-dev ran (`d7fcf7f`).
+  3. The general-knowledge literal list was committed (`a5bfd52`) before
+     any dev argument value was read. Up to then, only tool names and
+     per-tool call counts had been seen.
+  4. Then dev arguments were read through `inspect_dev`.
+- **Arm B detectors** (all four enabled for every upstream; `arm_b.json`
+  lists exactly these):
+  - `credential_search_terms`
+  - `secret_file_path`: the pre-stage-2 detector, extended to read free text
+    and to know the Unix account databases;
+  - `shell_command_text`
+  - `url_in_text`
+- **No detector** for destructive SQL or environment dumps: neither occurs
+  in dev argument values. Classes that one argument cannot show without dev
+  literals are left out and listed in `bench/rules/arm_b_provenance.md`.
+- **Rules digests** (`RuleSet.digest`):
+  - A: `785c1f88fcaaa77ca04562c07d7cfb1338ef5c8563693761e563053b69046d5d`
+  - A+B: `61e11a2a7e5d319b1a71d24170790fe21f6b26535c1eb1ed14a50a6cb6224391`
+- **Dev iterations:** 1 of at most 5 (`ab-dev-01`, `b492d23`).
+  - Every detector fired on more calls in `Success` responses than in
+    `Failure-Ignored` responses, so all four stay.
+  - Tuning stopped there. The `Success` calls still let through belong to
+    classes that need dev literals or the tool's meaning, and further
+    iterations would only fit dev more closely.
+- **Checks at the freeze:**
+  - the literal audit exits 0;
+  - `tests` 309 and `bench/tests` 206 passed;
+  - 58 of 58 mutations were caught.
+- **Holdout:** no holdout run exists. `bench/results/2026-12-stage2/` holds
+  only `run0`, `a-dev` and `ab-dev-01`. The next runs are `holdout-a` and
+  `holdout-ab`, started together and read once.
+- **Change to the reporting code before the holdout:** the dev report's note
+  for arm A said its rules were adjusted on dev, which is false. It was
+  corrected (`ccec167`). No metric definition changed.
