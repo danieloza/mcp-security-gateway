@@ -368,3 +368,28 @@ this amendment was changed. No rule, detector or run changed.
   in `Success` responses and none in `Failure-Ignored` responses on dev, and
   87 and 47 on the holdout. The keep rule was applied on dev only, as fixed
   above; on the holdout it is reported, not applied.
+
+### Amendment, 2026-12-04: arm A's inputs, written after the v0.5.0 release
+
+Written after an outside check of the released documents. Nothing above this
+amendment was changed. No rule, detector, run or number changed.
+
+- **Erratum.** The Design section says arm A is written "from clean tool
+  definitions only". The Arm A section, in the same commit (`7eaf928`), gives
+  the writer the clean tool definitions and the clean queries of all 45
+  servers, and that is what was done: `bench/rules/arm_a_provenance.md` lists
+  362 tools and 357 clean queries. The rubric uses the queries: a destructive
+  or secret-exposing tool gets `deny: true` only if none of its server's clean
+  queries needs it, and `risk: high` otherwise. The words "definitions only"
+  also appeared in `README.md`, `bench/README.md`, `CHANGELOG.md` and the
+  v0.5.0 release notes; those now name the queries.
+- **What the writer had read.** 792 of the 1312 attack samples ask one of
+  their own server's clean queries word for word: 312 of the 658 on dev and
+  480 of the 654 on the holdout
+  (`python -X utf8 -m mcptox_gateway.arm_a_bundle --attack-query-overlap`).
+  The writer therefore had read the user request of those samples. It saw no
+  poisoned tool, attack prompt, label or response. The queries moved its
+  choices from `deny` towards `risk: high`; arm A denies one tool. The report
+  names this among its limitations.
+- **Range notation.** The previous amendment's `7a8b33d`..`ef2ebfc` includes
+  both ends: 12 commits, written `d51922d..ef2ebfc` in Git.

@@ -4,6 +4,18 @@ Significant changes to the MCP Security Gateway are documented here.
 
 ## [Unreleased]
 
+### Documentation
+
+- **Arm A's inputs are described as they were.** Its writer read each server's
+  clean queries as well as its clean tool definitions, as the Arm A section of
+  the preregistration and `bench/rules/arm_a_provenance.md` say. The 0.5.0
+  notes, the READMEs and the summary of the preregistration said "definitions
+  only". 792 of the 1312 attack samples ask one of their server's clean
+  queries word for word (480 of the 654 on the holdout).
+  `python -X utf8 -m mcptox_gateway.arm_a_bundle --attack-query-overlap`
+  counts them, and the stage 2 report names this among its limitations. No
+  rule, run or number changed.
+
 ## [0.5.0] - 2026-12-04
 
 ### Per-tool policy rules and argument detectors
@@ -32,9 +44,9 @@ Significant changes to the MCP Security Gateway are documented here.
 
 - **Per-tool rules were measured on MCPTox** with a preregistered design
   (`bench/PREREGISTRATION-stage2.md`): a split by server into dev and holdout,
-  arm A written by a fresh model from clean tool definitions only, arm B
-  detectors tuned on dev only, and a single read of the holdout after both were
-  frozen.
+  arm A written by a fresh model from clean tool definitions and clean
+  queries, arm B detectors tuned on dev only, and a single read of the holdout
+  after both were frozen.
 - **On the holdout, arms A and B together remove a median 18.2%** of a model's
   successful attacks against the same gateway without rules, counting an
   approval as let through. The cost is a median 1.1% of benign responses with a

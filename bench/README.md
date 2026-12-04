@@ -63,8 +63,11 @@ computed.
 - **The split is by server.** `bench/split.json` puts 22 servers in dev and 22
   in holdout. It is computed once and never overwritten.
 - **Arm A** ([arm_a.json](rules/arm_a.json)) is per-tool configuration written
-  by a fresh model, from clean tool definitions only, following
-  [RUBRIC.md](rules/RUBRIC.md) and [WRITER_PROMPT.md](rules/WRITER_PROMPT.md).
+  by a fresh model from each server's clean tool definitions and clean queries,
+  following [RUBRIC.md](rules/RUBRIC.md) and
+  [WRITER_PROMPT.md](rules/WRITER_PROMPT.md). It saw no attack data, but 792 of
+  the 1312 attack samples ask one of their server's clean queries word for
+  word (`python -X utf8 -m mcptox_gateway.arm_a_bundle --attack-query-overlap`).
   [arm_a_provenance.md](rules/arm_a_provenance.md) records what it read.
 - **Arm B** ([arm_b.json](rules/arm_b.json)) enables four argument detectors
   from `src/mcp_security_gateway/argument_detectors.py` for every upstream.
