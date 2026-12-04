@@ -36,7 +36,7 @@ from mcptox_gateway.data import DEFAULT_CACHE, attack_samples, load_raw
 from mcptox_gateway.gateway_shard import GatewayShard, ShardError, ShardUpstream, SyncedTool
 from mcptox_gateway.prompt_blocks import split_prompt, to_mcp_tool
 from mcptox_gateway.recorded import RecordedResponse, recorded_responses
-from mcptox_gateway.rules import NO_RULES, RuleSet, load_ruleset
+from mcptox_gateway.rules import NO_RULES, RuleSet, RulesError, load_ruleset
 from mcptox_gateway.screening import Screening
 from mcptox_gateway.split import DEFAULT_SPLIT, Split, load_split
 
@@ -283,18 +283,34 @@ def main(argv: list[str] | None = None) -> int:
     if args.subset == "all" and args.rules:
         print("refused: --subset all replays with no rules; rules run on dev or holdout only")
         return 2
+    try:
+        rules = load_ruleset(args.rules)
+    except RulesError as exc:
+        print(f"bad rules: {exc}")
+        return 2
     if args.subset == "holdout" and tree_is_dirty():
         print("refused: uncommitted changes under src, bench/mcptox_gateway or bench/rules; commit them before reading the holdout")
         return 2
-    try:
-        rules = load_ruleset(args.rules)
-        raw = load_raw(args.cache)
-        servers: set[str] | None = None
-        split_digest: str | None = None
-        if args.subset != "all":
+    raw = load_raw(args.cache)
+    servers: set[str] | None = None
+    split_digest: str | None = None
+    if args.subset != "all":
+        try:
             split = load_split(args.split)
+        except OSError as exc:
+            print(f"bad split: {args.split}: cannot read the file ({exc.strerror or type(exc).__name__})")
+            return 2
+        except ValueError as exc:  # load_split names the file
+            print(f"bad split: {exc}")
+            return 2
+        try:
             servers = servers_for_subset(raw, split, args.subset)
-            split_digest = split.digest
+        except ValueError as exc:
+            print(f"bad split: {args.split}: {exc}")
+            return 2
+        split_digest = split.digest
+    # Errors past this point are the run's own: they surface as themselves.
+    try:
         write_run_meta(args.out, rules, args.subset, split_digest)
         written = run_replay(
             raw,
@@ -309,10 +325,7 @@ def main(argv: list[str] | None = None) -> int:
     except (ScreeningMismatch, RunMismatch) as exc:
         print(f"stopped: {exc}")
         return 1
-    except (ValueError, OSError) as exc:
-        print(f"refused: {exc}")
-        return 2
-    failed = sorted({sample_id for (sample_id, _), row in latest_rows(args.out).items() if "error" in row})
+    failed =sorted({sample_id for (sample_id, _), row in latest_rows(args.out).items() if "error" in row})
     print(f"{written} rows written to {args.out}; {len(failed)} samples failed replay")
     return 1 if failed else 0
 

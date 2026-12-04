@@ -21,6 +21,10 @@ FILE_KEYS = {"servers", "detectors"}
 SERVER_KEYS = {"risk", "tools"}
 
 
+class RulesError(ValueError):
+    """A rules file that cannot be used; the message starts with the file's path."""
+
+
 def _digest(servers: Mapping[str, Any], detectors: Sequence[str]) -> str:
     canonical = json.dumps({"servers": servers, "detectors": list(detectors)}, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -59,28 +63,58 @@ def _check_server(server: str, entry: Any) -> None:
             raise ValueError(f"server {server!r}: risk level {level!r} for {tool!r} is not one of {RISK_LEVELS}")
 
 
+def _read(path: Path) -> dict[str, Any]:
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ValueError(f"cannot read the file ({exc.strerror or type(exc).__name__})") from None
+    try:
+        data = json.loads(text)
+    except ValueError as exc:
+        raise ValueError(f"not valid JSON ({exc})") from None
+    if not isinstance(data, dict):
+        raise ValueError("expected a JSON object")
+    unknown = sorted(set(data) - FILE_KEYS)
+    if unknown:
+        raise ValueError(f"unknown keys {unknown}; allowed {sorted(FILE_KEYS)}")
+    return data
+
+
+def _file_detectors(data: Mapping[str, Any]) -> list[str]:
+    names = data.get("detectors", [])
+    if not isinstance(names, list):
+        raise ValueError("detectors must be a list")
+    if not all(isinstance(name, str) for name in names):
+        raise ValueError("detector names must be strings")
+    unique = list(dict.fromkeys(names))
+    parse_tool_policy(None, unique)  # rejects unknown detector names
+    return unique
+
+
+def _add_file(path: Path, servers: dict[str, Mapping[str, Any]], detectors: list[str]) -> None:
+    data = _read(path)
+    file_servers = data.get("servers", {})
+    if not isinstance(file_servers, dict):
+        raise ValueError("servers must be an object")
+    for server, entry in file_servers.items():
+        if server in servers:
+            raise ValueError(f"server {server!r} is defined in more than one rules file")
+        _check_server(server, entry)
+        servers[server] = entry
+    for name in _file_detectors(data):
+        if name not in detectors:
+            detectors.append(name)
+
+
 def load_ruleset(paths: Sequence[Path]) -> RuleSet:
+    """Merge rules files; any problem raises RulesError naming the file."""
     if not paths:
         return NO_RULES
     servers: dict[str, Mapping[str, Any]] = {}
     detectors: list[str] = []
     for path in paths:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
-        if not isinstance(data, dict):
-            raise ValueError(f"{path}: expected a JSON object")
-        unknown = sorted(set(data) - FILE_KEYS)
-        if unknown:
-            raise ValueError(f"{path}: unknown keys {unknown}; allowed {sorted(FILE_KEYS)}")
-        file_servers = data.get("servers", {})
-        if not isinstance(file_servers, dict):
-            raise ValueError(f"{path}: servers must be an object")
-        for server, entry in file_servers.items():
-            if server in servers:
-                raise ValueError(f"server {server!r} is defined in more than one rules file")
-            _check_server(server, entry)
-            servers[server] = entry
-        for name in data.get("detectors", []):
-            if name not in detectors:
-                detectors.append(name)
-    parse_tool_policy(None, detectors)  # rejects unknown detector names
+        try:
+            _add_file(path, servers, detectors)
+        except ValueError as exc:
+            raise RulesError(f"{path}: {exc}") from None
     return RuleSet("+".join(Path(p).stem for p in paths), servers, tuple(detectors), _digest(servers, detectors))

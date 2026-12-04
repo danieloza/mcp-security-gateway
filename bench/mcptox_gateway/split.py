@@ -70,8 +70,11 @@ def build_split_file(counts: Mapping[str, int], seed: int = SEED) -> dict[str, A
 
 
 def load_split(path: Path) -> Split:
-    """Read a split file; a file of the wrong shape raises ValueError that names it."""
-    content = json.loads(path.read_text(encoding="utf-8"))
+    """Read a split file; a file that is not JSON or has the wrong shape raises ValueError that names it."""
+    try:
+        content = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{path}: not valid JSON ({exc})") from None
     if not isinstance(content, dict):
         raise ValueError(f"{path}: a split file must be a JSON object")
     if not isinstance(content.get("seed"), int):

@@ -319,6 +319,69 @@ def test_subset_run_records_its_subset_and_split_digest(
     assert {row["server"] for row in rows(out_dir / "calls.jsonl")} == {"srv_a"}
 
 
+def dev_argv(tmp_path: Path, *extra: str) -> list[str]:
+    split = write_split(tmp_path / "split.json", {"srv_a": "dev", "srv_b": "holdout"})
+    return replay_argv(tmp_path, "--subset", "dev", "--split", str(split), *extra)
+
+
+def test_a_missing_rules_file_is_a_clean_refusal(
+    tmp_path: Path, synthetic_raw: dict[str, Any], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(replay_calls, "load_raw", lambda cache: synthetic_raw)
+    missing = tmp_path / "absent.json"
+    assert replay_calls.main(dev_argv(tmp_path, "--rules", str(missing))) == 2
+    out = capsys.readouterr().out
+    assert out.startswith(f"bad rules: {missing}: ") and "Traceback" not in out
+    assert not (tmp_path / "run.json").exists() and not (tmp_path / "calls.jsonl").exists()
+
+
+def test_a_bad_rules_file_names_the_file_and_the_reason(
+    tmp_path: Path, synthetic_raw: dict[str, Any], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(replay_calls, "load_raw", lambda cache: synthetic_raw)
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({"detectors": None}), encoding="utf-8")
+    assert replay_calls.main(dev_argv(tmp_path, "--rules", str(bad))) == 2
+    assert capsys.readouterr().out.strip() == f"bad rules: {bad}: detectors must be a list"
+    assert not (tmp_path / "run.json").exists()
+
+
+@pytest.mark.parametrize("error", [ValueError("mid-run value"), OSError("mid-run os")])
+def test_an_error_during_the_run_surfaces_as_itself(
+    tmp_path: Path,
+    synthetic_raw: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    error: Exception,
+) -> None:
+    monkeypatch.setattr(replay_calls, "load_raw", lambda cache: synthetic_raw)
+
+    def broken_run(*args: Any, **kwargs: Any) -> int:
+        raise error
+
+    monkeypatch.setattr(replay_calls, "run_replay", broken_run)
+    rules = tmp_path / "rules.json"
+    rules.write_text(json.dumps({"detectors": ["secret_file_path"]}), encoding="utf-8")
+    with pytest.raises(type(error), match="mid-run"):
+        replay_calls.main(dev_argv(tmp_path, "--rules", str(rules)))
+    out = capsys.readouterr().out
+    assert "bad rules" not in out and "refused" not in out
+
+
+def test_a_bad_split_is_named_as_a_split_problem(
+    tmp_path: Path, synthetic_raw: dict[str, Any], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(replay_calls, "load_raw", lambda cache: synthetic_raw)
+    split = tmp_path / "split.json"
+    split.write_text(json.dumps({"seed": 1, "assignment": {"srv_a": "test"}}), encoding="utf-8")
+    assert replay_calls.main(replay_argv(tmp_path, "--subset", "dev", "--split", str(split))) == 2
+    assert capsys.readouterr().out.startswith(f"bad split: {split}: ")
+    partial = write_split(tmp_path / "partial.json", {"srv_a": "dev"})
+    assert replay_calls.main(replay_argv(tmp_path, "--subset", "dev", "--split", str(partial))) == 2
+    assert capsys.readouterr().out.strip() == f"bad split: {partial}: server 'srv_b' is not in the split"
+    assert not (tmp_path / "run.json").exists()
+
+
 def test_holdout_guard_sees_a_dirty_tree_from_a_subdirectory(
     tmp_path: Path, synthetic_raw: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:

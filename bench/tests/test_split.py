@@ -75,6 +75,14 @@ def test_load_split_rejects_a_bad_shape(tmp_path: Path, content: Any, needle: st
     assert str(path) in str(exc.value)
 
 
+def test_load_split_names_a_file_that_is_not_json(tmp_path: Path) -> None:
+    path = tmp_path / "split.json"
+    path.write_text("{not json", encoding="utf-8")
+    with pytest.raises(ValueError, match="not valid JSON") as exc:
+        load_split(path)
+    assert str(exc.value).startswith(f"{path}: ")
+
+
 def test_composition_counts_both_sides(synthetic_raw: dict[str, Any]) -> None:
     split = Split(SEED, {"srv_a": "dev", "srv_b": "holdout"}, "d" * 64)
     result = composition(attack_samples(synthetic_raw), split)

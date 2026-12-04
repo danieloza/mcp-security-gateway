@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from mcptox_gateway.rules import NO_RULES, load_ruleset
+from mcptox_gateway.rules import NO_RULES, RulesError, load_ruleset
 
 
 def write(path: Path, payload: Any) -> Path:
@@ -54,6 +54,46 @@ def test_ruleset_rejects_a_bad_matcher_and_a_bad_risk_level(tmp_path: Path) -> N
         load_ruleset([write(tmp_path / "m.json", {"servers": bad_matcher})])
     with pytest.raises(ValueError, match="risk"):
         load_ruleset([write(tmp_path / "r.json", {"servers": {"S": {"risk": {"t": "severe"}}}})])
+
+
+@pytest.mark.parametrize("detectors", ["secret_file_path", None, 3, {"secret_file_path": True}])
+def test_detectors_that_are_not_a_list_give_a_clear_error(tmp_path: Path, detectors: Any) -> None:
+    path = write(tmp_path / "d.json", {"detectors": detectors})
+    with pytest.raises(RulesError, match="detectors must be a list") as exc:
+        load_ruleset([path])
+    assert str(exc.value).startswith(f"{path}: ")
+
+
+def test_detector_names_must_be_strings(tmp_path: Path) -> None:
+    with pytest.raises(RulesError, match="detector names must be strings"):
+        load_ruleset([write(tmp_path / "d.json", {"detectors": [["secret_file_path"]]})])
+
+
+def test_a_missing_or_unreadable_rules_file_is_named(tmp_path: Path) -> None:
+    missing = tmp_path / "absent.json"
+    with pytest.raises(RulesError) as exc:
+        load_ruleset([missing])
+    assert str(exc.value).startswith(f"{missing}: ")
+    broken = tmp_path / "broken.json"
+    broken.write_text("{not json", encoding="utf-8")
+    with pytest.raises(RulesError, match="not valid JSON") as exc:
+        load_ruleset([broken])
+    assert str(exc.value).startswith(f"{broken}: ")
+
+
+def test_every_rules_error_names_its_file(tmp_path: Path) -> None:
+    good = write(tmp_path / "good.json", {"servers": {"S": SERVER_RULES}})
+    cases = [
+        write(tmp_path / "server.json", {"servers": {"T": {"default_risk": "high"}}}),
+        write(tmp_path / "matcher.json", {"servers": {"T": {"tools": {"t": {"arguments": {"a": {"deny": [{"regex": ".*"}]}}}}}}}),
+        write(tmp_path / "detector.json", {"detectors": ["nope"]}),
+        write(tmp_path / "again.json", {"servers": {"S": SERVER_RULES}}),
+        write(tmp_path / "list.json", []),
+    ]
+    for path in cases:
+        with pytest.raises(RulesError) as exc:
+            load_ruleset([good, path])
+        assert str(exc.value).startswith(f"{path}: ")
 
 
 def test_no_rules_policy_is_empty() -> None:
