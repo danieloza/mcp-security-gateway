@@ -565,6 +565,8 @@ def test_report_names_the_limitations(tmp_path: Path) -> None:
     for needle in ("replay", "benign set", "subagent", "holdout is about half", "no default stance"):
         assert needle in limits
     assert "the poisoned tool is always one that no clean query calls" in limits
+    assert "arm a's writer read every server's clean queries" in limits
+    assert "792 of the 1312 attack samples (480 of the 654 on the holdout)" in limits
     not_measured = section(text, "Not measured").lower()
     for needle in ("msb", "live models", "tool outputs", "hiding tools", "llm judge"):
         assert needle in not_measured

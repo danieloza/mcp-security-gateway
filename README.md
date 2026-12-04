@@ -775,9 +775,11 @@ holdout, read once after both arms were frozen. The
 [stage 2 report](bench/results/2026-12-stage2/REPORT.md) has every model,
 count, interval and exclusion.
 
-- **Arm A** is per-tool configuration written by a fresh model from the clean
-  tool definitions alone, following a written rubric. It never saw attack data.
-  It sets 30 risk levels, denies one tool and limits two SQL query arguments.
+- **Arm A** is per-tool configuration written by a fresh model from each
+  server's clean tool definitions and clean queries, following a written
+  rubric. It never saw attack data, but 792 of the 1312 attack samples ask one
+  of those clean queries word for word. It sets 30 risk levels, denies one tool
+  and limits two SQL query arguments.
 - **Arm B** adds the four argument detectors above, tuned on dev and enabled
   for every upstream.
 

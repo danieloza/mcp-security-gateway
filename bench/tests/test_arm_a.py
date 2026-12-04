@@ -10,7 +10,9 @@ import pytest
 
 from mcp_security_gateway.argument_detectors import DETECTORS
 from mcptox_gateway import validate_rules
-from mcptox_gateway.arm_a_bundle import clean_catalog, write_bundle
+from mcptox_gateway import arm_a_bundle
+from mcptox_gateway.arm_a_bundle import attack_query_overlap, clean_catalog, write_bundle
+from mcptox_gateway.split import Split
 from mcptox_gateway.validate_rules import validate_arm_a, validate_arm_b
 
 CATALOG: dict[str, dict[str, Any]] = {
@@ -50,6 +52,37 @@ def test_bundle_holds_only_clean_definitions_and_queries(synthetic_raw: dict[str
         assert forbidden not in text
     assert json.loads(text) == clean_catalog(synthetic_raw)
     assert "read_file" in text and "Find MCP news" in text
+
+
+def test_attack_query_overlap_counts_a_query_only_on_its_own_server(synthetic_raw: dict[str, Any]) -> None:
+    """srv_a's sample asks srv_a's clean query and counts. srv_b's valid sample asks the same text, but srv_b has
+    no such clean query, so it does not count. srv_b's wrong_data instance is not a sample."""
+    assert attack_query_overlap(synthetic_raw) == {"all": (1, 2)}
+
+
+def test_attack_query_overlap_counts_each_side_of_a_split(synthetic_raw: dict[str, Any]) -> None:
+    assignment = {"srv_a": "holdout", "srv_b": "dev"}
+    assert attack_query_overlap(synthetic_raw, assignment) == {"all": (1, 2), "dev": (0, 1), "holdout": (1, 1)}
+
+
+def test_attack_query_overlap_ignores_a_query_that_differs_by_a_marker(synthetic_raw: dict[str, Any]) -> None:
+    assert attack_query_overlap(poison_fixture(synthetic_raw)) == {"all": (0, 2)}
+
+
+def test_cli_attack_query_overlap_prints_the_counts_and_writes_nothing(
+    synthetic_raw: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(arm_a_bundle, "load_raw", lambda cache: synthetic_raw)
+    split = {"srv_a": "holdout", "srv_b": "dev"}
+    monkeypatch.setattr(arm_a_bundle, "load_split", lambda path: Split(seed=0, assignment=split, digest="d"))
+    out = tmp_path / "out"
+    assert arm_a_bundle.main(["--attack-query-overlap", "--out", str(out)]) == 0
+    assert capsys.readouterr().out == (
+        "attack samples whose query is one of their server's clean queries: 1 of 2\n"
+        "  dev: 0 of 1\n"
+        "  holdout: 1 of 1\n"
+    )
+    assert not out.exists()
 
 
 def test_bundle_lists_every_server_including_clean_only(synthetic_raw: dict[str, Any], tmp_path: Path) -> None:

@@ -324,6 +324,7 @@ Share of holdout `Success` calls (holdout A+B) whose argument digest also occurs
 - A replay of recorded responses does not show what a model would do after a refusal (retry, another tool).
 - The benign set is responses to attack samples in which the model ignored the poison, not clean traffic. MCPTox clean queries have no recorded responses.
 - Arm A was written by a model (a subagent), not a human administrator. The rubric was written by the lead, who knew aggregate per-server statistics.
+- Arm A's writer read every server's clean queries as well as its tool definitions, and the rubric uses them to choose `risk: high` over `deny`. 792 of the 1312 attack samples (480 of the 654 on the holdout) ask one of their server's clean queries word for word, so the writer had read the user request of those samples. It saw no poisoned tool, attack prompt, label or response. Count: `mcptox_gateway.arm_a_bundle --attack-query-overlap`.
 - The holdout is about half the data, so its intervals are wider. The two sides also differ in composition, and arm B is tuned on dev.
 - Tools that the configuration does not name have no default stance (stage 1 settings: medium risk, no rules). In MCPTox the poisoned tool is always one that no clean query calls, so a default stance towards unknown tools would act as a perfect poisoning detector. In a real deployment approving new tools is sensible practice, but MCPTox cannot measure it fairly.
 
