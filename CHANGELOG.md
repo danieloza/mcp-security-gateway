@@ -43,6 +43,10 @@ Significant changes to the MCP Security Gateway are documented here.
   ones blocked on dev, 87 and 47 on the holdout.
 - **Results and report:** `bench/results/2026-12-stage2/`. The `glob` change
   above landed after the holdout run; no measured decision used a `glob` rule.
+- **The final report refuses a dev or holdout run without a rules digest.** It
+  compared the dev and holdout digests as values, so two absent ones counted as
+  the same rules. Every committed run has one, and the report regenerates byte
+  for byte.
 
 ### MCPTox stage 1 benchmark
 
