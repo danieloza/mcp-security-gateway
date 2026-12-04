@@ -119,11 +119,22 @@ def audit(detectors: Path, provenance: Path, dev_values: Iterable[str], min_leng
     return 1 if unlisted else 0
 
 
+def _length(text: str) -> int:
+    """argparse type: an integer of at least 1; an empty literal would match every value."""
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not an integer: {text!r}") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1, got {value}")
+    return value
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--detectors", type=Path, default=DEFAULT_DETECTORS)
     parser.add_argument("--provenance", type=Path, default=DEFAULT_PROVENANCE)
-    parser.add_argument("--min-length", type=int, default=4, help="shortest detector literal that is compared")
+    parser.add_argument("--min-length", type=_length, default=4, help="shortest detector literal that is compared (at least 1)")
     parser.add_argument("--split", type=Path, default=DEFAULT_SPLIT)
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     args = parser.parse_args(argv)

@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from mcptox_gateway.literal_audit import allowed_literals, audit, code_literals, literal_hits
+from mcptox_gateway import literal_audit
+from mcptox_gateway.literal_audit import allowed_literals, audit, code_literals, literal_hits, string_values
 
 CODE = '''"""Module docstring that is not a literal worth auditing."""
 
@@ -104,3 +105,35 @@ def test_min_length_lowers_the_threshold(files: tuple[Path, Path], capsys: pytes
     assert audit(files[0], files[1], ["has abc inside"], min_length=3) == 1
     out = capsys.readouterr().out
     assert "'abc': 1 dev values, NOT allowlisted" in out and "0 detector literals shorter" in out
+
+
+def test_string_values_walks_nested_objects_lists_and_tuples() -> None:
+    value = {
+        "path": "a",
+        "nested": {"list": ["b", {"deep": ("c", ["d"])}], "key_only": {}},
+        "number": 3,
+        "flag": True,
+        "nothing": None,
+        "float": 1.5,
+    }
+    assert list(string_values(value)) == ["a", "b", "c", "d"]
+
+
+def test_string_values_ignores_keys_and_non_string_leaves() -> None:
+    assert list(string_values({"only-a-key": 1, "other": [2, 3.0, False, None]})) == []
+    assert list(string_values("plain")) == ["plain"]
+    assert list(string_values(42)) == []
+
+
+@pytest.mark.parametrize("value", ["0", "-1"])
+def test_min_length_below_one_is_rejected_by_argparse(
+    value: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def no_data(cache: Path) -> None:
+        raise AssertionError("the data must not be read")
+
+    monkeypatch.setattr(literal_audit, "load_raw", no_data)
+    with pytest.raises(SystemExit) as exc:
+        literal_audit.main(["--min-length", value])
+    assert exc.value.code == 2
+    assert "--min-length" in capsys.readouterr().err
