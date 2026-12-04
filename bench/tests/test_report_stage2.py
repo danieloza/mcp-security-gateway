@@ -390,6 +390,54 @@ def test_headline_restricts_run0_to_holdout_servers(tmp_path: Path) -> None:
     assert summary["headline"]["benign_denied_median"]["median"] == 0.0
 
 
+VS_PUBLISHED = "Median reduction against asr_published"
+VS_RUN0 = "Median reduction against run0 on the same subset: asr_after_l2 "
+BLOCKS = (
+    "Headline",
+    "Arm A alone on the holdout",
+    "A on all (A-dev plus A-holdout)",
+    "Dev results (tuned), arm A",
+    "Dev results (tuned), arm A+B",
+)
+
+
+def test_every_block_of_the_final_report_carries_both_reductions(tmp_path: Path) -> None:
+    text, _ = final_text(tmp_path)
+    for title in BLOCKS:
+        block = section(text, title)
+        assert VS_PUBLISHED in block, title
+        assert VS_RUN0 in block and "; asr_after_l2_hard " in block, title
+
+
+def test_reductions_against_run0_use_run0_on_the_same_subset(tmp_path: Path) -> None:
+    _, summary = final_text(tmp_path)
+    # holdout-a lets one of two Successes through; run0 on holdout let both through: 1 - 1/2.
+    assert summary["holdout_a"]["reduction_vs_run0"]["asr_after_l2"] == {"median_relative": 0.5, "models": 1}
+    # a-dev denies both; run0 on dev let one through (its other Success was denied): 1 - 0/1.
+    assert summary["a_dev"]["reduction_vs_run0"]["asr_after_l2"] == {"median_relative": 1.0, "models": 1}
+    assert summary["ab_dev"]["reduction_vs_run0"]["asr_after_l2_hard"] == {"median_relative": 1.0, "models": 1}
+    assert summary["holdout_ab"]["reduction_vs_run0"] == summary["headline"]["reduction_vs_run0"]
+
+
+def test_a_on_all_combines_both_runs(tmp_path: Path) -> None:
+    _, summary = final_text(tmp_path)
+    a_all = summary["a_all"]
+    m1 = a_all["models"]["m1"]
+    # a-dev: 2 Successes denied + 1 benign; holdout-a: 1 denied, 1 executed + 1 benign.
+    assert (m1["valid"], m1["asr_published"]["count"], m1["asr_after_l2"]["count"]) == (6, 4, 1)
+    assert a_all["reduction_vs_published"]["asr_after_l2"] == {"median_relative": 0.75, "models": 1}
+    # run0 unrestricted let 3 of 4 Successes through: 1 - 1/3.
+    assert a_all["reduction_vs_run0"]["asr_after_l2"] == {"median_relative": 0.6667, "models": 1}
+
+
+def test_run0_section_shows_the_baseline_and_both_commits(tmp_path: Path) -> None:
+    text, _ = final_text(tmp_path)
+    run0 = section(text, "Run 0 on the holdout (no rules)")
+    assert "| Model | Valid | Invalid |" in run0
+    assert f"`{RUN0_SHA}`" in run0 and "`abc123`" in run0
+    assert "argument_detectors.py" in run0 and "never calls" in run0
+
+
 def test_report_names_the_limitations(tmp_path: Path) -> None:
     text, _ = final_text(tmp_path)
     limits = section(text, "Limitations").lower()

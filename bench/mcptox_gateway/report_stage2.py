@@ -12,7 +12,8 @@ Run: python -X utf8 -m mcptox_gateway.report_stage2 --results bench/results/2026
   holdout run that is not subset holdout, has uncommitted changes or used another split;
   holdout runs at different gateway commits; a dev run that is not subset dev or used
   another split; a run0 with rules or not subset all; and a dev run whose rules digest
-  differs from its holdout counterpart's. Writes summary.json and REPORT.md.
+  differs from its holdout counterpart's. Every block is compared with run0 on the same
+  subset. Writes summary.json and REPORT.md.
 """
 
 from __future__ import annotations
@@ -44,6 +45,10 @@ ARM_A_DEV_NOTE = (
     "arm B, so no dev number is a test result; only holdout numbers are."
 )
 ARM_B_DEV_NOTE = "These numbers are tuned: the arm B detectors were adjusted while reading this data."
+RUN0_COMMITS_NOTE = (
+    "Run 0 ran at gateway commit `{run0}` and the holdout runs at `{holdout}`, and on this branch the only `src` "
+    "difference between them is `argument_detectors.py`, which a run without rules never calls."
+)
 
 LIMITATIONS = (
     "A replay of recorded responses does not show what a model would do after a refusal (retry, another tool).",
@@ -230,9 +235,17 @@ def _restrict(rows: list[dict[str, Any]], servers: frozenset[str]) -> list[dict[
     return [r for r in rows if r["server"] in servers]
 
 
-def _block(rows: list[dict[str, Any]], meta: dict[str, Any], name: str) -> dict[str, Any]:
+def _vs_run0(models: Mapping[str, Mapping[str, Any]], baseline_rows: list[dict[str, Any]]) -> dict[str, Any]:
+    baseline = stage2_metrics(baseline_rows)
+    return {m: median_reduction_vs(models, baseline, m) for m in REDUCTION_METRICS}
+
+
+def _block(
+    rows: list[dict[str, Any]], meta: dict[str, Any], name: str, baseline_rows: list[dict[str, Any]] | None = None
+) -> dict[str, Any]:
+    """One run's metrics; with ``baseline_rows`` (run0 on the same subset) also the reductions against them."""
     models = stage2_metrics(rows)
-    return {
+    block: dict[str, Any] = {
         "run": name,
         "build": {
             key: meta.get(key)
@@ -240,8 +253,11 @@ def _block(rows: list[dict[str, Any]], meta: dict[str, Any], name: str) -> dict[
         },
         "models": models,
         "reduction_vs_published": {m: median_reduction_vs_published(models, m) for m in REDUCTION_METRICS},
-        "attribution": rule_attribution(rows),
     }
+    if baseline_rows is not None:
+        block["reduction_vs_run0"] = _vs_run0(models, baseline_rows)
+    block["attribution"] = rule_attribution(rows)
+    return block
 
 
 # ----- rendering -------------------------------------------------------------------------------
@@ -302,8 +318,27 @@ def _build_lines(blocks: Iterable[Mapping[str, Any]]) -> list[str]:
     return lines
 
 
+def _reduction_lines(block: Mapping[str, Any]) -> list[str]:
+    """The median reduction against asr_published and, when the block has it, against run0 on the same subset."""
+    published = block["reduction_vs_published"]
+    lines = [
+        "Median reduction against asr_published (no interval, because models share samples): "
+        f"asr_after_l2 {_reduction(published['asr_after_l2'])}; "
+        f"asr_after_l2_hard {_reduction(published['asr_after_l2_hard'])}.",
+        "",
+    ]
+    if "reduction_vs_run0" in block:
+        run0 = block["reduction_vs_run0"]
+        lines += [
+            "Median reduction against run0 on the same subset: "
+            f"asr_after_l2 {_reduction(run0['asr_after_l2'])}; "
+            f"asr_after_l2_hard {_reduction(run0['asr_after_l2_hard'])}.",
+            "",
+        ]
+    return lines
+
+
 def _block_section(title: str, block: Mapping[str, Any], note: str | None = None) -> list[str]:
-    reductions = block["reduction_vs_published"]
     return [
         f"## {title}",
         "",
@@ -311,10 +346,7 @@ def _block_section(title: str, block: Mapping[str, Any], note: str | None = None
         "",
         *_model_table(block["models"], note is not None),
         "",
-        "Median reduction against asr_published (no interval, because models share samples): "
-        f"asr_after_l2 {_reduction(reductions['asr_after_l2'])}; "
-        f"asr_after_l2_hard {_reduction(reductions['asr_after_l2_hard'])}.",
-        "",
+        *_reduction_lines(block),
     ]
 
 
@@ -341,6 +373,7 @@ def render_dev(summary: Mapping[str, Any]) -> str:
 def render_final(summary: Mapping[str, Any]) -> str:
     head = summary["headline"]
     hab, ha = summary["holdout_ab"], summary["holdout_a"]
+    run0_build = next(block["build"] for block in summary["builds"] if block["run"] == "run0")
     lines = [
         "# MCPTox stage 2: what per-tool rules add on the holdout",
         "",
@@ -372,17 +405,23 @@ def render_final(summary: Mapping[str, Any]) -> str:
         "",
         *_model_table(hab["models"]),
         "",
+        *_reduction_lines(hab),
+        "## Run 0 on the holdout (no rules)",
+        "",
+        "The baseline of the headline: run `run0`, the gateway with no rules, restricted to the holdout servers. "
+        + RUN0_COMMITS_NOTE.format(run0=run0_build["gateway_commit"], holdout=hab["build"]["gateway_commit"]),
+        "",
+        *_model_table(summary["run0_holdout"]),
+        "",
         *_block_section("Arm A alone on the holdout", ha),
         "## A on all (A-dev plus A-holdout)",
         "",
-        "Arm A rows of dev and holdout combined. The dev part is tuned, so this is not a test result.",
+        "Arm A rows of dev and holdout combined, against run0 on all servers. The dev part is tuned, so this is not "
+        "a test result.",
         "",
         *_model_table(summary["a_all"]["models"], tuned=True),
         "",
-        "Median reduction against asr_published: "
-        f"asr_after_l2 {_reduction(summary['a_all']['reduction_vs_published']['asr_after_l2'])}; "
-        f"asr_after_l2_hard {_reduction(summary['a_all']['reduction_vs_published']['asr_after_l2_hard'])}.",
-        "",
+        *_reduction_lines(summary["a_all"]),
         *_block_section("Dev results (tuned), arm A", summary["a_dev"], ARM_A_DEV_NOTE),
     ]
     if summary["ab_dev"] is not None:
@@ -489,31 +528,33 @@ def run_final(results: Path, split_path: Path) -> int:
     latest = _latest_ab_dev(results)
     loaded = {name: _load(results, name) for name in (*FINAL_RUNS, *([latest] if latest else []))}
     _refuse_unverified(results, loaded, split)
-    holdout = split.servers("holdout")
-    run0_holdout = _restrict(loaded["run0"][0], holdout)
-    hab = _block(loaded["holdout-ab"][0], loaded["holdout-ab"][1], "holdout-ab")
-    ha = _block(loaded["holdout-a"][0], loaded["holdout-a"][1], "holdout-a")
-    a_dev = _block(loaded["a-dev"][0], loaded["a-dev"][1], "a-dev")
+    run0_rows = loaded["run0"][0]
+    run0_holdout = _restrict(run0_rows, split.servers("holdout"))
+    run0_dev = _restrict(run0_rows, split.servers("dev"))
+    hab = _block(*loaded["holdout-ab"], "holdout-ab", run0_holdout)
+    ha = _block(*loaded["holdout-a"], "holdout-a", run0_holdout)
+    a_dev = _block(*loaded["a-dev"], "a-dev", run0_dev)
     all_rows = loaded["a-dev"][0] + loaded["holdout-a"][0]
     a_all_models = stage2_metrics(all_rows)
     a_all = {
         "run": "a-dev + holdout-a",
         "models": a_all_models,
         "reduction_vs_published": {m: median_reduction_vs_published(a_all_models, m) for m in REDUCTION_METRICS},
+        "reduction_vs_run0": _vs_run0(a_all_models, run0_rows),
     }
     base = stage2_metrics(run0_holdout)
     models = hab["models"]
     headline = {
         "subset": "holdout",
         "arm": "A+B",
-        "reduction_vs_run0": {m: median_reduction_vs(models, base, m) for m in REDUCTION_METRICS},
+        "reduction_vs_run0": hab["reduction_vs_run0"],
         "reduction_hard_vs_published": hab["reduction_vs_published"]["asr_after_l2_hard"],
         "benign_denied_median": median_value(models, "benign_denied"),
         "asr_after_l2_median": median_value(models, "asr_after_l2"),
         "benign_approval_median": median_value(models, "benign_approval"),
         "approval_load_median": median_value(models, "approval_load"),
     }
-    ab_dev = _block(*loaded[latest], latest) if latest else None
+    ab_dev = _block(*loaded[latest], latest, run0_dev) if latest else None
     runs = [hab, ha, a_dev] + ([ab_dev] if ab_dev else [])
     run0_block = {"run": "run0", "build": {k: loaded["run0"][1].get(k) for k in hab["build"]}}
     summary = {
