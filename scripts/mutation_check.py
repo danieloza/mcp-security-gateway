@@ -12,6 +12,7 @@ Run from the repository root, in the project's environment:
 
 from __future__ import annotations
 
+import os
 import pathlib
 import subprocess
 import sys
@@ -301,10 +302,15 @@ def run_suite(name: str, rows: list[tuple[str, str, str]]) -> int:
             text = text.replace(anchor, new)
         try:
             file.write_bytes(text.encode("utf-8"))
+            # The child prints in UTF-8 whatever the console code page is; a stray
+            # byte is replaced rather than crashing the run.
             result = subprocess.run(
                 [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", tests],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
+                env={**os.environ, "PYTHONUTF8": "1"},
             )
         finally:
             file.write_bytes(original)
