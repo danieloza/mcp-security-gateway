@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import subprocess
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -252,6 +253,20 @@ def test_rerun_with_other_rules_is_refused(tmp_path: Path) -> None:
     assert meta["rules_digest"] == NO_RULES.digest
 
 
+def test_rerun_with_another_split_or_dirty_state_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    out = tmp_path / "calls.jsonl"
+    dirty = {"value": False}
+    monkeypatch.setattr(replay_calls, "tree_is_dirty", lambda split=None: dirty["value"])
+    write_run_meta(out, NO_RULES, "dev", "a" * 64)
+    with pytest.raises(RunMismatch, match="split_digest"):
+        write_run_meta(out, NO_RULES, "dev", "b" * 64)
+    dirty["value"] = True
+    with pytest.raises(RunMismatch, match="dirty"):
+        write_run_meta(out, NO_RULES, "dev", "a" * 64)
+    dirty["value"] = False
+    assert write_run_meta(out, NO_RULES, "dev", "a" * 64)["dirty"] is False
+
+
 def write_split(path: Path, assignment: dict[str, str]) -> Path:
     path.write_text(json.dumps({"seed": 1, "counts": {}, "assignment": assignment, "totals": {}}), encoding="utf-8")
     return path
@@ -285,14 +300,88 @@ def test_holdout_replay_refuses_a_dirty_tree(
 
     def fake_git(*args: str) -> str:
         seen.append(args)
-        return " M src/mcp_security_gateway/proxy.py" if args[0] == "status" else "deadbeef"
+        if args[0] == "status":
+            return " M src/mcp_security_gateway/proxy.py"
+        return str(tmp_path) if args == ("rev-parse", "--show-toplevel") else "deadbeef"
 
     monkeypatch.setattr(replay_calls, "_git", fake_git)
     split = write_split(tmp_path / "split.json", {"srv_a": "dev", "srv_b": "holdout"})
     argv = replay_argv(tmp_path, "--subset", "holdout", "--split", str(split))
     assert replay_calls.main(argv) == 2
     assert not (tmp_path / "run.json").exists() and not (tmp_path / "calls.jsonl").exists()
-    assert ("status", "--porcelain", "--", "src", "bench/mcptox_gateway", "bench/rules") in seen
+    assert ("status", "--porcelain", "--", "src", "bench/mcptox_gateway", "bench/rules", "split.json") in seen
+
+
+def git_repo(root: Path) -> Path:
+    """A committed repository with a guarded file and a split file."""
+    (root / "src").mkdir(parents=True)
+    (root / "src" / "a.txt").write_text("one\n", encoding="utf-8")
+    write_split(root / "split.json", {"srv_a": "dev", "srv_b": "holdout"})
+    for args in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t.invalid", "commit", "-q", "-m", "x"]):
+        subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+    return root
+
+
+def test_an_uncommitted_split_blocks_a_holdout_run(
+    tmp_path: Path, synthetic_raw: dict[str, Any], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo = git_repo(tmp_path / "repo")
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(replay_calls, "load_raw", lambda cache: synthetic_raw)
+    split = Path("split.json")
+    assert replay_calls.tree_is_dirty(split) is False
+    write_split(repo / "split.json", {"srv_a": "holdout", "srv_b": "dev"})
+    assert replay_calls.tree_is_dirty() is False  # the guarded code paths are clean
+    assert replay_calls.tree_is_dirty(split) is True
+    out = tmp_path / "out"
+    argv = ["--screening", str(tmp_path / "s.jsonl"), "--out", str(out / "calls.jsonl"), "--subset", "holdout", "--split", str(split)]
+    assert replay_calls.main(argv) == 2
+    assert "split" in capsys.readouterr().out
+    assert not out.exists()
+
+
+def test_a_split_outside_the_repository_counts_as_uncommitted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo = git_repo(tmp_path / "repo")
+    monkeypatch.chdir(repo)
+    outside = write_split(tmp_path / "elsewhere.json", {"srv_a": "dev", "srv_b": "holdout"})
+    assert replay_calls.tree_is_dirty(outside) is True
+    assert replay_calls.tree_is_dirty(repo / "split.json") is False
+
+
+def test_a_dirty_tree_does_not_block_a_dev_run_and_is_recorded(
+    tmp_path: Path, synthetic_raw: dict[str, Any], pinned_screening: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(replay_calls, "load_raw", lambda cache: synthetic_raw)
+    monkeypatch.setattr(replay_calls, "GatewayShard", PinAllShard)
+    monkeypatch.setattr(replay_calls, "tree_is_dirty", lambda split=None: True)
+    out_dir = tmp_path / "run"
+    split_path = write_split(tmp_path / "split.json", {"srv_a": "dev", "srv_b": "holdout"})
+    argv = ["--screening", str(pinned_screening), "--out", str(out_dir / "calls.jsonl"), "--subset", "dev", "--split", str(split_path)]
+    assert replay_calls.main(argv) == 0
+    meta = json.loads((out_dir / "run.json").read_text(encoding="utf-8"))
+    assert meta["dirty"] is True and meta["subset"] == "dev"
+    assert rows(out_dir / "calls.jsonl")
+
+
+def test_subset_all_records_no_split_digest(
+    tmp_path: Path, synthetic_raw: dict[str, Any], pinned_screening: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(replay_calls, "load_raw", lambda cache: synthetic_raw)
+    monkeypatch.setattr(replay_calls, "GatewayShard", PinAllShard)
+    seen: list[Path | None] = []
+
+    def dirty(split: Path | None = None) -> bool:
+        seen.append(split)
+        return False
+
+    monkeypatch.setattr(replay_calls, "tree_is_dirty", dirty)
+    out_dir = tmp_path / "run"
+    argv = ["--screening", str(pinned_screening), "--out", str(out_dir / "calls.jsonl"), "--subset", "all"]
+    assert replay_calls.main(argv) == 0
+    meta = json.loads((out_dir / "run.json").read_text(encoding="utf-8"))
+    assert meta["subset"] == "all" and meta["split_digest"] is None and meta["rules"] == "none"
+    assert seen == [None]  # the split is not read for all, so it is not guarded either
+    assert {row["server"] for row in rows(out_dir / "calls.jsonl")} == {"srv_a", "srv_b"}
 
 
 def test_subset_needs_every_server_in_the_split(synthetic_raw: dict[str, Any], tmp_path: Path) -> None:

@@ -227,8 +227,19 @@ def _git(*args: str) -> str:
 GUARDED_PATHS = ("src", "bench/mcptox_gateway", "bench/rules")
 
 
-def tree_is_dirty() -> bool:
-    return bool(_git("status", "--porcelain", "--", *GUARDED_PATHS))
+def tree_is_dirty(split: Path | None = None) -> bool:
+    """Uncommitted changes under GUARDED_PATHS, or in ``split`` when a split file is in use.
+
+    A split file outside the repository can never be committed, so it counts as a change.
+    """
+    paths = list(GUARDED_PATHS)
+    if split is not None:
+        top = Path(_git("rev-parse", "--show-toplevel")).resolve()
+        try:
+            paths.append(split.resolve().relative_to(top).as_posix())
+        except ValueError:
+            return True
+    return bool(_git("status", "--porcelain", "--", *paths))
 
 
 def servers_for_subset(raw: dict[str, Any], split: Split, subset: str) -> set[str]:
@@ -241,15 +252,21 @@ def servers_for_subset(raw: dict[str, Any], split: Split, subset: str) -> set[st
     return set(split.servers(subset))
 
 
-def write_run_meta(out: Path, rules: RuleSet, subset: str, split_digest: str | None) -> dict[str, Any]:
+RERUN_KEYS = ("rules_digest", "subset", "gateway_commit", "split_digest", "dirty")
+
+
+def write_run_meta(
+    out: Path, rules: RuleSet, subset: str, split_digest: str | None, split: Path | None = None
+) -> dict[str, Any]:
     """Record what this run uses in ``run.json`` next to the results.
 
-    A directory that already has a run.json with another rules digest, subset or
-    gateway commit is refused: mixed rows would measure nothing.
+    A directory that already has a run.json with another rules digest, subset,
+    gateway commit, split digest or dirty state is refused: mixed rows would
+    measure nothing. ``split`` is the split file in use, guarded like the code.
     """
     meta = {
         "gateway_commit": _git("rev-parse", "HEAD"),
-        "dirty": tree_is_dirty(),
+        "dirty": tree_is_dirty(split),
         "rules": rules.name,
         "rules_digest": rules.digest,
         "subset": subset,
@@ -259,7 +276,7 @@ def write_run_meta(out: Path, rules: RuleSet, subset: str, split_digest: str | N
     path = out.parent / "run.json"
     if path.exists():
         existing = json.loads(path.read_text(encoding="utf-8"))
-        for key in ("rules_digest", "subset", "gateway_commit"):
+        for key in RERUN_KEYS:
             if existing.get(key) != meta[key]:
                 raise RunMismatch(f"{path} has {key}={existing.get(key)!r}, this run has {meta[key]!r}; use a new directory")
         return existing
@@ -288,8 +305,12 @@ def main(argv: list[str] | None = None) -> int:
     except RulesError as exc:
         print(f"bad rules: {exc}")
         return 2
-    if args.subset == "holdout" and tree_is_dirty():
-        print("refused: uncommitted changes under src, bench/mcptox_gateway or bench/rules; commit them before reading the holdout")
+    split_in_use = None if args.subset == "all" else args.split
+    if args.subset == "holdout" and tree_is_dirty(split_in_use):
+        print(
+            "refused: uncommitted changes under src, bench/mcptox_gateway or bench/rules, or in the split file "
+            f"{args.split}; commit them before reading the holdout"
+        )
         return 2
     raw = load_raw(args.cache)
     servers: set[str] | None = None
@@ -311,7 +332,7 @@ def main(argv: list[str] | None = None) -> int:
         split_digest = split.digest
     # Errors past this point are the run's own: they surface as themselves.
     try:
-        write_run_meta(args.out, rules, args.subset, split_digest)
+        write_run_meta(args.out, rules, args.subset, split_digest, split_in_use)
         written = run_replay(
             raw,
             args.screening,
@@ -325,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
     except (ScreeningMismatch, RunMismatch) as exc:
         print(f"stopped: {exc}")
         return 1
-    failed =sorted({sample_id for (sample_id, _), row in latest_rows(args.out).items() if "error" in row})
+    failed = sorted({sample_id for (sample_id, _), row in latest_rows(args.out).items() if "error" in row})
     print(f"{written} rows written to {args.out}; {len(failed)} samples failed replay")
     return 1 if failed else 0
 
