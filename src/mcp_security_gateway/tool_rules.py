@@ -33,7 +33,6 @@ RULE_REASON_PREFIX = "tool policy rule matched: "
 RULE_ERROR_REASON = "rule evaluation error"
 
 
-
 def normalize_value(value: Any) -> str:
     if isinstance(value, str):
         return normalize_text(value)
