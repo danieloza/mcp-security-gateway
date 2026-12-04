@@ -203,7 +203,14 @@ SUITES: dict[str, tuple[str, list[tuple[str, str, list[tuple[str, str]]]]]] = {
                 ('text = posixpath.normpath(text.replace("\\\\", "/"))', 'text = text.replace("\\\\", "/")'),
             ]),
             ("glob pattern backslashes kept", TOOL_RULES, [
-                ('        text = text.replace("\\\\", "/")\n    return Matcher(kind, (text,))', "        pass\n    return Matcher(kind, (text,))"),
+                ('text = _one_leading_slash(text.replace("\\\\", "/"))', "text = _one_leading_slash(text)"),
+            ]),
+            ("leading slashes of a path not collapsed before glob", TOOL_RULES, [
+                ("return fnmatch.fnmatchcase(_one_leading_slash(text), self.values[0])",
+                 "return fnmatch.fnmatchcase(text, self.values[0])"),
+            ]),
+            ("leading slashes of a glob pattern not collapsed", TOOL_RULES, [
+                ('text = _one_leading_slash(text.replace("\\\\", "/"))', 'text = text.replace("\\\\", "/")'),
             ]),
             ("invisible characters kept", DETECTORS_FILE, [
                 ('text = INVISIBLE.sub("", text)', "pass"),

@@ -198,6 +198,25 @@ def test_windows_style_glob_pattern_hits_slash_and_backslash_values():
     assert evaluate(policy, "t", {"a": "C:/Users/a/.ssh/id_rsa"})
 
 
+@pytest.mark.parametrize("value", ["//etc/passwd", r"\\etc\passwd", "///etc/passwd"])
+def test_leading_slashes_do_not_dodge_a_deny_glob(value):
+    # normpath keeps exactly two leading slashes; Linux opens //etc/passwd as /etc/passwd.
+    policy = _policy({"arguments": {"path": {"deny": [{"glob": "/etc/*"}]}}})
+    assert evaluate(policy, "t", {"path": value}) == [RuleHit("arg:t.path:deny", "$.path")]
+
+
+def test_leading_slashes_do_not_enter_an_allow_glob():
+    policy = _policy({"arguments": {"path": {"allow": [{"glob": "/workspace/*"}]}}})
+    assert evaluate(policy, "t", {"path": "//etc/passwd"}) == [RuleHit("arg:t.path:allow", "$.path")]
+    assert evaluate(policy, "t", {"path": "//workspace/notes.txt"}) == []
+
+
+def test_leading_slashes_of_a_glob_pattern_are_collapsed_too():
+    policy = _arg_policy(deny=[{"glob": r"\\share\*"}])
+    assert evaluate(policy, "t", {"a": r"\\share\x"})
+    assert evaluate(policy, "t", {"a": "/share/x"})
+
+
 def test_prefix_is_a_raw_text_match_and_does_not_resolve_dot_dot():
     """Deliberate: prefix also serves SQL and other text. Scope paths with glob."""
     policy = _policy({"arguments": {"path": {"allow": [{"prefix": "/workspace/"}]}}})

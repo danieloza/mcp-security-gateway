@@ -10,6 +10,8 @@ folded, trimmed). A value that is not a string is compared as canonical JSON.
 
 `glob` also turns backslashes into slashes and resolves `.` and `..` segments in
 the value (`posixpath.normpath`), so `/workspace/../etc/passwd` is compared as
+`/etc/passwd`. A run of leading slashes becomes one, in the value and in the
+pattern, so `//etc/passwd` (which Linux opens as `/etc/passwd`) is compared as
 `/etc/passwd`. `prefix`, `equals`, `contains` and `keywords` are raw text
 matches and do not resolve anything. Scope paths with `glob`, never with
 `prefix`: an allow `prefix` of `/workspace/` does not stop `/workspace/../etc`.
@@ -36,6 +38,11 @@ def normalize_value(value: Any) -> str:
     if isinstance(value, str):
         return normalize_text(value)
     return normalize_text(canonical_json(value))
+
+
+def _one_leading_slash(path: str) -> str:
+    """Make a run of leading slashes one: normpath keeps exactly two, Linux reads them as one."""
+    return "/" + path.lstrip("/") if path.startswith("//") else path
 
 
 def _tokens(text: str) -> set[str]:
@@ -75,7 +82,7 @@ class Matcher:
             return any(keyword in words for keyword in self.values)
         if self.kind == "glob":
             text = posixpath.normpath(text.replace("\\", "/"))
-            return fnmatch.fnmatchcase(text, self.values[0])
+            return fnmatch.fnmatchcase(_one_leading_slash(text), self.values[0])
         raise ValueError(f"Unknown matcher kind: {self.kind}")
 
 
@@ -161,7 +168,7 @@ def _parse_matcher(raw: Any, where: str) -> Matcher:
         return Matcher(kind, words)
     text = _need_text(value, f"{where} {kind}")
     if kind == "glob":
-        text = text.replace("\\", "/")
+        text = _one_leading_slash(text.replace("\\", "/"))
     return Matcher(kind, (text,))
 
 
