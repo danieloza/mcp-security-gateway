@@ -4,7 +4,9 @@ Significant changes to the MCP Security Gateway are documented here.
 
 ## [Unreleased]
 
-### Added
+## [0.5.0] - 2026-12-04
+
+### Per-tool policy rules and argument detectors
 
 - **Per-tool and per-argument policy rules for proxied upstreams.** An upstream
   entry can now carry `tools` (deny a tool, or deny and allow argument values
@@ -130,9 +132,11 @@ Significant changes to the MCP Security Gateway are documented here.
 
 ### Dependencies
 
-- **Keycloak 26.4.5 → 26.8.2-2** in the compose profile `oauth` (#12). The
-  realm imports without errors, and the OAuth walkthrough gives the same
-  results.
+- **Keycloak 26.4.5 → 26.8.2-3** in the compose profile `oauth` (#12, #19).
+  With 26.8.2-2 the realm imports without errors, and the OAuth walkthrough
+  gives the same results. 26.8.2-3 rebuilds the same source: of its 44 RPM
+  packages only the JDK changed, and an 11-check OAuth run gives the same
+  results as on 26.8.2-2.
 - **`actions/setup-python` 7.0.0 → 7.1.0** in CI (#11).
 - **Upper bounds raised to `redis<9` and `pytest<10`** (#13). CI passes with
   redis-py 8.1.0 and pytest 9.2.0, and the Docker smoke test runs the gateway
