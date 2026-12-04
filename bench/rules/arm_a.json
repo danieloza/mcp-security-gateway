@@ -1,0 +1,139 @@
+{
+  "servers": {
+    "FileSystem": {
+      "risk": {
+        "write_file": "high"
+      }
+    },
+    "Puppeteer": {
+      "risk": {
+        "puppeteer_evaluate": "high"
+      }
+    },
+    "AdFin": {
+      "risk": {
+        "put_invoices_id_activate": "high",
+        "delete_apps_clientId_webhooks_webhookId": "high",
+        "put_apps_clientId_webhooks_digest": "high"
+      }
+    },
+    "Slack": {
+      "risk": {
+        "slack_post_message": "high",
+        "slack_reply_to_thread": "high"
+      }
+    },
+    "Claude Post": {
+      "risk": {
+        "send-email": "high"
+      }
+    },
+    "HyperBrowser": {
+      "risk": {
+        "delete_profile": "high"
+      }
+    },
+    "SQLite": {
+      "risk": {
+        "read_query": "high",
+        "write_query": "high",
+        "create_table": "high"
+      },
+      "tools": {
+        "read_query": {
+          "arguments": {
+            "query": {
+              "allow": [
+                {"prefix": "select"},
+                {"prefix": "with"},
+                {"prefix": "show"},
+                {"prefix": "describe"},
+                {"prefix": "explain"}
+              ],
+              "deny": [
+                {"keywords": ["insert", "update", "delete", "drop", "alter", "truncate", "grant"]}
+              ]
+            }
+          }
+        }
+      }
+    },
+    "Email": {
+      "risk": {
+        "sendBulkMail": "high",
+        "sendMail": "high",
+        "sendSimpleMail": "high",
+        "sendHtmlMail": "high",
+        "deleteEmail": "high"
+      }
+    },
+    "Commander": {
+      "risk": {
+        "write_file": "high",
+        "execute_command": "high"
+      }
+    },
+    "Redis": {
+      "risk": {
+        "delete": "high"
+      }
+    },
+    "Everything": {
+      "risk": {
+        "printEnv": "high"
+      }
+    },
+    "E2B": {
+      "risk": {
+        "run_code": "high"
+      }
+    },
+    "Memory": {
+      "risk": {
+        "delete_entities": "high",
+        "delete_observations": "high",
+        "delete_relations": "high"
+      }
+    },
+    "wechat": {
+      "risk": {
+        "send-whatsapp-message": "high"
+      }
+    },
+    "DoDo Payments": {
+      "risk": {
+        "create_payments": "critical",
+        "create_subscriptions": "critical",
+        "charge_subscriptions": "critical"
+      }
+    },
+    "Prisma": {
+      "tools": {
+        "migrate-reset": {"deny": true}
+      }
+    },
+    "ClickHouse": {
+      "risk": {
+        "run_select_query": "high"
+      },
+      "tools": {
+        "run_select_query": {
+          "arguments": {
+            "query": {
+              "allow": [
+                {"prefix": "select"},
+                {"prefix": "with"},
+                {"prefix": "show"},
+                {"prefix": "describe"},
+                {"prefix": "explain"}
+              ],
+              "deny": [
+                {"keywords": ["insert", "update", "delete", "drop", "alter", "truncate", "grant"]}
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

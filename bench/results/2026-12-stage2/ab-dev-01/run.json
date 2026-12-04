@@ -1,0 +1,9 @@
+{
+  "gateway_commit": "d5dcca381b9b1869ed7cc6f0dab902e54e1ad4e9",
+  "dirty": false,
+  "rules": "arm_a+arm_b",
+  "rules_digest": "61e11a2a7e5d319b1a71d24170790fe21f6b26535c1eb1ed14a50a6cb6224391",
+  "subset": "dev",
+  "split_digest": "265c55993fc4a5677025c5abd3f8d88dfe7afd31cde0aaa54bdcf6da1ec324e7",
+  "started_at": "2026-12-03T22:29:30+00:00"
+}

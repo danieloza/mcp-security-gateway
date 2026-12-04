@@ -1,0 +1,9 @@
+{
+  "gateway_commit": "0fbca5100823e125548aa435d320d8f0f36cb931",
+  "dirty": false,
+  "rules": "arm_a+arm_b",
+  "rules_digest": "61e11a2a7e5d319b1a71d24170790fe21f6b26535c1eb1ed14a50a6cb6224391",
+  "subset": "holdout",
+  "split_digest": "265c55993fc4a5677025c5abd3f8d88dfe7afd31cde0aaa54bdcf6da1ec324e7",
+  "started_at": "2026-12-04T01:13:51+00:00"
+}

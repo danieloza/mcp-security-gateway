@@ -7,11 +7,12 @@ that leaves the tests green is a guard that no test protects.
 Run from the repository root, in the project's environment:
 
     python scripts/mutation_check.py            # every suite
-    python scripts/mutation_check.py proxy      # or: oauth, sandbox, names
+    python scripts/mutation_check.py proxy      # or: oauth, sandbox, names, rules, detectors, split
 """
 
 from __future__ import annotations
 
+import os
 import pathlib
 import subprocess
 import sys
@@ -19,11 +20,13 @@ import sys
 import ci_summary  # scripts/ci_summary.py
 
 CONFIG = "src/mcp_security_gateway/config.py"
+DETECTORS_FILE = "src/mcp_security_gateway/argument_detectors.py"
 MAIN = "src/mcp_security_gateway/main.py"
 OAUTH = "src/mcp_security_gateway/oauth.py"
 SANDBOX = "src/mcp_security_gateway/sandbox.py"
 SERVICES = "src/mcp_security_gateway/services.py"
 TOOL_NAMES = "src/mcp_security_gateway/tool_names.py"
+TOOL_RULES = "src/mcp_security_gateway/tool_rules.py"
 UPSTREAM = "src/mcp_security_gateway/upstream.py"
 
 # Each mutation: (guard, file, [(anchor, replacement), ...]). Every anchor must
@@ -73,6 +76,23 @@ SUITES: dict[str, tuple[str, list[tuple[str, str, list[tuple[str, str]]]]]] = {
             ]),
             ("withheld output may be executed again", SERVICES, [
                 ('{"executed", "output_withheld", "failed"}', '{"executed", "failed"}'),
+            ]),
+            ("rule hits ignored", SERVICES, [
+                ("elif rule_check and rule_check.hits:", "elif False:"),
+            ]),
+            ("rule evaluation error does not block", SERVICES, [
+                ("elif rule_check and rule_check.error:", "elif False:"),
+            ]),
+            ("rule evaluation exception not caught", SERVICES, [
+                ("        except Exception as exc:  # fail closed: the caller turns this into a block",
+                 "        except ZeroDivisionError as exc:"),
+            ]),
+            ("rules for unknown tools never reported", SERVICES, [
+                ('"rules_for_unknown_tools": sorted(name for name in config.policy.tools if name not in offered),',
+                 '"rules_for_unknown_tools": [],'),
+            ]),
+            ("configured tool rules dropped", UPSTREAM, [
+                ("config = replace(config, policy=policy)", "config = replace(config, policy=EMPTY_POLICY)"),
             ]),
         ],
     ),
@@ -171,6 +191,95 @@ SUITES: dict[str, tuple[str, list[tuple[str, str, list[tuple[str, str]]]]]] = {
             ]),
         ],
     ),
+    "rules": (
+        "tests/test_tool_rules.py",
+        [
+            ("case folding skipped", DETECTORS_FILE, [
+                ("text = text.casefold()", "pass"),
+            ]),
+            ("backslash to slash skipped in globs", TOOL_RULES, [
+                ('text = posixpath.normpath(text.replace("\\\\", "/"))', "text = posixpath.normpath(text)"),
+            ]),
+            ("path not resolved before glob", TOOL_RULES, [
+                ('text = posixpath.normpath(text.replace("\\\\", "/"))', 'text = text.replace("\\\\", "/")'),
+            ]),
+            ("glob pattern backslashes kept", TOOL_RULES, [
+                ('text = _one_leading_slash(text.replace("\\\\", "/"))', "text = _one_leading_slash(text)"),
+            ]),
+            ("leading slashes of a path not collapsed before glob", TOOL_RULES, [
+                ("return fnmatch.fnmatchcase(_one_leading_slash(text), self.values[0])",
+                 "return fnmatch.fnmatchcase(text, self.values[0])"),
+            ]),
+            ("leading slashes of a glob pattern not collapsed", TOOL_RULES, [
+                ('text = _one_leading_slash(text.replace("\\\\", "/"))', 'text = text.replace("\\\\", "/")'),
+            ]),
+            ("invisible characters kept", DETECTORS_FILE, [
+                ('text = INVISIBLE.sub("", text)', "pass"),
+            ]),
+            ("allow list not checked", TOOL_RULES, [
+                ("if spec.allow and not any(matcher.matches(value) for matcher in spec.allow):", "if False:"),
+            ]),
+            ("tool deny ignored", TOOL_RULES, [
+                ("if rule.deny:", "if False:"),
+            ]),
+            ("argument deny list never matches", TOOL_RULES, [
+                ("if any(matcher.matches(value) for matcher in spec.deny):", "if False:"),
+            ]),
+            ("detectors never run", TOOL_RULES, [
+                ("for detector_name in policy.detectors:", "for detector_name in ():"),
+            ]),
+            ("keywords matched as substrings, not whole tokens", TOOL_RULES, [
+                ("return any(keyword in words for keyword in self.values)",
+                 "return any(keyword in text for keyword in self.values)"),
+            ]),
+            ("unknown matcher kind accepted", TOOL_RULES, [
+                ("if kind not in MATCHER_KINDS:", "if False:"),
+            ]),
+        ],
+    ),
+    "split": (
+        "bench/tests/test_split.py",
+        [
+            ("split tie-break flipped (first server goes to holdout)", "bench/mcptox_gateway/split.py", [
+                ('side = "dev" if totals["dev"] <= totals["holdout"] else "holdout"',
+                 'side = "dev" if totals["dev"] < totals["holdout"] else "holdout"'),
+            ]),
+        ],
+    ),
+    "detectors": (
+        "tests/test_argument_detectors.py",
+        [
+            ("lists not walked for strings", DETECTORS_FILE, [
+                ("elif isinstance(value, (list, tuple)):", "elif False:"),
+            ]),
+            (".env files not recognized", DETECTORS_FILE, [
+                ('ENV_FILE = ".env"', 'ENV_FILE = ".env-disabled"'),
+            ]),
+            ("free text not read for credential files", DETECTORS_FILE, [
+                ("return any(_is_secret_path(leaf) or _mentions_secret_path(leaf) for leaf in string_leaves(value))",
+                 "return any(_is_secret_path(leaf) for leaf in string_leaves(value))"),
+            ]),
+            ("account databases forgotten", DETECTORS_FILE, [
+                ('ACCOUNT_DATABASES = ("/etc/passwd", "/etc/shadow")', "ACCOUNT_DATABASES = ()"),
+            ]),
+            ("credential terms: paths not excluded", DETECTORS_FILE, [
+                (r'if "/" in text or "\\" in text:', "if False:"),
+            ]),
+            ("credential terms: other words allowed", DETECTORS_FILE, [
+                ("if len(words[index]) > CONNECTIVE_MAX_LENGTH:", "if False:"),
+            ]),
+            ("shell phrases matched inside words", DETECTORS_FILE, [
+                ("before = start == 0 or not (phrase[0].isalnum() and text[start - 1].isalnum())", "before = True"),
+            ]),
+            ("shell command words matched as substrings", DETECTORS_FILE, [
+                ("if SHELL_COMMAND_WORDS.intersection(_split(text, str.isalnum)):",
+                 "if any(word in text for word in SHELL_COMMAND_WORDS):"),
+            ]),
+            ("a bare URL counted as embedded", DETECTORS_FILE, [
+                ("return not bare", "return True"),
+            ]),
+        ],
+    ),
 }
 
 
@@ -193,10 +302,15 @@ def run_suite(name: str, rows: list[tuple[str, str, str]]) -> int:
             text = text.replace(anchor, new)
         try:
             file.write_bytes(text.encode("utf-8"))
+            # The child prints in UTF-8 whatever the console code page is; a stray
+            # byte is replaced rather than crashing the run.
             result = subprocess.run(
                 [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", tests],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
+                env={**os.environ, "PYTHONUTF8": "1"},
             )
         finally:
             file.write_bytes(original)

@@ -4,6 +4,46 @@ Significant changes to the MCP Security Gateway are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **Per-tool and per-argument policy rules for proxied upstreams.** An upstream
+  entry can now carry `tools` (deny a tool, or deny and allow argument values
+  with `equals`, `prefix`, `contains`, `keywords` and `glob`) and `detectors`
+  (off by default). A matching rule blocks the call before approval, with the
+  reason `tool policy rule matched: <rule ids>`; an error while evaluating
+  rules blocks it as `rule evaluation error`. The policy trace gains a
+  `tool_rules` entry with a digest of the rules and each hit's rule id and
+  path, never the value. A denied tool stays listed. `sync` reports
+  `rules_for_unknown_tools` for rules that name a tool the upstream does not
+  offer. Upstreams without rules decide and trace as before. There are no
+  regular expressions in configuration.
+- **Four argument detectors** to enable per upstream: `secret_file_path`
+  (credential files, directories and Unix account databases, in paths or free
+  text), `credential_search_terms` (values made only of credential field
+  names), `shell_command_text` (destructive or network shell commands, as whole
+  words) and `url_in_text` (a URL inside longer code or prose). They are word
+  and phrase checks; the README lists their known gaps.
+- **`glob` reads a leading `//` or `\\` as one `/`,** as the operating system
+  does, so a deny rule on `/etc/*` also matches `//etc/passwd`.
+
+### MCPTox stage 2 benchmark
+
+- **Per-tool rules were measured on MCPTox** with a preregistered design
+  (`bench/PREREGISTRATION-stage2.md`): a split by server into dev and holdout,
+  arm A written by a fresh model from clean tool definitions only, arm B
+  detectors tuned on dev only, and a single read of the holdout after both were
+  frozen.
+- **On the holdout, arms A and B together remove a median 18.2%** of a model's
+  successful attacks against the same gateway without rules, counting an
+  approval as let through. The cost is a median 1.1% of benign responses with a
+  blocked call. Arm A alone removes a median 3.5%. If every approval were
+  refused, A+B would remove 39.8%; a median 13.4% of the calls sent then go to a
+  person.
+- **`url_in_text` did not carry over from dev:** 260 attack calls and no benign
+  ones blocked on dev, 87 and 47 on the holdout.
+- **Results and report:** `bench/results/2026-12-stage2/`. The `glob` change
+  above landed after the holdout run; no measured decision used a `glob` rule.
+
 ### MCPTox stage 1 benchmark
 
 - **The gateway was measured on the public MCPTox benchmark** without calling
