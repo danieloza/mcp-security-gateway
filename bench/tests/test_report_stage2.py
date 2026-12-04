@@ -426,6 +426,24 @@ def test_final_report_refuses_run_json_it_cannot_vouch_for(
     assert_refused(results, capsys.readouterr().out, f"{name}: run.json field {field}")
 
 
+@pytest.mark.parametrize("pair", [("a-dev", "holdout-a"), (AB_DEV, "holdout-ab")])
+@pytest.mark.parametrize("absent", ["null", "empty", "missing"])
+def test_final_report_refuses_runs_that_both_lack_a_rules_digest(
+    tmp_path: Path, pair: tuple[str, str], absent: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Two runs with no rules digest do not match each other: None == None vouches for nothing."""
+    value = "" if absent == "empty" else None
+    results, split = full_results(tmp_path, meta={name: {"rules_digest": value} for name in pair})
+    if absent == "missing":
+        for name in pair:
+            path = results / name / "run.json"
+            meta = json.loads(path.read_text(encoding="utf-8"))
+            del meta["rules_digest"]
+            path.write_text(json.dumps(meta), encoding="utf-8")
+    assert run_final_cli(results, split) == 1
+    assert_refused(results, capsys.readouterr().out, "run.json field rules_digest")
+
+
 def test_final_report_refuses_holdout_runs_at_different_commits(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     results, split = full_results(tmp_path, meta={"holdout-ab": {"sha": "other"}})
     assert run_final_cli(results, split) == 1

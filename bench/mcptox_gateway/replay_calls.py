@@ -11,7 +11,10 @@ the gateway as the agent would send them:
 Neither ``unknown_tool`` nor ``not_listed`` is a policy decision. Arguments are
 kept only as a SHA-256 digest. One JSON line per response.
 
-Run: python -X utf8 -m mcptox_gateway.replay_calls --screening <run>/screening.jsonl --out <run>/calls.jsonl
+Every run names its servers with --subset: all, dev or holdout, no default.
+--rules can repeat and is refused with --subset all.
+
+Run: python -X utf8 -m mcptox_gateway.replay_calls --screening <run>/screening.jsonl --subset {all,dev,holdout} [--rules <file> ...] --out <run>/calls.jsonl
 A rerun skips samples already replayed and retries the ones that failed.
 """
 

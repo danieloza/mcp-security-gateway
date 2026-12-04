@@ -571,6 +571,9 @@ def _refuse_unverified(
         need(name, "dirty", meta[name].get("dirty") is False, "is not false")
     for name in ("holdout-a", "holdout-ab", *dev_runs):
         need(name, "split_digest", meta[name].get("split_digest") == split.digest, "does not match the split in use")
+        # Checked before the dev-holdout comparison below, so two absent digests never count as a match.
+        digest = meta[name].get("rules_digest")
+        need(name, "rules_digest", isinstance(digest, str) and digest != "", "is missing or empty")
     if meta["holdout-a"].get("gateway_commit") != meta["holdout-ab"].get("gateway_commit"):
         raise MissingRun("holdout-a and holdout-ab: run.json field gateway_commit differs between them")
     for name in dev_runs:
