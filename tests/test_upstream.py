@@ -395,6 +395,8 @@ def test_argument_rule_blocks_and_trace_names_rule_not_value(tmp_path: Path) -> 
     sync(client)
     structured, request = run_call(client, "notes.search_notes", {"query": "find password list"})
     assert structured["status"] == "denied"
+    # The reason holds the rule id and nothing else: no argument value.
+    assert structured["reason"] == "tool policy rule matched: arg:search_notes.query:deny"
     entry = tool_rules_entry(request)
     assert entry is not None and entry["result"] == "failed"
     assert entry["evidence"]["hits"] == [{"rule": "arg:search_notes.query:deny", "path": "$.query"}]

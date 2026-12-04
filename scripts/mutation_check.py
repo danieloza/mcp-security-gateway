@@ -221,6 +221,16 @@ SUITES: dict[str, tuple[str, list[tuple[str, str, list[tuple[str, str]]]]]] = {
             ("tool deny ignored", TOOL_RULES, [
                 ("if rule.deny:", "if False:"),
             ]),
+            ("argument deny list never matches", TOOL_RULES, [
+                ("if any(matcher.matches(value) for matcher in spec.deny):", "if False:"),
+            ]),
+            ("detectors never run", TOOL_RULES, [
+                ("for detector_name in policy.detectors:", "for detector_name in ():"),
+            ]),
+            ("keywords matched as substrings, not whole tokens", TOOL_RULES, [
+                ("return any(keyword in words for keyword in self.values)",
+                 "return any(keyword in text for keyword in self.values)"),
+            ]),
             ("unknown matcher kind accepted", TOOL_RULES, [
                 ("if kind not in MATCHER_KINDS:", "if False:"),
             ]),
