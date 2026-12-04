@@ -70,8 +70,22 @@ def build_split_file(counts: Mapping[str, int], seed: int = SEED) -> dict[str, A
 
 
 def load_split(path: Path) -> Split:
+    """Read a split file; a file of the wrong shape raises ValueError that names it."""
     content = json.loads(path.read_text(encoding="utf-8"))
-    return Split(content["seed"], dict(content["assignment"]), _digest(content))
+    if not isinstance(content, dict):
+        raise ValueError(f"{path}: a split file must be a JSON object")
+    if not isinstance(content.get("seed"), int):
+        raise ValueError(f"{path}: a split file needs an integer seed")
+    assignment = content.get("assignment")
+    if not isinstance(assignment, dict):
+        raise ValueError(f"{path}: assignment must be an object of server name to 'dev' or 'holdout'")
+    wrong = sorted(server for server, side in assignment.items() if side not in SIDES)
+    if wrong:
+        raise ValueError(
+            f"{path}: assignment must map every server to 'dev' or 'holdout'; "
+            f"{len(wrong)} servers do not (first: {wrong[0]!r})"
+        )
+    return Split(content["seed"], dict(assignment), _digest(content))
 
 
 def composition(samples: Iterable[AttackSample], split: Split) -> dict[str, Any]:

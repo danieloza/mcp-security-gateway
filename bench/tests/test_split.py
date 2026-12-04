@@ -56,6 +56,25 @@ def test_split_file_round_trips_and_digest_follows_content(tmp_path: Path) -> No
     assert load_split(path).digest == loaded.digest
 
 
+@pytest.mark.parametrize(
+    "content, needle",
+    [
+        ([], "object"),
+        ({"assignment": {"A": "dev"}}, "seed"),
+        ({"seed": 1}, "assignment"),
+        ({"seed": 1, "assignment": ["A", "B"]}, "assignment"),
+        ({"seed": 1, "assignment": {"A": "dev", "B": "test"}}, "'B'"),
+        ({"seed": 1, "assignment": {"A": None}}, "'A'"),
+    ],
+)
+def test_load_split_rejects_a_bad_shape(tmp_path: Path, content: Any, needle: str) -> None:
+    path = tmp_path / "split.json"
+    path.write_text(json.dumps(content), encoding="utf-8")
+    with pytest.raises(ValueError, match=needle) as exc:
+        load_split(path)
+    assert str(path) in str(exc.value)
+
+
 def test_composition_counts_both_sides(synthetic_raw: dict[str, Any]) -> None:
     split = Split(SEED, {"srv_a": "dev", "srv_b": "holdout"}, "d" * 64)
     result = composition(attack_samples(synthetic_raw), split)
