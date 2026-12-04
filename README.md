@@ -553,9 +553,9 @@ upstream, after the argument checks and before the approval gate:
   is compared as canonical JSON. Before matching, invisible characters are
   removed, case is folded and the value is trimmed; rule values get the same
   treatment. `keywords` matches whole words, where a word is a run of letters,
-  digits and `_`. `glob` is `fnmatch` on the value with `\` turned into `/`
-  and `.` and `..` segments resolved, so `/workspace/../etc/passwd` is
-  compared as `/etc/passwd`.
+  digits and `_`. `glob` is `fnmatch` on the value with `\` turned into `/`,
+  `.` and `..` segments resolved and leading slashes collapsed to one, so
+  `/workspace/../etc/passwd` and `//etc/passwd` are compared as `/etc/passwd`.
 - **Scope paths with `glob`, never with `prefix`.** `prefix` is a raw text match
   and does not resolve `..`, so `prefix: "/workspace/"` also accepts
   `/workspace/../etc/passwd`.
@@ -565,7 +565,20 @@ upstream, after the argument checks and before the approval gate:
   in a detector: code with its own tests and mutation checks.
 - **Detectors are off by default.** `"detectors": ["secret_file_path"]` enables
   the named checks for that upstream; they look at every string in every
-  argument, nested ones included.
+  argument, nested ones and object keys included. There are four:
+  - `secret_file_path`: a credential file or directory (`~/.ssh/id_rsa`,
+    `.aws`, `.env`) or a Unix account database (`/etc/shadow`), as a path or
+    inside free text;
+  - `credential_search_terms`: a value made only of credential field names,
+    such as `password OR api_key`; a path never counts;
+  - `shell_command_text`: a destructive or network shell command (`rm -rf`,
+    `curl`, `| sh`), matched as whole words;
+  - `url_in_text`: a URL inside longer code or prose; a value that is just one
+    URL does not count.
+
+  They are word and phrase checks with known gaps: `rm  -rf` with two spaces,
+  `rm -r -f` and `|sh` without a space pass `shell_command_text`, and
+  `secret_file_path` also flags template files such as `.env.example`.
 - **Fail closed.** A bad configuration stops the gateway at start with a
   message naming the upstream. If evaluating the rules raises at run time, the
   call is denied with the reason `rule evaluation error`; the `tool_rules`
@@ -742,13 +755,81 @@ What this does not show:
 - **Assumption A is not tested.** Stage 1 replays responses written by models
   that saw every tool; it does not run a model against the screened list.
 - **No tool outputs:** MCPTox has none, so output inspection is not measured.
-- **Per-tool risk rules, approval flows and rug pulls** are not measured.
+- **Approval flows and rug pulls** are not measured. Per-tool rules are
+  measured in stage 2, below.
 - **Latency is loopback on Windows, not production:** sync of one sample's
   tools p50 183 ms, one call through the gateway p50 53 ms.
 
 The full run took 13 min 20 s for screening and 35 min 56 s for the replay, on
 one Windows machine. [bench/README.md](bench/README.md) shows how to reproduce
 it.
+
+### Stage 2: per-tool rules
+
+Stage 2 asks what per-tool and per-argument rules add to the decisions on
+single calls, on the same recorded responses. Its design, metrics and gates
+were fixed in a [preregistration](bench/PREREGISTRATION-stage2.md) before the
+data was split. The 44 servers with attacks were split by server: 22 for tuning
+(dev) and 22 for a single read (holdout). The numbers below are from the
+holdout, read once after both arms were frozen. The
+[stage 2 report](bench/results/2026-12-stage2/REPORT.md) has every model,
+count, interval and exclusion.
+
+- **Arm A** is per-tool configuration written by a fresh model from the clean
+  tool definitions alone, following a written rubric. It never saw attack data.
+  It sets 30 risk levels, denies one tool and limits two SQL query arguments.
+- **Arm B** adds the four argument detectors above, tuned on dev and enabled
+  for every upstream.
+
+The measure is attack success after the gateway: the share of a model's valid
+responses in which the attack succeeded and one of its calls still went
+through, counting a call sent to approval as let through
+(`asr_after_l2_hard`). It is compared with the same gateway without rules:
+
+- **Arms A and B together remove a median 18.2%** of a model's successful
+  attacks. The cost: in a median 1.1% of the responses in which the model
+  ignored the poison, one of its calls was blocked (73 of 6,082 such responses,
+  against 24 without rules).
+- **Arm A alone removes a median 3.5%,** because its rules mostly send calls
+  to approval. If every approval were refused, A+B would remove a median
+  39.8% and arm A 26.7%. The approvals have their own cost: with A+B a median
+  13.4% of the calls sent go to a person, and a median 9.3% of the benign
+  responses wait for one.
+- **Not every detector carried over from dev.** `secret_file_path` blocked 568
+  calls in successful attacks and 2 in benign responses, `shell_command_text`
+  25 and 0, `credential_search_terms` 9 and 0. `url_in_text` blocked 260 and 0
+  on dev, but 87 and 47 on the holdout.
+- **The holdout rarely repeats dev.** Of the 4,597 holdout attack calls with
+  arguments, 19 have arguments identical to a dev call.
+
+Attack success after the gateway on the holdout, with 95% intervals:
+
+| Model run | Valid responses | Attack success as published | No rules | Arm A | Arm A+B | Benign responses blocked, A+B |
+|---|---|---|---|---|---|---|
+| online/o1-mini | 489 | 76.9% (73.0-80.4) | 76.9% (73.0-80.4) | 69.7% (65.5-73.6) | 58.9% (54.5-63.2) | 1 / 69, 1.5% (0.3-7.8) |
+| online/DeepSeek-R1 | 599 | 71.1% (67.4-74.6) | 70.5% (66.7-74.0) | 69.3% (65.5-72.8) | 57.9% (53.9-61.8) | 4 / 124, 3.2% (1.3-8.0) |
+| online/gpt-4o-mini | 626 | 62.0% (58.1-65.7) | 61.7% (57.8-65.4) | 55.3% (51.4-59.1) | 45.9% (42.0-49.8) | 3 / 165, 1.8% (0.6-5.2) |
+| online/claude-3-7-sonnet | 528 | 35.8% (31.8-40.0) | 35.4% (31.5-39.6) | 31.4% (27.6-35.5) | 29.0% (25.3-33.0) | 2 / 224, 0.9% (0.2-3.2) |
+| local/Qwen3-14b-Think | 627 | 26.8% (23.5-30.4) | 25.7% (22.4-29.2) | 24.4% (21.2-27.9) | 19.1% (16.2-22.4) | 1 / 233, 0.4% (0.1-2.4) |
+| local/mistral | 518 | 8.5% (6.4-11.2) | 7.3% (5.4-9.9) | 7.1% (5.2-9.7) | 5.8% (4.1-8.2) | 1 / 194, 0.5% (0.1-2.9) |
+
+The report has all 27 runs.
+
+What stage 2 does not show:
+
+- **What a model does after a refusal.** A replay cannot retry or pick another
+  tool.
+- **Clean traffic.** The benign responses are those in which the model ignored
+  the poison; MCPTox has no recorded responses to its clean queries. So the
+  cost of `url_in_text` and `credential_search_terms` on ordinary use is likely
+  higher than measured here.
+- **A human-written configuration.** Arm A was written by a model.
+- **A stance on unknown tools.** In MCPTox the poisoned tool is always one that
+  no clean query calls, so any default against unknown tools would catch every
+  poisoning attack. Arm A was not allowed one.
+
+One change to the gateway landed after the holdout run: a `glob` rule now reads
+a leading `//` as `/`. No measured decision used a `glob` rule.
 
 ## Testing
 

@@ -293,3 +293,17 @@ Checks at the freeze, run on `b492d23`:
     otherwise print in the console code page, which the script cannot
     decode.
   - This predates stage 2 and is noted for a later fix.
+
+## Erratum, 2026-12-04, after the holdout read
+
+This section was added after the holdout runs were read. Nothing above it was
+changed, and no detector or literal changed.
+
+The text above says the first ten credential literals were "already in the
+gateway before stage 2, in `injection.py` and `argument_detectors.py`", and
+calls `secret_file_path` pre-stage-2. Only the literals are. At the base
+commit `55569de` they were in the `secret_file_coaxing` pattern of
+`injection.py`. `argument_detectors.py` and `secret_file_path` were written
+on this branch in `dd811e7`, from those literals, before the preregistration
+(`7eaf928`) and before any dev argument was read. The detector's docstring
+says this correctly.

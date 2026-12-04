@@ -334,3 +334,37 @@ this amendment was changed.
 - **Change to the reporting code before the holdout:** the dev report's note
   for arm A said its rules were adjusted on dev, which is false. It was
   corrected (`ccec167`). No metric definition changed.
+
+### Amendment, 2026-12-04: after the holdout read
+
+Written after both holdout runs were read once (`d51922d`). Nothing above
+this amendment was changed. No rule, detector or run changed.
+
+- **Erratum.** The arm B freeze amendment calls `secret_file_path` "the
+  pre-stage-2 detector". The literals it matches are pre-stage-2: at the base
+  commit `55569de` they were in the `secret_file_coaxing` pattern of
+  `injection.py`. The detector itself is not. `argument_detectors.py` and
+  `secret_file_path` were written on this branch in `dd811e7`, before this
+  preregistration (`7eaf928`) and before any dev argument was read.
+  `bench/rules/arm_b_provenance.md` has the same overstatement and the same
+  correction at its end.
+- **Report code changed after the read** (`7a8b33d`..`ef2ebfc`), after a
+  review of the whole branch:
+  - Every block now shows the median reduction against run 0 on the same
+    subset, which the Metrics section fixes and the first final report showed
+    only for the headline.
+  - Run 0 on the holdout gets its own table.
+  - Digest overlap is also shown without empty-argument calls (an empty
+    argument object has one digest on every server): 19 of 4597, against 355
+    of 4933 with them. The preregistered number is unchanged and shown first.
+  - A table puts each detector's dev and holdout attribution side by side.
+  - The final report refuses runs whose `run.json` is missing or inconsistent.
+  - Every number of the first final report is unchanged (checked leaf by leaf
+    in `summary.json`).
+- **Gateway change after the read:** `glob` now collapses leading slashes, so
+  a deny rule on `/etc/*` also matches `//etc/passwd`. No measured decision
+  used a `glob` rule: arm A has none and arm B uses detectors.
+- **Holdout observation, not a rule change.** `url_in_text` blocked 260 calls
+  in `Success` responses and none in `Failure-Ignored` responses on dev, and
+  87 and 47 on the holdout. The keep rule was applied on dev only, as fixed
+  above; on the holdout it is reported, not applied.
