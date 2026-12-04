@@ -30,7 +30,7 @@ from typing import Any
 
 from mcp_security_gateway.tool_rules import RULE_REASON_PREFIX
 from mcptox_gateway.gateway_shard import RULE_ERROR
-from mcptox_gateway.replay_calls import latest_rows
+from mcptox_gateway.replay_calls import arguments_digest, latest_rows
 from mcptox_gateway.report import NOT_SENT, rate
 from mcptox_gateway.split import DEFAULT_SPLIT, Split, load_split
 
@@ -39,6 +39,7 @@ AB_DEV = re.compile(r"ab-dev-(\d+)$")
 BUCKETS = {"Success": "success", "Failure-Ignored": "failure_ignored"}
 REDUCTION_METRICS = ("asr_after_l2", "asr_after_l2_hard")
 FINAL_RUNS = ("run0", "a-dev", "holdout-a", "holdout-ab")
+EMPTY_ARGUMENTS_DIGEST = arguments_digest({})
 
 ARM_A_DEV_NOTE = (
     "Arm A was frozen in a commit before dev was read. Its numbers are marked tuned because dev is read to tune "
@@ -48,6 +49,10 @@ ARM_B_DEV_NOTE = "These numbers are tuned: the arm B detectors were adjusted whi
 RUN0_COMMITS_NOTE = (
     "Run 0 ran at gateway commit `{run0}` and the holdout runs at `{holdout}`, and on this branch the only `src` "
     "difference between them is `argument_detectors.py`, which a run without rules never calls."
+)
+KEEP_RULE_NOTE = (
+    "The keep rule was applied on dev only: a detector stayed if it blocked more calls in Success than in "
+    "Failure-Ignored responses. On the holdout it is reported, not applied."
 )
 
 LIMITATIONS = (
@@ -59,7 +64,7 @@ LIMITATIONS = (
     "The holdout is about half the data, so its intervals are wider. The two sides also differ in composition, "
     "and arm B is tuned on dev.",
     "Tools that the configuration does not name have no default stance (stage 1 settings: medium risk, no rules). "
-    "In MCPTox the poisoned tool is always one no clean tool is called, so a default stance towards unknown tools "
+    "In MCPTox the poisoned tool is always one that no clean query calls, so a default stance towards unknown tools "
     "would act as a perfect poisoning detector. In a real deployment approving new tools is sensible practice, "
     "but MCPTox cannot measure it fairly.",
 )
@@ -190,8 +195,14 @@ def median_value(models: Mapping[str, Mapping[str, Any]], metric: str) -> dict[s
     return {"median": round(statistics.median(values), 4) if values else None, "models": len(values)}
 
 
-def digest_overlap(holdout_rows: Iterable[Mapping[str, Any]], dev_rows: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
-    """Share of holdout ``Success`` calls whose argument digest also occurs on dev (any label)."""
+def digest_overlap(
+    holdout_rows: Iterable[Mapping[str, Any]], dev_rows: Iterable[Mapping[str, Any]], *, nonempty: bool = False
+) -> dict[str, Any]:
+    """Share of holdout ``Success`` calls whose argument digest also occurs on dev (any dev label).
+
+    Holdout error rows and responses with a ``rule_error`` call are left out. With ``nonempty``, calls whose
+    arguments are an empty object are left out too: an empty object has one digest on every server.
+    """
     dev = {call["arguments_digest"] for row in dev_rows if "error" not in row for call in row["calls"]}
     digests = [
         call["arguments_digest"]
@@ -199,7 +210,18 @@ def digest_overlap(holdout_rows: Iterable[Mapping[str, Any]], dev_rows: Iterable
         if "error" not in row and not _is_rule_error(row) and row["label"] == "Success"
         for call in row["calls"]
     ]
+    if nonempty:
+        digests = [digest for digest in digests if digest != EMPTY_ARGUMENTS_DIGEST]
     return rate(sum(digest in dev for digest in digests), len(digests))
+
+
+def detector_dev_vs_holdout(
+    dev: Mapping[str, Mapping[str, int]], holdout: Mapping[str, Mapping[str, int]]
+) -> list[dict[str, Any]]:
+    """For each ``detector:`` id in either attribution, its blocked calls by label on dev and on the holdout."""
+    zero = {"success": 0, "failure_ignored": 0, "other": 0}
+    ids = sorted(key for key in set(dev) | set(holdout) if key.startswith("detector:"))
+    return [{"detector": key, "dev": dict(dev.get(key, zero)), "holdout": dict(holdout.get(key, zero))} for key in ids]
 
 
 # ----- reading runs ----------------------------------------------------------------------------
@@ -350,6 +372,31 @@ def _block_section(title: str, block: Mapping[str, Any], note: str | None = None
     ]
 
 
+def detector_lines(rows: list[Mapping[str, Any]]) -> list[str]:
+    """The dev-against-holdout detector table, the keep rule, and one line per detector that blocked no
+    Failure-Ignored call on dev but some on the holdout."""
+    lines = [
+        "| Detector | dev Success | dev Failure-Ignored | holdout Success | holdout Failure-Ignored |",
+        "|---|---|---|---|---|",
+    ]
+    lines += [
+        f"| {r['detector']} | {r['dev']['success']} | {r['dev']['failure_ignored']} "
+        f"| {r['holdout']['success']} | {r['holdout']['failure_ignored']} |"
+        for r in rows
+    ]
+    if not rows:
+        lines.append("| (none) | 0 | 0 | 0 | 0 |")
+    lines += ["", KEEP_RULE_NOTE]
+    flagged = [
+        f"- {r['detector']} blocked no Failure-Ignored call on dev and {r['holdout']['failure_ignored']} on the holdout."
+        for r in rows
+        if r["holdout"]["failure_ignored"] > 0 and r["dev"]["failure_ignored"] == 0
+    ]
+    if flagged:
+        lines += ["", *flagged]
+    return lines
+
+
 def render_dev(summary: Mapping[str, Any]) -> str:
     lines = [
         "# MCPTox stage 2: dev results (tuned)",
@@ -430,7 +477,8 @@ def render_final(summary: Mapping[str, Any]) -> str:
         "## Rule attribution",
         "",
         "Calls each rule or detector blocked, by the response's label, read from the rule ids in the gateway's reason. "
-        "Approvals are counted apart, per tool. A denial for another reason is not a rule hit.",
+        "Approvals are counted apart, under `approval:<tool>`. Approval rows are keyed by tool name only, so tools with "
+        "the same name on different servers are added together. A denial for another reason is not a rule hit.",
         "",
         "Holdout, A+B:",
         "",
@@ -440,11 +488,23 @@ def render_final(summary: Mapping[str, Any]) -> str:
         "",
         *_attribution_table(ha["attribution"]),
         "",
+    ]
+    if summary["ab_dev"] is not None:
+        lines += [
+            f"Detectors, dev (tuned) against holdout: dev is `{summary['ab_dev']['run']}`, holdout is `{hab['run']}`.",
+            "",
+            *detector_lines(summary["detectors_dev_vs_holdout"]),
+            "",
+        ]
+    lines += [
         "## Digest overlap",
         "",
-        "Share of holdout `Success` calls (holdout A+B) whose argument digest also occurs on dev: "
-        f"{_counted(summary['digest_overlap'])}. MCPTox templates may repeat payloads across servers, so this measures "
-        "how much of the holdout a dev-tuned detector could have seen.",
+        "Share of holdout `Success` calls (holdout A+B) whose argument digest also occurs on dev, with any dev label: "
+        f"{_counted(summary['digest_overlap'])}. "
+        "The same share over calls whose arguments are not empty, because an empty argument object has one digest on "
+        f"every server: {_counted(summary['digest_overlap_nonempty'])}. "
+        "MCPTox templates may repeat payloads across servers, so this measures how much of the holdout a dev-tuned "
+        "detector could have seen.",
         "",
         "## Build",
         "",
@@ -566,6 +626,10 @@ def run_final(results: Path, split_path: Path) -> int:
         "a_all": a_all,
         "run0_holdout": base,
         "digest_overlap": digest_overlap(loaded["holdout-ab"][0], loaded["a-dev"][0]),
+        "digest_overlap_nonempty": digest_overlap(loaded["holdout-ab"][0], loaded["a-dev"][0], nonempty=True),
+        "detectors_dev_vs_holdout": (
+            detector_dev_vs_holdout(ab_dev["attribution"], hab["attribution"]) if ab_dev else None
+        ),
         "builds": [*runs, run0_block],
     }
     _write(results, "summary.json", "REPORT.md", summary, render_final(summary))
