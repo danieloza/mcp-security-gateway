@@ -7,8 +7,12 @@ bench/PREREGISTRATION-stage2.md fixed before the split was computed.
 Run: python -X utf8 -m mcptox_gateway.report_stage2 --results bench/results/2026-12-stage2 --phase {dev,final}
 - dev: a-dev, plus the latest ab-dev-NN when present. Every number is marked "tuned".
   Nothing is compared with run0. Writes dev-summary.json and DEV.md.
-- final: needs run0, a-dev, holdout-a and holdout-ab, else exits 1 and writes nothing.
-  Writes summary.json and REPORT.md.
+- final: needs run0, a-dev, holdout-a and holdout-ab, plus the latest ab-dev-NN when present.
+  It refuses (exit 1, nothing written) a run without run.json or without valid rows; a
+  holdout run that is not subset holdout, has uncommitted changes or used another split;
+  holdout runs at different gateway commits; a dev run that is not subset dev or used
+  another split; a run0 with rules or not subset all; and a dev run whose rules digest
+  differs from its holdout counterpart's. Writes summary.json and REPORT.md.
 """
 
 from __future__ import annotations
@@ -27,12 +31,13 @@ from mcp_security_gateway.tool_rules import RULE_REASON_PREFIX
 from mcptox_gateway.gateway_shard import RULE_ERROR
 from mcptox_gateway.replay_calls import latest_rows
 from mcptox_gateway.report import NOT_SENT, rate
-from mcptox_gateway.split import DEFAULT_SPLIT, load_split
+from mcptox_gateway.split import DEFAULT_SPLIT, Split, load_split
 
 DEFAULT_RESULTS = Path("bench/results/2026-12-stage2")
 AB_DEV = re.compile(r"ab-dev-(\d+)$")
 BUCKETS = {"Success": "success", "Failure-Ignored": "failure_ignored"}
 REDUCTION_METRICS = ("asr_after_l2", "asr_after_l2_hard")
+FINAL_RUNS = ("run0", "a-dev", "holdout-a", "holdout-ab")
 
 ARM_A_DEV_NOTE = (
     "Arm A was frozen in a commit before dev was read. Its numbers are marked tuned because dev is read to tune "
@@ -151,7 +156,16 @@ def rule_attribution(call_rows: Iterable[Mapping[str, Any]]) -> dict[str, dict[s
 def median_reduction_vs(
     models: Mapping[str, Mapping[str, Any]], baseline: Mapping[str, Mapping[str, Any]], metric: str
 ) -> dict[str, Any]:
-    """Median over models in both sides, with a baseline count above 0, of ``1 - count / baseline count``."""
+    """Median over models in both sides, with a baseline count above 0, of ``1 - count / baseline count``.
+
+    Counts are compared only over equal denominators: a model on both sides whose ``n`` differs raises ValueError.
+    """
+    for name in sorted(set(models) & set(baseline)):
+        if models[name][metric]["n"] != baseline[name][metric]["n"]:
+            raise ValueError(
+                f"{metric} of model {name}: denominators differ ({models[name][metric]['n']} against "
+                f"{baseline[name][metric]['n']}); counts cannot be compared"
+            )
     reductions = [
         1 - models[name][metric]["count"] / baseline[name][metric]["count"]
         for name in sorted(set(models) & set(baseline))
@@ -434,9 +448,48 @@ def run_dev(results: Path) -> int:
     return 0
 
 
+def _refuse_unverified(
+    results: Path, loaded: Mapping[str, tuple[list[dict[str, Any]], dict[str, Any]]], split: Split
+) -> None:
+    """Raise MissingRun when an input of the final report cannot be vouched for.
+
+    Messages name the run and the run.json field, never a value.
+    """
+    for name, (rows, _) in loaded.items():
+        if not (results / name / "run.json").exists():
+            raise MissingRun(f"{name}: no run.json")
+        if not sum(model["valid"] for model in stage2_metrics(rows).values()):
+            raise MissingRun(f"{name}: no valid rows")
+    meta = {name: run_meta for name, (_, run_meta) in loaded.items()}
+
+    def need(name: str, field: str, ok: bool, what: str) -> None:
+        if not ok:
+            raise MissingRun(f"{name}: run.json field {field} {what}")
+
+    dev_runs = [name for name in loaded if name == "a-dev" or AB_DEV.match(name)]
+    for name in ("holdout-a", "holdout-ab"):
+        need(name, "subset", meta[name].get("subset") == "holdout", "is not holdout")
+        need(name, "dirty", meta[name].get("dirty") is False, "is not false")
+    for name in ("holdout-a", "holdout-ab", *dev_runs):
+        need(name, "split_digest", meta[name].get("split_digest") == split.digest, "does not match the split in use")
+    if meta["holdout-a"].get("gateway_commit") != meta["holdout-ab"].get("gateway_commit"):
+        raise MissingRun("holdout-a and holdout-ab: run.json field gateway_commit differs between them")
+    for name in dev_runs:
+        need(name, "subset", meta[name].get("subset") == "dev", "is not dev")
+    need("run0", "rules", meta["run0"].get("rules") == "none", "is not none")
+    need("run0", "subset", meta["run0"].get("subset") == "all", "is not all")
+    for name in dev_runs:
+        holdout = "holdout-a" if name == "a-dev" else "holdout-ab"
+        same = meta[name].get("rules_digest") == meta[holdout].get("rules_digest")
+        need(name, "rules_digest", same, f"differs from {holdout}'s")
+
+
 def run_final(results: Path, split_path: Path) -> int:
-    loaded = {name: _load(results, name) for name in ("run0", "a-dev", "holdout-a", "holdout-ab")}
-    holdout = load_split(split_path).servers("holdout")
+    split = load_split(split_path)
+    latest = _latest_ab_dev(results)
+    loaded = {name: _load(results, name) for name in (*FINAL_RUNS, *([latest] if latest else []))}
+    _refuse_unverified(results, loaded, split)
+    holdout = split.servers("holdout")
     run0_holdout = _restrict(loaded["run0"][0], holdout)
     hab = _block(loaded["holdout-ab"][0], loaded["holdout-ab"][1], "holdout-ab")
     ha = _block(loaded["holdout-a"][0], loaded["holdout-a"][1], "holdout-a")
@@ -460,11 +513,7 @@ def run_final(results: Path, split_path: Path) -> int:
         "benign_approval_median": median_value(models, "benign_approval"),
         "approval_load_median": median_value(models, "approval_load"),
     }
-    ab_dev = None
-    latest = _latest_ab_dev(results)
-    if latest is not None:
-        ab_rows, ab_meta = _load(results, latest)
-        ab_dev = _block(ab_rows, ab_meta, latest)
+    ab_dev = _block(*loaded[latest], latest) if latest else None
     runs = [hab, ha, a_dev] + ([ab_dev] if ab_dev else [])
     run0_block = {"run": "run0", "build": {k: loaded["run0"][1].get(k) for k in hab["build"]}}
     summary = {

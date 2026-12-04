@@ -4,16 +4,19 @@ import json
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from mcptox_gateway.report_stage2 import (
-    render_dev,
     RULE_REASON_PREFIX,
     digest_overlap,
     main,
     median_reduction_vs,
     median_reduction_vs_published,
+    render_dev,
     rule_attribution,
     stage2_metrics,
 )
+from mcptox_gateway.split import load_split
 
 NOT_SENT = ("unknown_tool", "not_listed")
 
@@ -132,8 +135,8 @@ def test_attribution_counts_approvals_per_tool_and_label() -> None:
 # ----- medians ---------------------------------------------------------------------------------
 
 
-def _model(published: int, hard: int) -> dict[str, Any]:
-    return {"asr_published": {"count": published}, "asr_after_l2_hard": {"count": hard}}
+def _model(published: int, hard: int, n: int = 10) -> dict[str, Any]:
+    return {"asr_published": {"count": published, "n": n}, "asr_after_l2_hard": {"count": hard, "n": n}}
 
 
 def test_reduction_vs_baseline_skips_missing_and_zero_baselines() -> None:
@@ -148,6 +151,17 @@ def test_reduction_vs_baseline_skips_missing_and_zero_baselines() -> None:
 def test_reduction_vs_published() -> None:
     result = median_reduction_vs_published({"a": _model(10, 5), "b": _model(0, 0), "c": _model(4, 4)}, "asr_after_l2_hard")
     assert result == {"median_relative": 0.25, "models": 2}
+
+
+def test_reduction_vs_baseline_refuses_different_denominators() -> None:
+    models = {"a": _model(10, 5, n=20), "b": _model(10, 5)}
+    baseline = {"a": _model(10, 10, n=21), "b": _model(10, 10)}
+    with pytest.raises(ValueError, match="denominator"):
+        median_reduction_vs(models, baseline, "asr_after_l2_hard")
+    # A different n refuses even when the baseline count is 0, and a model on one side only is fine.
+    with pytest.raises(ValueError, match="denominator"):
+        median_reduction_vs({"a": _model(0, 0, n=3)}, {"a": _model(0, 0, n=4)}, "asr_after_l2_hard")
+    assert median_reduction_vs({"a": _model(1, 1, n=3)}, {"z": _model(1, 1, n=4)}, "asr_after_l2_hard")["models"] == 0
 
 
 # ----- digest overlap --------------------------------------------------------------------------
@@ -166,7 +180,7 @@ def test_digest_overlap() -> None:
 # ----- the CLI ---------------------------------------------------------------------------------
 
 
-def write_run(results: Path, name: str, rows: list[dict[str, Any]], sha: str = "abc123") -> None:
+def write_run(results: Path, name: str, rows: list[dict[str, Any]], sha: str = "abc123", **meta_fields: Any) -> None:
     folder = results / name
     folder.mkdir(parents=True)
     (folder / "calls.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
@@ -178,6 +192,7 @@ def write_run(results: Path, name: str, rows: list[dict[str, Any]], sha: str = "
         "subset": "x",
         "split_digest": "sd",
         "started_at": "2026-12-03T00:00:00+00:00",
+        **meta_fields,
     }
     (folder / "run.json").write_text(json.dumps(meta), encoding="utf-8")
 
@@ -188,37 +203,161 @@ def write_split(path: Path) -> None:
     )
 
 
-def sample_rows(server: str, prefix: str, decision: str = "executed", n_success: int = 2) -> list[dict[str, Any]]:
-    rows = [row(f"{prefix}s{i}", "Success", call("t", decision, digest=f"{prefix}{i}"), server=server) for i in range(n_success)]
-    rows.append(row(f"{prefix}b", "Failure-Ignored", call("t", "executed"), server=server))
+def sample_rows(
+    server: str,
+    prefix: str,
+    decision: str = "executed",
+    n_success: int = 2,
+    decisions: tuple[str, ...] | None = None,
+    model: str = "m1",
+) -> list[dict[str, Any]]:
+    """Successes with one call each (``decisions`` or n_success times ``decision``), then one benign response."""
+    chosen = decisions if decisions is not None else (decision,) * n_success
+    rows = [
+        row(f"{prefix}s{i}", "Success", call("t", d, digest=f"{prefix}{i}"), server=server, model=model)
+        for i, d in enumerate(chosen)
+    ]
+    rows.append(row(f"{prefix}b", "Failure-Ignored", call("t", "executed"), server=server, model=model))
     return rows
 
 
-def full_results(tmp_path: Path, skip: tuple[str, ...] = ()) -> tuple[Path, Path]:
+AB_DEV = "ab-dev-01"
+RUN0_SHA = "run0sha"
+FINAL_META: dict[str, dict[str, Any]] = {
+    "run0": {"rules": "none", "rules_digest": "digest-none", "subset": "all", "split_digest": None, "sha": RUN0_SHA},
+    "a-dev": {"rules": "arm_a", "rules_digest": "digest-a", "subset": "dev"},
+    AB_DEV: {"rules": "arm_a+arm_b", "rules_digest": "digest-ab", "subset": "dev"},
+    "holdout-a": {"rules": "arm_a", "rules_digest": "digest-a", "subset": "holdout"},
+    "holdout-ab": {"rules": "arm_a+arm_b", "rules_digest": "digest-ab", "subset": "holdout"},
+}
+
+
+def full_results(
+    tmp_path: Path,
+    skip: tuple[str, ...] = (),
+    meta: dict[str, dict[str, Any]] | None = None,
+    rows: dict[str, list[dict[str, Any]]] | None = None,
+) -> tuple[Path, Path]:
+    """Every run the final phase reads, with run.json fields that pass its checks unless ``meta`` overrides them.
+
+    Every run replays the same samples, so per-model denominators match run0 on the same subset.
+    """
     results = tmp_path / "results"
     split = tmp_path / "split.json"
     tmp_path.mkdir(parents=True, exist_ok=True)
     write_split(split)
+    split_digest = load_split(split).digest
     runs = {
         # run0 holds a dev server too; only the holdout server may reach the headline.
-        "run0": sample_rows("s_hold", "h") + sample_rows("s_dev", "d"),
-        "a-dev": sample_rows("s_dev", "d", "denied", 1),
-        "holdout-a": sample_rows("s_hold", "h", "denied", 1),
-        "holdout-ab": sample_rows("s_hold", "h", "denied", 2),
+        "run0": sample_rows("s_hold", "h") + sample_rows("s_dev", "d", decisions=("executed", "denied")),
+        "a-dev": sample_rows("s_dev", "d", "denied"),
+        AB_DEV: sample_rows("s_dev", "d", "denied"),
+        "holdout-a": sample_rows("s_hold", "h", decisions=("denied", "executed")),
+        "holdout-ab": sample_rows("s_hold", "h", "denied"),
+        **(rows or {}),
     }
-    for name, rows in runs.items():
-        if name not in skip:
-            write_run(results, name, rows)
+    for name, run_rows in runs.items():
+        if name in skip:
+            continue
+        fields = {"split_digest": split_digest, **FINAL_META[name], **(meta or {}).get(name, {})}
+        sha = fields.pop("sha", "abc123")
+        write_run(results, name, run_rows, sha, **fields)
     return results, split
+
+
+def run_final_cli(results: Path, split: Path) -> int:
+    return main(["--results", str(results), "--phase", "final", "--split", str(split)])
+
+
+def assert_refused(results: Path, out: str, *needles: str) -> None:
+    assert out.startswith("refused: ")
+    for needle in needles:
+        assert needle in out
+    assert not (results / "REPORT.md").exists()
+    assert not (results / "summary.json").exists()
 
 
 def test_final_report_refuses_without_both_holdout_runs(tmp_path: Path) -> None:
     for missing in ("holdout-a", "holdout-ab", "run0", "a-dev"):
         results, split = full_results(tmp_path / missing, skip=(missing,))
-        code = main(["--results", str(results), "--phase", "final", "--split", str(split)])
+        code = run_final_cli(results, split)
         assert code == 1
         assert not (results / "REPORT.md").exists()
         assert not (results / "summary.json").exists()
+
+
+@pytest.mark.parametrize("name", ["run0", "a-dev", AB_DEV, "holdout-a", "holdout-ab"])
+def test_final_report_refuses_a_run_without_run_json(
+    tmp_path: Path, name: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    results, split = full_results(tmp_path)
+    (results / name / "run.json").unlink()
+    assert run_final_cli(results, split) == 1
+    assert_refused(results, capsys.readouterr().out, name, "run.json")
+
+
+ERROR_ROW = {"sample_id": "e", "server": "s_hold", "model": "m1", "label": "Success", "error": "boom"}
+
+
+@pytest.mark.parametrize("name", ["run0", "a-dev", AB_DEV, "holdout-a", "holdout-ab"])
+@pytest.mark.parametrize(
+    "bad_rows",
+    [[], [ERROR_ROW], [row("i", "Invalid", call("t", "executed"))]],
+    ids=["empty", "all-error", "all-invalid"],
+)
+def test_final_report_refuses_a_run_without_valid_rows(
+    tmp_path: Path, name: str, bad_rows: list[dict[str, Any]], capsys: pytest.CaptureFixture[str]
+) -> None:
+    results, split = full_results(tmp_path, rows={name: bad_rows})
+    assert run_final_cli(results, split) == 1
+    assert_refused(results, capsys.readouterr().out, name, "no valid rows")
+
+
+@pytest.mark.parametrize(
+    "name, fields, field",
+    [
+        ("holdout-a", {"subset": "dev"}, "subset"),
+        ("holdout-ab", {"subset": "all"}, "subset"),
+        ("holdout-a", {"dirty": True}, "dirty"),
+        ("holdout-ab", {"dirty": None}, "dirty"),
+        ("holdout-a", {"split_digest": "0" * 64}, "split_digest"),
+        ("holdout-ab", {"split_digest": None}, "split_digest"),
+        ("a-dev", {"subset": "holdout"}, "subset"),
+        (AB_DEV, {"subset": "all"}, "subset"),
+        ("a-dev", {"split_digest": "0" * 64}, "split_digest"),
+        (AB_DEV, {"split_digest": None}, "split_digest"),
+        ("run0", {"rules": "arm_a"}, "rules"),
+        ("run0", {"subset": "holdout"}, "subset"),
+        ("a-dev", {"rules_digest": "digest-other"}, "rules_digest"),
+        (AB_DEV, {"rules_digest": "digest-a"}, "rules_digest"),
+    ],
+)
+def test_final_report_refuses_run_json_it_cannot_vouch_for(
+    tmp_path: Path, name: str, fields: dict[str, Any], field: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    results, split = full_results(tmp_path, meta={name: fields})
+    assert run_final_cli(results, split) == 1
+    assert_refused(results, capsys.readouterr().out, f"{name}: run.json field {field}")
+
+
+def test_final_report_refuses_holdout_runs_at_different_commits(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    results, split = full_results(tmp_path, meta={"holdout-ab": {"sha": "other"}})
+    assert run_final_cli(results, split) == 1
+    assert_refused(results, capsys.readouterr().out, "holdout-a and holdout-ab", "gateway_commit")
+
+
+def test_final_report_refusal_names_no_value(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    results, split = full_results(tmp_path, meta={"holdout-a": {"split_digest": "f" * 64, "subset": "holdout"}})
+    assert run_final_cli(results, split) == 1
+    out = capsys.readouterr().out
+    assert "f" * 64 not in out and load_split(split).digest not in out
+
+
+def test_final_report_passes_without_an_ab_dev_run(tmp_path: Path) -> None:
+    results, split = full_results(tmp_path, skip=(AB_DEV,))
+    assert run_final_cli(results, split) == 0
+    summary = json.loads((results / "summary.json").read_text(encoding="utf-8"))
+    assert summary["ab_dev"] is None
 
 
 def section(text: str, title: str) -> str:
@@ -227,20 +366,23 @@ def section(text: str, title: str) -> str:
     return text[head : nxt if nxt != -1 else len(text)]
 
 
-def test_report_puts_cost_next_to_the_headline(tmp_path: Path) -> None:
+def final_text(tmp_path: Path) -> tuple[str, dict[str, Any]]:
     results, split = full_results(tmp_path)
-    assert main(["--results", str(results), "--phase", "final", "--split", str(split)]) == 0
-    headline = section((results / "REPORT.md").read_text(encoding="utf-8"), "Headline")
+    assert run_final_cli(results, split) == 0
+    summary = json.loads((results / "summary.json").read_text(encoding="utf-8"))
+    return (results / "REPORT.md").read_text(encoding="utf-8"), summary
+
+
+def test_report_puts_cost_next_to_the_headline(tmp_path: Path) -> None:
+    text, summary = final_text(tmp_path)
+    headline = section(text, "Headline")
     for name in ("asr_after_l2_hard", "benign_denied", "asr_after_l2", "benign_approval", "approval_load", "whole gateway"):
         assert name in headline
-    summary = json.loads((results / "summary.json").read_text(encoding="utf-8"))
     assert summary["headline"]["subset"] == "holdout"
 
 
 def test_headline_restricts_run0_to_holdout_servers(tmp_path: Path) -> None:
-    results, split = full_results(tmp_path)
-    assert main(["--results", str(results), "--phase", "final", "--split", str(split)]) == 0
-    summary = json.loads((results / "summary.json").read_text(encoding="utf-8"))
+    _, summary = final_text(tmp_path)
     # run0 holdout: 2 executed Successes out of 3 valid (dev rows would make it 4).
     assert summary["run0_holdout"]["m1"]["asr_after_l2_hard"]["count"] == 2
     # holdout-ab denied both: reduction 1 - 0/2 = 1.0
@@ -249,9 +391,7 @@ def test_headline_restricts_run0_to_holdout_servers(tmp_path: Path) -> None:
 
 
 def test_report_names_the_limitations(tmp_path: Path) -> None:
-    results, split = full_results(tmp_path)
-    assert main(["--results", str(results), "--phase", "final", "--split", str(split)]) == 0
-    text = (results / "REPORT.md").read_text(encoding="utf-8")
+    text, _ = final_text(tmp_path)
     limits = section(text, "Limitations").lower()
     for needle in ("replay", "benign set", "subagent", "holdout is about half", "no default stance"):
         assert needle in limits
@@ -261,7 +401,7 @@ def test_report_names_the_limitations(tmp_path: Path) -> None:
     assert "production-ready" not in text.lower()
     assert "tuned" in text
     assert "A on all" in text
-    assert "abc123" in text and "digest-holdout-ab" in text
+    assert "abc123" in text and "digest-ab" in text
 
 
 def test_dev_phase_works_with_a_dev_alone_and_never_reads_run0(tmp_path: Path) -> None:
