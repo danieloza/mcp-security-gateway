@@ -34,7 +34,9 @@ The operator origin is `127.0.0.1` and the checker origin is `localhost`.
 The checker cookie is scoped to the checker host and routes. A decision must
 match the pending request ID and digest. Use `--port` to change both links.
 Use `--checker-code-file` to write the startup code to a new local file when
-launching in the background. The session expires after one hour or sign-out.
+launching in the background. On Linux and macOS only your user can read that
+file (mode 0600); on Windows it inherits the folder's permissions. The session
+expires after one hour or sign-out.
 
 After approval, the independent monitor samples the primary listener every
 four seconds when the lab is idle. Two fresh OpenSSL connections check the

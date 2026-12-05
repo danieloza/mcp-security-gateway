@@ -1,6 +1,7 @@
 """Serve the TLS migration lab and its checker controls on loopback."""
 
 import argparse
+import os
 import secrets
 import subprocess
 import sys
@@ -112,6 +113,17 @@ def panel(migration, origin, reviewer_origin, checker_code, *, monitor_interval=
     return app
 
 
+def write_checker_code(path: Path, code: str) -> None:
+    """Write the checker sign-in code to a new file that only its owner can read.
+
+    The mode is set when the file is created, so the code is never readable by
+    others, not even briefly. On Windows the file inherits the folder's ACL.
+    """
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="ascii") as output:
+        output.write(code + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
@@ -146,8 +158,7 @@ def main():
         checker_code = secrets.token_urlsafe(24)
         print(f"Operator {origin}/\nChecker {reviewer_origin}/review", flush=True)
         if args.checker_code_file:
-            with args.checker_code_file.open("x", encoding="ascii") as output:
-                output.write(checker_code + "\n")
+            write_checker_code(args.checker_code_file, checker_code)
             print(f"Checker code file: {args.checker_code_file}", flush=True)
         else:
             print(f"Checker sign-in code: {checker_code}", flush=True)
