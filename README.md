@@ -523,6 +523,10 @@ The checks are patterns, not a proof.
 
 ### Tool policy rules
 
+The [local TLS migration lab](examples/tls_migration/README.md) uses these rules
+to gate a change on a TLS proxy. Two clients measure the negotiated groups before
+approval, after migration and after a blocked downgrade.
+
 An upstream entry in `MSG_UPSTREAMS` can carry per-tool and per-argument rules
 next to its `risk` levels. They run inside the decision for every call to that
 upstream, after the argument checks and before the approval gate:
@@ -653,6 +657,12 @@ database with it.** To stop the stack and keep the data, use
 ## Public Sandbox
 
 The sandbox runs at https://mcp-security-gateway-sandbox.onrender.com.
+
+Select **TLS Migration Lab** in the module launcher for a recorded walkthrough
+of a local hybrid TLS migration. It shows the approval decision, blocked
+rollback and independently observed drift. The replay runs in the browser
+using recorded decisions and handshake measurements. The
+[local lab](examples/tls_migration/README.md) runs the full scenario.
 
 `deploy/demo/Dockerfile` builds a sandbox that is safe to put online. It runs the
 gateway and two upstream MCP servers in one container, and starts with

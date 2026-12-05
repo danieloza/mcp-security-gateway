@@ -115,6 +115,13 @@
                 <span class="module-description">MCP abuse cases replayed through the real gateway flow.</span>
                 <span class="module-stat" id="tile-stat-attack-lab">Not run yet</span>
               </a>
+              <a class="module-tile" href="#tls-lab" data-module="tls-lab">
+                <span class="module-corner" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h10v10h-2v-6.6l-8.3 8.3-1.4-1.4L13.6 9H7V7Z" /></svg></span>
+                <span class="metric-icon green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 8V7a5 5 0 1 0-10 0v1H5v13h14V8h-2ZM9 7a3 3 0 1 1 6 0v1H9V7Zm8 12H7v-9h10v9Zm-6-7h2v5h-2v-5Z" /></svg></span>
+                <strong>TLS Migration Lab</strong>
+                <span class="module-description">Follow an approved hybrid TLS rollout, a blocked rollback, and a drift alert.</span>
+                <span class="module-stat" id="tile-stat-tls-lab">Recorded walkthrough</span>
+              </a>
               <a class="module-tile" href="#evidence" data-module="evidence">
                 <span class="module-corner" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h10v10h-2v-6.6l-8.3 8.3-1.4-1.4L13.6 9H7V7Z" /></svg></span>
                 <span class="metric-icon cyan" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6V2Zm2 2v16h10V8h-4V4H8Zm2 7h6v2h-6v-2Zm0 4h6v2h-6v-2Z" /></svg></span>
@@ -259,6 +266,44 @@
               <p>Use a security or platform admin credential to execute the suite.</p>
             </div>
             <div class="lab-grid" id="lab-grid"></div>
+          </section>
+
+          <section class="section" id="tls-lab" aria-labelledby="tls-lab-title" hidden>
+            <div class="section-heading">
+              <p class="eyebrow">Recorded local lab run</p>
+              <h2 id="tls-lab-title" tabindex="-1">TLS Migration Lab</h2>
+              <p>An AI agent requested a TLS downgrade. The gateway blocked it. When a test administrator changed the proxy directly, an independent probe detected the drift.</p>
+            </div>
+            <div class="tls-replay-layout">
+              <article class="table-panel tls-replay-card" aria-labelledby="tls-replay-step">
+                <div class="tls-replay-card-heading">
+                  <h3 id="tls-replay-step">Primary baseline</h3>
+                  <span class="mono" id="tls-replay-count"></span>
+                </div>
+                <div class="table-scroll">
+                  <table aria-label="Negotiated TLS groups for this step">
+                    <thead>
+                      <tr><th scope="col">Listener</th><th scope="col">Modern client</th><th scope="col">Classical client</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><th scope="row">Primary</th><td id="tls-replay-primary-modern" class="mono"></td><td id="tls-replay-primary-classical" class="mono"></td></tr>
+                      <tr><th scope="row">Canary</th><td id="tls-replay-canary-modern" class="mono"></td><td id="tls-replay-canary-classical" class="mono"></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+              <article class="table-panel tls-replay-card tls-replay-decision" aria-labelledby="tls-replay-outcome">
+                <h3 id="tls-replay-outcome">Run evidence</h3>
+                <div aria-live="polite" aria-atomic="true">
+                  <div id="tls-replay-badge"></div>
+                  <p id="tls-replay-detail"></p>
+                </div>
+                <div class="tls-replay-actions">
+                  <button class="button button-secondary" id="tls-replay-prev" type="button" disabled>Previous</button>
+                  <button class="button button-primary" id="tls-replay-next" type="button">Show canary</button>
+                </div>
+              </article>
+            </div>
           </section>
 
           <section class="section" id="evidence" aria-labelledby="evidence-title" hidden>
