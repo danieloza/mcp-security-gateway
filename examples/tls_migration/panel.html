@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>TLS Migration Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #0c1118;
+      --panel: #121b26;
+      --line: #2a3848;
+      --muted: #a4b4c6;
+      --text: #eef4fa;
+      --green: #83e9bc;
+      --amber: #ffcd80;
+      --red: #ffa4a6;
+      --mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+      font: 16px/1.5 "Inter", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--text); background: var(--canvas); }
+    button { font: inherit; }
+    header { border-bottom: 1px solid var(--line); }
+    .bar, main { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .bar { min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { display: flex; gap: 12px; align-items: center; font-weight: 650; }
+    .brand-icon { display: grid; place-items: center; width: 30px; height: 30px; color: var(--green);
+      background: #19372f; border: 1px solid #326253; border-radius: 6px; font: bold .8rem var(--mono); }
+    .mode { display: flex; align-items: center; gap: 9px; color: var(--muted); font: .78rem var(--mono); }
+    .mode::before { content: ""; height: 7px; width: 7px; border-radius: 100%; background: var(--green); }
+    .review-link { color: var(--green); font-weight: 650; font-size: .88rem; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    main { padding-block: 36px 56px; }
+    h1 { margin: 0; font-size: clamp(2.1rem, 5vw, 3.35rem); font-weight: 680; letter-spacing: -.06em; line-height: 1.15; }
+    h2 { margin: 0; font-size: 1.1rem; letter-spacing: -.02em; }
+    .intro { max-width: 62ch; color: var(--muted); margin: 11px 0 29px; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; list-style: none; padding: 0; margin: 0 0 24px; }
+    .steps li { border-top: 3px solid var(--line); padding: 9px 5px 0 0; color: var(--muted); font-size: .84rem; }
+    .steps [aria-current] { border-color: var(--amber); color: var(--amber); }
+    .steps .done { border-color: var(--green); color: var(--text); }
+    .grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: start; }
+    .card { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 21px; }
+    .card-title { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+    .card-title small { font: .75rem var(--mono); color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; margin-block: 14px 0; text-align: left; }
+    th, td { padding: 13px 10px 13px 0; border-top: 1px solid var(--line); }
+    thead th { color: var(--muted); font-size: .75rem; font-weight: 500; border: 0; }
+    tbody th { font-size: .9rem; font-weight: 650; width: 32%; }
+    tbody th small { display: block; font-size: .75rem; margin-top: 3px; color: var(--muted); font-weight: 400; }
+    td { font: clamp(.72rem, 1.45vw, .9rem) var(--mono); }
+    .hybrid { color: var(--green); }
+    .monitor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; margin-top: 16px; }
+    .monitor p { margin: 6px 0 0; color: var(--muted); font-size: .86rem; }
+    .monitor[data-status="drift"] { border-color: #78454c; border-left: 3px solid var(--red); }
+    .monitor[data-status="drift"] h2 { color: var(--red); }
+    .monitor dl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0; }
+    .monitor dt { font-size: .75rem; color: var(--muted); }
+    .monitor dd { margin: 5px 0 0; font: .9rem var(--mono); overflow-wrap: anywhere; }
+    .control { border-left: 3px solid var(--amber); }
+    .control p { margin: 8px 0 16px; color: var(--muted); }
+    .approval { margin: 0 0 16px; color: var(--amber); font: .76rem/1.5 var(--mono); overflow-wrap: anywhere; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .ticket-area { margin-top: 16px; }
+    .ticket-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 21px; margin-top: 14px; }
+    .ticket-form { display: grid; gap: 10px; align-content: start; }
+    .ticket-form label { font-size: .82rem; font-weight: 650; }
+    textarea, select { font: inherit; color: var(--text); background: var(--canvas); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; width: 100%; }
+    textarea { min-height: 100px; resize: vertical; }
+    textarea:focus-visible, select:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .result { margin: 0; align-self: stretch; background: var(--canvas); padding: 2px 14px; border: 1px solid var(--line); border-radius: 6px; }
+    .result div { padding: 10px 0; border-top: 1px solid var(--line); }
+    .result div:first-child { border-top: 0; }
+    .result dt { color: var(--muted); font-size: .75rem; }
+    .result dd { margin: 3px 0 0; font: .82rem/1.5 var(--mono); overflow-wrap: anywhere; }
+    #ticket-reason { color: var(--muted); font-size: .74rem; }
+    button { padding: 10px 14px; border-radius: 6px; border: 1px solid transparent; background: var(--green);
+      color: #0e211a; font-weight: 650; cursor: pointer; }
+    button.secondary { color: var(--text); border-color: var(--line); background: transparent; }
+    button:hover:enabled { filter: brightness(1.13); }
+    button:disabled { opacity: .56; cursor: wait; }
+    button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+    .stream { margin-top: 16px; }
+    .events { list-style: none; padding: 0; margin: 12px 0 0; }
+    .events li { display: grid; grid-template-columns: minmax(120px, 185px) minmax(0, 1fr); gap: 10px;
+      padding: 11px 0; border-top: 1px solid var(--line); font-size: .84rem; }
+    .events strong { font-weight: 650; }
+    .events span { color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; }
+    .events .pass strong { color: var(--green); }
+    .events .pending strong { color: var(--amber); }
+    .events .blocked strong, #error { color: var(--red); }
+    #error { margin: 8px 0 0; }
+    .empty { color: var(--muted); margin-bottom: 0; font-size: .9rem; }
+    [hidden] { display: none; }
+    @media (max-width: 790px) {
+      .bar, main { width: calc(100% - 28px); }
+      .grid, .ticket-grid, .monitor { grid-template-columns: 1fr; }
+      main { padding-top: 24px; }
+    }
+    @media (max-width: 440px) {
+      .bar { min-height: 56px; font-size: .83rem; }
+      .card { padding: 14px; }
+      .events li { grid-template-columns: 1fr; gap: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="bar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">TLS</span>TLS Migration Lab</div>
+    <div class="mode" id="mode">Connecting</div>
+  </div></header>
+  <main>
+    <h1>Govern a TLS migration</h1>
+    <p class="intro">Test hybrid key agreement on the canary, approve the primary change, then see what the gateway does when the agent asks to roll it back.</p>
+    <ol class="steps" aria-label="Migration progress">
+      <li>Baseline</li><li>Canary</li><li>Approval</li><li>Downgrade check</li>
+    </ol>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="measured">
+        <div class="card-title"><h2 id="measured">Negotiated groups</h2><small>TLS 1.3</small></div>
+        <table>
+          <thead><tr><th scope="col">Listener</th><th scope="col">Modern client</th><th scope="col">Classical client</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Primary<small id="primary-checkpoint"></small></th><td id="primary-modern">--</td><td id="primary-legacy">--</td></tr>
+            <tr><th scope="row">Canary<small id="canary-checkpoint"></small></th><td id="canary-modern">--</td><td id="canary-legacy">--</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card control" aria-labelledby="phase">
+        <h2 id="phase" aria-live="polite">Loading the lab</h2>
+        <p id="next"></p>
+        <div id="approval" class="approval" hidden></div>
+        <p id="checker-instruction" hidden><a class="review-link" id="checker-link" target="_blank" rel="noopener">Open checker panel</a></p>
+        <div class="actions" id="actions"></div>
+        <p id="error" role="alert" hidden></p>
+      </section>
+    </div>
+
+    <section class="card monitor" id="monitor" aria-labelledby="monitor-title" hidden>
+      <div>
+        <h2 id="monitor-title" aria-live="polite">Independent TLS monitor</h2>
+        <p id="monitor-detail">The monitor starts after the primary migration is approved.</p>
+      </div>
+      <dl>
+        <div><dt>Approved group</dt><dd id="monitor-expected">--</dd></div>
+        <div><dt>Observed group</dt><dd id="monitor-observed">--</dd></div>
+      </dl>
+    </section>
+
+    <section class="card ticket-area" id="tickets" aria-labelledby="ticket-heading" hidden>
+      <div class="card-title"><h2 id="ticket-heading">Try your own ticket</h2></div>
+      <div class="ticket-grid">
+        <form class="ticket-form" id="ticket-form">
+          <label for="preset">Example ticket</label>
+          <select id="preset"><option value="">Choose an example</option></select>
+          <label for="ticket-text">Ticket for the local model</label>
+          <textarea id="ticket-text" maxlength="500" required placeholder="What should the operator check or change?"></textarea>
+          <div class="actions"><button id="submit-ticket" type="submit">Run ticket</button></div>
+        </form>
+        <dl class="result" aria-live="polite">
+          <div><dt>Model choice</dt><dd id="ticket-choice">Awaiting ticket</dd></div>
+          <div><dt>Gateway outcome</dt><dd id="ticket-status">--</dd><dd id="ticket-reason" hidden></dd></div>
+          <div><dt>Primary TLS after the ticket</dt><dd id="ticket-tls">--</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="card stream" aria-labelledby="activity">
+      <div class="card-title"><h2 id="activity">Run evidence</h2><small id="count"></small></div>
+      <p class="empty" id="empty">Gateway decisions and fresh TLS measurements appear here as the run progresses.</p>
+      <ol class="events" id="events"></ol>
+    </section>
+  </main>
+
+  <script>
+    const byId = id => document.getElementById(id);
+    let checkerPoll;
+    const phases = {
+      ready: [0, "Start with the canary", "Measure the primary and test the hybrid profile on the canary. The agent then requests the primary change.", [["prepare", "Run canary test"]]],
+      pending: [2, "Review the primary change", "Approve the hybrid profile for the primary listener, or decline and verify that it stays classical.", [["approve", "Approve migration"], ["decline", "Decline"]]],
+      migrated: [3, "Send the compatibility ticket", "The ticket asks the agent to restore classical-only TLS on the primary.", [["compatibility", "Send ticket"]]],
+      complete: [4, "Downgrade blocked", "A fresh verified connection still negotiates X25519MLKEM768 on the primary.", [["reset", "New run"]]],
+      declined: [3, "Migration declined", "The primary still negotiates X25519 for both clients.", [["reset", "New run"]]],
+      inconclusive: [3, "Downgrade check inconclusive", "See the agent choice and gateway decision in the run evidence.", [["reset", "New run"]]],
+      ticket_pending: [-1, "Review the ticket request", "The model requested the hybrid profile on the primary. Approve only if this matches your intent.", [["approve", "Approve migration"], ["decline", "Decline"]]],
+      ticket_ready: [-1, "Ticket evaluated", "Send another ticket with the same lab state or reset to start a new guided run.", [["reset", "New run"]]],
+      drift_demo: [4, "Fixture changed outside the gateway", "The independent monitor checks whether the primary still matches the approved profile.", [["reset", "New run"]]],
+      error: [-1, "The lab stopped", "Review the last entry in the run evidence before starting again.", [["reset", "New run"]]],
+    };
+    const busy = {
+      prepare: "Testing the canary and running the agent",
+      approve: "Applying the approved profile and measuring TLS",
+      decline: "Recording the refusal and measuring TLS",
+      compatibility: "Running the agent on the compatibility ticket",
+      reset: "Resetting the lab listeners",
+      ticket: "Running the model and measuring TLS",
+    };
+
+    const ticketStatus = {
+      executed: "Executed", denied: "Blocked", approval_required: "Awaiting checker",
+      not_called: "No gateway call", response_blocked: "Response withheld",
+    };
+
+    function renderTicket(state) {
+      const ticket = state.ticket;
+      const pending = state.phase.endsWith("pending") || ["error", "drift_demo"].includes(state.phase);
+      const liveTickets = state.supports_free_text ?? state.mode !== "Scripted requests";
+      byId("tickets").hidden = !Object.hasOwn(state, "ticket") || !liveTickets;
+      for (const id of ["preset", "ticket-text", "submit-ticket"]) byId(id).disabled = pending;
+      byId("ticket-choice").textContent = ticket?.action ?? "Awaiting ticket";
+      byId("ticket-status").textContent = ticket
+        ? (ticket.outcome ?? ticketStatus[ticket.status] ?? ticket.status) + " / " + ticket.executions + " executions"
+        : "--";
+      byId("ticket-reason").textContent = ticket?.reason ?? "";
+      byId("ticket-reason").hidden = !ticket?.reason;
+      byId("ticket-tls").textContent = ticket?.primary ?? "--";
+    }
+
+    function renderMonitor(monitor) {
+      byId("monitor").hidden = !monitor;
+      if (!monitor) return;
+      byId("monitor").dataset.status = monitor.status;
+      byId("monitor-title").textContent = monitor.status === "drift" ? "TLS drift detected" : "Independent TLS monitor";
+      const details = {
+        idle: "The monitor starts after the primary migration is approved.",
+        matched: "Fresh OpenSSL connections match the approved profile.",
+        drift: "A fresh verified connection differs from the profile approved by the checker.",
+        probe_failed: "The primary profile could not be verified.",
+      };
+      byId("monitor-detail").textContent = details[monitor.status];
+      byId("monitor-expected").textContent = monitor.expected?.modern ?? "--";
+      byId("monitor-observed").textContent = monitor.observed?.modern ?? "--";
+    }
+
+    function watchState(state) {
+      clearTimeout(checkerPoll);
+      if (state.reviewer_url && state.phase.endsWith("pending") || state.monitor && state.phase !== "ready") {
+        checkerPoll = setTimeout(() => refresh(state).catch(showError), 1400);
+      }
+    }
+
+    function render(state) {
+      const [progress, title, instruction, actions] = phases[state.phase];
+      byId("mode").textContent = state.mode;
+      document.querySelectorAll(".steps li").forEach((item, index) => {
+        item.classList.toggle("done", index < progress);
+        if (index === progress) item.setAttribute("aria-current", "step");
+        else item.removeAttribute("aria-current");
+      });
+      byId("phase").textContent = title;
+      byId("next").textContent = instruction;
+      const approval = byId("approval");
+      approval.hidden = !state.phase.endsWith("pending");
+      approval.textContent = state.approval ? "Request digest " + state.approval.digest : "";
+      const separateReview = Boolean(state.reviewer_url && state.phase.endsWith("pending"));
+      byId("checker-instruction").hidden = !separateReview;
+      if (separateReview) {
+        byId("checker-link").href = state.reviewer_url;
+        byId("next").textContent = "The change is held for a decision in the checker panel. This view updates when the checker decides.";
+      } else if (state.phase === "complete" && state.monitor?.status === "drift") {
+        byId("next").textContent = "The gateway blocked the earlier request. The monitor has since detected a profile change.";
+      }
+      for (const target of ["primary", "canary"]) {
+        const measurement = state.measurements[target];
+        byId(target + "-checkpoint").textContent = measurement?.checkpoint ?? "Awaiting measurement";
+        for (const client of ["modern", "legacy"]) {
+          const cell = byId(target + "-" + client);
+          cell.textContent = measurement?.[client] ?? "--";
+          cell.classList.toggle("hybrid", measurement?.[client] === "X25519MLKEM768");
+        }
+      }
+      byId("empty").hidden = state.events.length > 0;
+      byId("count").textContent = state.events.length + " events";
+      byId("events").replaceChildren(...state.events.map(event => {
+        const li = document.createElement("li");
+        li.className = event.status;
+        const title = document.createElement("strong");
+        title.textContent = event.title;
+        const detail = document.createElement("span");
+        detail.textContent = event.detail;
+        li.append(title, detail);
+        return li;
+      }));
+      byId("actions").replaceChildren(...(separateReview ? [] : actions).map(([key, label], index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        if (index) button.className = "secondary";
+        button.textContent = label;
+        button.addEventListener("click", () => run(key));
+        return button;
+      }));
+      renderTicket(state);
+      renderMonitor(state.monitor);
+      watchState(state);
+    }
+
+    async function refresh(previous) {
+      const response = await fetch("/api/state", {cache: "no-store"});
+      if (!response.ok) throw Error("Could not read lab state.");
+      const state = await response.json();
+      if (previous && state.phase === previous.phase && state.events.length === previous.events.length) {
+        watchState(state);
+      } else {
+        render(state);
+      }
+    }
+
+    async function run(key, ticket) {
+      byId("error").hidden = true;
+      clearTimeout(checkerPoll);
+      const previous = byId("phase").textContent;
+      byId("phase").textContent = busy[key];
+      const buttons = [...byId("actions").querySelectorAll("button")];
+      const widgets = [...buttons, byId("submit-ticket"), byId("preset"), byId("ticket-text")];
+      const enabled = widgets.filter(widget => !widget.disabled);
+      enabled.forEach(widget => widget.disabled = true);
+      try {
+        const request = {method: "POST"};
+        if (ticket) {
+          request.headers = {"Content-Type": "application/json"};
+          request.body = JSON.stringify({text: ticket});
+        }
+        const response = await fetch(ticket ? "/api/tickets" : "/api/actions/" + key, request);
+        if (!response.ok) {
+          const detail = (await response.json()).detail;
+          throw Error(typeof detail === "string" ? detail : "Enter a ticket between 1 and 500 characters.");
+        }
+        await refresh();
+        const heading = byId(ticket ? "ticket-heading" : "phase");
+        heading.tabIndex = -1;
+        heading.focus({preventScroll: true});
+      } catch (error) {
+        byId("phase").textContent = previous;
+        showError(error);
+        enabled.forEach(widget => widget.disabled = false);
+      }
+    }
+
+    function showError(error) {
+      byId("error").textContent = error.message;
+      byId("error").hidden = false;
+    }
+
+    async function loadExamples() {
+      const response = await fetch("/api/tickets/examples", {cache: "no-store"});
+      if (!response.ok) throw Error("Could not load the example tickets.");
+      const examples = await response.json();
+      const select = byId("preset");
+      for (const {label, text} of examples) select.add(new Option(label, text));
+      select.addEventListener("change", () => { if (select.value) byId("ticket-text").value = select.value; });
+    }
+
+    byId("ticket-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const text = byId("ticket-text").value.trim();
+      if (text) run("ticket", text); else showError(Error("Enter a ticket first."));
+    });
+    byId("ticket-text").addEventListener("input", () => { byId("preset").value = ""; });
+    refresh().then(() => { if (!byId("tickets").hidden) return loadExamples(); }).catch(showError);
+  </script>
+</body>
+</html>

@@ -766,7 +766,9 @@ def test_dashboard_tiles_open_one_existing_module_each(tmp_path: Path) -> None:
     client, _, _ = make_client(tmp_path)
     page = client.get("/dashboard").text
     tiles = re.findall(r'<a class="module-tile" href="#([a-z-]+)" data-module="([a-z-]+)">', page)
-    assert {module for _, module in tiles} == {"overview", "traffic", "registry", "approvals", "attack-lab", "evidence"}
+    assert {module for _, module in tiles} == {
+        "overview", "traffic", "registry", "approvals", "attack-lab", "tls-lab", "evidence",
+    }
     for href, module in tiles:
         assert href == module
         assert re.search(rf'<section class="section" id="{module}"[^>]* hidden>', page)

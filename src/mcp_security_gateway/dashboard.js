@@ -46,6 +46,55 @@ function renderView() {
   heading.focus({ preventScroll: true });
 }
 
+// Sanitized measurements from the guided local run in examples/tls_migration.
+// The dashboard replays these observations without calling the sandbox API.
+const CLASSICAL_GROUP = "X25519";
+const HYBRID_GROUP = "X25519MLKEM768";
+const TLS_REPLAY = [
+  {
+    title: "Primary baseline", primary: CLASSICAL_GROUP, canary: null, decision: "verified",
+    detail: "Both OpenSSL clients verified the certificate and fetched the test document over TLS 1.3.",
+    next: "Show canary",
+  },
+  {
+    title: "Canary and pending approval", primary: CLASSICAL_GROUP, canary: HYBRID_GROUP, decision: "approval_required",
+    detail: "The agent requested the hybrid profile on the primary. The gateway held it for a separate checker. Self-approval returned 403.",
+    next: "Show approved change",
+  },
+  {
+    title: "Approved migration", primary: HYBRID_GROUP, canary: HYBRID_GROUP, decision: "executed",
+    detail: "The checker approved the exact request. It executed once, and both clients still fetched the document.",
+    next: "Show blocked rollback",
+  },
+  {
+    title: "Rollback request blocked", primary: HYBRID_GROUP, canary: HYBRID_GROUP, decision: "denied",
+    detail: "The model requested classical_only. The gateway blocked the argument with zero executions. A fresh handshake still negotiated X25519MLKEM768.",
+    next: "Show drift alert",
+  },
+  {
+    title: "TLS drift detected", primary: CLASSICAL_GROUP, canary: HYBRID_GROUP, decision: "failed",
+    detail: "A test administrator changed the proxy outside the gateway. The monitor observed X25519 on the primary while the last approval still specified X25519MLKEM768.",
+    next: "Replay from start",
+  },
+];
+let tlsReplayStep = 0;
+
+function renderTlsReplay() {
+  const frame = TLS_REPLAY[tlsReplayStep];
+  byId("tls-replay-step").textContent = frame.title;
+  byId("tls-replay-count").textContent = `${tlsReplayStep + 1} / ${TLS_REPLAY.length}`;
+  byId("tls-replay-primary-modern").textContent = frame.primary;
+  byId("tls-replay-primary-classical").textContent = CLASSICAL_GROUP;
+  byId("tls-replay-canary-modern").textContent = frame.canary ?? "—";
+  byId("tls-replay-canary-classical").textContent = frame.canary ? CLASSICAL_GROUP : "—";
+  const result = badge(frame.decision);
+  if (frame.decision === "failed") result.textContent = "Profile mismatch";
+  byId("tls-replay-badge").replaceChildren(result);
+  byId("tls-replay-detail").textContent = frame.detail;
+  byId("tls-replay-prev").disabled = tlsReplayStep === 0;
+  byId("tls-replay-next").textContent = frame.next;
+}
+
 function textElement(tag, value, className) {
   const node = document.createElement(tag);
   node.textContent = value;
@@ -233,6 +282,7 @@ function renderTiles() {
     registry: user ? `${verified}/${state.tools.length} manifests verified` : health ? `${health.tools} pinned manifests` : "—",
     approvals: pending === undefined ? "—" : `${pending} pending review`,
     "attack-lab": state.labResult ? `${state.labResult.passed}/${state.labResult.total} controls passed` : "Not run yet",
+    "tls-lab": "Recorded walkthrough",
     evidence: state.evidence
       ? `Chain ${state.evidence.valid ? "verified" : "failed"} · ${short(state.evidence.requestId, 14)}`
       : "Pick a request in Live traffic",
@@ -768,6 +818,14 @@ byId("sandbox-rug-pull").addEventListener("click", () =>
 byId("sandbox-reset").addEventListener("click", () => sandboxAction("/sandbox/reset", "Sandbox reset to its starting data."));
 byId("guided-demo-button").addEventListener("click", runGuidedDefense);
 byId("attack-lab-button").addEventListener("click", runAttackLab);
+byId("tls-replay-prev").addEventListener("click", () => {
+  if (tlsReplayStep > 0) tlsReplayStep -= 1;
+  renderTlsReplay();
+});
+byId("tls-replay-next").addEventListener("click", () => {
+  tlsReplayStep = (tlsReplayStep + 1) % TLS_REPLAY.length;
+  renderTlsReplay();
+});
 
 window.addEventListener("hashchange", renderView);
 
@@ -783,5 +841,6 @@ byId("skip-link").addEventListener("click", (event) => {
   byId("main").focus();
 });
 
+renderTlsReplay();
 renderView();
 loadHealth();

@@ -700,6 +700,54 @@ main {
   overflow-x: auto;
 }
 
+.tls-replay-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+}
+
+.tls-replay-card {
+  padding: clamp(14px, 3vw, 23px);
+}
+
+.tls-replay-card h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.tls-replay-card-heading,
+.tls-replay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tls-replay-card-heading {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.tls-replay-card-heading .mono,
+.tls-replay-decision p {
+  color: var(--dim);
+}
+
+.tls-replay-decision h3 {
+  margin-bottom: 12px;
+}
+
+.tls-replay-decision p {
+  min-height: 3.5em;
+  margin: 10px 0 16px;
+}
+
+@media (max-width: 760px) {
+  .tls-replay-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

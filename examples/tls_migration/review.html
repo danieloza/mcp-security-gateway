@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Checker | TLS Migration Lab</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 "Inter", "Segoe UI", sans-serif; color: #eef4fa; background: #0c1118;
+      --panel: #121b26; --line: #2a3848; --muted: #a4b4c6; --green: #83e9bc; --amber: #ffcd80;
+      --mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { border-bottom: 1px solid var(--line); }
+    header div, main { width: min(940px, calc(100% - 40px)); margin: auto; }
+    header div { display: flex; justify-content: space-between; align-items: center; min-height: 64px; gap: 12px; }
+    main { padding: 38px 0 56px; }
+    h1 { margin: 0 0 18px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; letter-spacing: -.055em; }
+    h2 { margin: 0; font-size: 1.1rem; }
+    p { margin: 8px 0 18px; color: var(--muted); }
+    .card { padding: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+    #login { max-width: 470px; }
+    .grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+    #pending { border-left: 3px solid var(--amber); }
+    #status { margin-top: 16px; }
+    label { display: block; margin-bottom: 5px; font-weight: 650; }
+    input { width: 100%; padding: 10px; color: inherit; background: #0c1118; border: 1px solid var(--line);
+      border-radius: 6px; font: .9rem var(--mono); margin-bottom: 12px; }
+    button { font: inherit; padding: 8px 12px; border: 1px solid transparent; border-radius: 6px;
+      background: var(--green); color: #0e211a; font-weight: 650; cursor: pointer; }
+    button.secondary { background: transparent; color: inherit; border-color: var(--line); }
+    button:disabled { opacity: .56; cursor: wait; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .detail { margin: 13px 0; }
+    .detail div { border-top: 1px solid var(--line); padding: 9px 0; }
+    .detail dt { color: var(--muted); font-size: .79rem; }
+    .detail dd { margin: 3px 0 0; font: .86rem/1.5 var(--mono); overflow-wrap: anywhere; }
+    #error { color: #ffa4a6; }
+    [hidden] { display: none; }
+    @media (max-width: 660px) { .grid { grid-template-columns: 1fr; } .card { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <header><div><strong>TLS Migration Lab</strong><button class="secondary" id="signout" type="button" hidden>Sign out</button></div></header>
+  <main>
+    <h1>Review a TLS change</h1>
+    <section class="card" id="login">
+      <h2>Checker sign-in</h2>
+      <p>Enter the local code printed when the lab started.</p>
+      <form id="login-form">
+        <label for="code">Checker code</label>
+        <input id="code" type="password" maxlength="128" required autocomplete="off">
+        <button id="signin" type="submit">Sign in</button>
+      </form>
+    </section>
+    <div id="review" hidden>
+      <div class="grid">
+        <section class="card" id="pending" aria-labelledby="request-title">
+          <h2 id="request-title">Waiting for an operator request</h2>
+          <dl class="detail" id="request-details" hidden>
+            <div><dt>Tool and requested arguments</dt><dd id="payload"></dd></div>
+            <div><dt>Requested by</dt><dd id="maker"></dd></div>
+            <div><dt>Why approval is required</dt><dd id="reason"></dd></div>
+            <div><dt>Request digest</dt><dd id="digest"></dd></div>
+          </dl>
+          <div class="actions" id="decision-actions" hidden>
+            <button type="button" id="approve">Approve this change</button>
+            <button type="button" class="secondary" id="deny">Decline</button>
+          </div>
+        </section>
+        <section class="card" aria-labelledby="canary-title">
+          <h2 id="canary-title">Latest canary measurement</h2>
+          <p id="canary-empty">No canary measurement yet.</p>
+          <dl class="detail" id="canary" hidden>
+            <div><dt>Modern client</dt><dd id="modern"></dd></div>
+            <div><dt>Classical client</dt><dd id="legacy"></dd></div>
+          </dl>
+        </section>
+      </div>
+      <p class="card" id="status" role="status" hidden></p>
+      <section class="card" id="drift-demo" hidden>
+        <h2>Monitor test</h2>
+        <p>Change the primary lab fixture outside the gateway. The operator panel will show the next independent measurement.</p>
+        <button type="button" class="secondary" id="simulate">Simulate fixture change</button>
+      </section>
+    </div>
+    <p id="error" role="alert" hidden></p>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    let pending = null;
+    let controllerBusy = false;
+    let timer;
+
+    function error(message) {
+      byId("error").textContent = message;
+      byId("error").hidden = !message;
+    }
+
+    async function send(path, method, data) {
+      const request = {method};
+      if (data) {
+        request.headers = {"Content-Type": "application/json"};
+        request.body = JSON.stringify(data);
+      }
+      const response = await fetch(path, request);
+      if (!response.ok) {
+        const detail = (await response.json()).detail;
+        throw Error(typeof detail === "string" ? detail : "The request was rejected.");
+      }
+    }
+
+    function showLogin() {
+      pending = null;
+      byId("review").hidden = true;
+      byId("signout").hidden = true;
+      byId("login").hidden = false;
+      clearTimeout(timer);
+    }
+
+    function render(state) {
+      pending = state.pending;
+      byId("login").hidden = true;
+      byId("review").hidden = false;
+      byId("signout").hidden = false;
+      byId("request-title").textContent = pending ? "Pending primary change" : "Waiting for an operator request";
+      byId("request-details").hidden = !pending;
+      byId("decision-actions").hidden = !pending;
+      if (pending) {
+        byId("payload").textContent = pending.tool + "(" + JSON.stringify(pending.arguments) + ")";
+        byId("maker").textContent = pending.requested_by;
+        byId("reason").textContent = pending.reason;
+        byId("digest").textContent = pending.digest;
+      }
+      byId("canary-empty").hidden = Boolean(state.canary);
+      byId("canary").hidden = !state.canary;
+      byId("modern").textContent = state.canary?.modern ?? "";
+      byId("legacy").textContent = state.canary?.legacy ?? "";
+      const last = state.last_decision;
+      byId("drift-demo").hidden = !state.drift_demo_available;
+      byId("status").hidden = !last;
+      byId("status").textContent = last
+        ? last.decision.toUpperCase() + " by " + last.decided_by + " | " + last.executions + " executions | primary " + last.primary
+        : "";
+    }
+
+    async function refresh() {
+      clearTimeout(timer);
+      const response = await fetch("/review/state", {cache: "no-store"});
+      if (response.status === 401) {
+        showLogin();
+        return;
+      }
+      if (!response.ok) throw Error("Could not read the review state.");
+      render(await response.json());
+      timer = setTimeout(() => { if (!controllerBusy) refresh().catch(e => error(e.message)); }, 1500);
+    }
+
+    async function change(work) {
+      if (controllerBusy) return;
+      controllerBusy = true;
+      clearTimeout(timer);
+      error("");
+      const buttons = ["signin", "approve", "deny", "signout", "simulate"].map(byId);
+      buttons.forEach(button => button.disabled = true);
+      try {
+        await work();
+      } catch (failure) {
+        error(failure.message);
+      } finally {
+        try { await refresh(); } catch (failure) { error(failure.message); }
+        controllerBusy = false;
+        buttons.forEach(button => button.disabled = false);
+      }
+    }
+
+    byId("login-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const code = byId("code").value;
+      byId("code").value = "";
+      change(() => send("/review/session", "POST", {code}));
+    });
+    byId("signout").addEventListener("click", () => change(() => send("/review/session", "DELETE")));
+    byId("simulate").addEventListener("click", () => change(() => send("/review/lab/drift", "POST")));
+    for (const [id, decision] of [["approve", "approved"], ["deny", "denied"]]) {
+      byId(id).addEventListener("click", () => {
+        if (pending) {
+          const submitted = {request_id: pending.request_id, digest: pending.digest, decision};
+          change(() => send("/review/decision", "POST", submitted));
+        }
+      });
+    }
+    refresh().catch(failure => error(failure.message));
+  </script>
+</body>
+</html>
