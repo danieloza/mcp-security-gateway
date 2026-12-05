@@ -33,7 +33,7 @@ jobs:
           pip install -e ".[dev]"
 
       - name: Run tests
-        run: python -m pytest -q
+        run: python -m pytest -q tests examples/tls_migration/test_monitor.py examples/tls_migration/test_review.py
 
       - name: Audit Python dependencies
         run: python -m pip_audit .
