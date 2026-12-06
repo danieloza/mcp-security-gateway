@@ -733,6 +733,9 @@ gateway process, and every recorded tool call was replayed through its
 number, interval and exclusion is in the
 [full report](bench/results/2026-12-stage1/REPORT.md).
 
+A write-up of both stages and the TLS migration lab is on
+[dev.to](https://dev.to/danieloza/i-replayed-29907-tool-poisoning-responses-through-my-mcp-gateway-twice-576e).
+
 - **Screening the tool definitions** at sync quarantined 644 of 1312 poisoned
   tools: 49.1% (95% CI 46.4–51.8). It quarantined 0 of the 362 legitimate tools
   of the clean servers (CI 0.0–1.1).
@@ -937,6 +940,7 @@ See [Threat Model](docs/THREAT_MODEL.md) and
 - API examples: [docs/API_EXAMPLES.md](docs/API_EXAMPLES.md)
 - guided demo: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)
 - case study: [docs/CASE_STUDY.md](docs/CASE_STUDY.md)
+- MCPTox and TLS lab write-up: [dev.to](https://dev.to/danieloza/i-replayed-29907-tool-poisoning-responses-through-my-mcp-gateway-twice-576e)
 - patch notes: [CHANGELOG.md](CHANGELOG.md)
 
 ## Related Project
