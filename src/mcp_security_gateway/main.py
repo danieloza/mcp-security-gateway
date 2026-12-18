@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response, status
 from fastapi.responses import FileResponse, JSONResponse
@@ -18,6 +19,8 @@ from mcp_security_gateway.config import (
     is_sandbox,
     max_request_bytes,
     redis_url,
+    retry_read_tools,
+    task_required_users,
 )
 from mcp_security_gateway.oauth import (
     CONSOLE_SCOPE,
@@ -48,10 +51,14 @@ from mcp_security_gateway.schemas import (
     PolicyOut,
     RequestIn,
     RequestOut,
+    TaskGrantIn,
+    TaskIssuedOut,
+    TaskOut,
     ToolManifestOut,
     UserOut,
 )
 from mcp_security_gateway.sandbox import BODY_METHODS, Sandbox, SandboxSettings
+from mcp_security_gateway.security import hash_secret
 from mcp_security_gateway.services import AuthContext, GatewayService
 from mcp_security_gateway.upstream import UpstreamRegistry, load_upstreams
 from mcp_security_gateway.state import RateLimitStore, build_rate_limit_store
@@ -86,7 +93,13 @@ def get_service(
     repo: SQLiteRepository = Depends(get_repository),
     rates: RateLimitStore = Depends(get_rate_limit_store),
 ) -> GatewayService:
-    return GatewayService(repo, rates, upstreams=getattr(request.app.state, "upstreams", None))
+    return GatewayService(
+        repo,
+        rates,
+        upstreams=request.app.state.upstreams,
+        required_tasks=request.app.state.required_tasks,
+        retry_tools=request.app.state.retry_tools,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -190,8 +203,15 @@ def _authenticate(
 ) -> AuthContext:
     oauth: OAuthRuntime | None = getattr(request.app.state, "oauth", None)
     if oauth is None:
-        return _static_auth(authorization, x_api_key, service)
-    return _oauth_auth(oauth, authorization, x_api_key, service, scope)
+        auth = _static_auth(authorization, x_api_key, service)
+    else:
+        auth = _oauth_auth(oauth, authorization, x_api_key, service, scope)
+    tokens = request.headers.getlist("X-Gateway-Task")
+    if tokens:
+        if len(tokens) != 1 or not re.fullmatch(r"[a-zA-Z0-9_-]{48}", tokens[0]):
+            raise HTTPException(status_code=400, detail="Invalid task header.")
+        auth.task_token_hash = hash_secret(tokens[0])
+    return auth
 
 
 def get_current_auth(
@@ -214,7 +234,7 @@ def get_mcp_auth(
     return _authenticate(request, authorization, x_api_key, service, MCP_SCOPE)
 
 
-def _raise_service_error(exc: Exception) -> None:
+def _raise_service_error(exc: Exception) -> NoReturn:
     if isinstance(exc, PermissionError):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
@@ -288,6 +308,12 @@ def create_app(
     )
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts())
     app.state.oauth = oauth
+    app.state.required_tasks = task_required_users()
+    app.state.retry_tools = retry_read_tools()
+    for workload_id in app.state.required_tasks:
+        user = (repo or repository).get_user(workload_id)
+        if not user or user.role != "operator":
+            raise ValueError("MSG_TASK_REQUIRED_USERS must identify existing operators.")
     # Upstream MCP servers come from configuration only; an agent never names one.
     registry = upstreams if upstreams is not None else UpstreamRegistry.from_configs(load_upstreams())
     app.state.upstreams = registry
@@ -513,9 +539,45 @@ def create_app(
     ) -> RequestOut:
         try:
             gateway_request = service.get_request(auth, request_id)
+        except PermissionError as exc:
+            _raise_service_error(exc)
         except ValueError as exc:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
         return RequestOut(**asdict(gateway_request))
+
+    @app.post("/tasks", response_model=TaskIssuedOut, status_code=status.HTTP_201_CREATED)
+    def issue_task(
+        payload: TaskGrantIn,
+        auth: AuthContext = Depends(get_current_auth),
+        service: GatewayService = Depends(get_service),
+    ) -> TaskIssuedOut:
+        try:
+            task, token = service.issue_task(auth, payload)
+        except (PermissionError, ValueError) as exc:
+            _raise_service_error(exc)
+        return TaskIssuedOut(**task.public(), task_token=token)
+
+    @app.get("/tasks/{task_id}", response_model=TaskOut)
+    def get_task(
+        task_id: str,
+        auth: AuthContext = Depends(get_current_auth),
+        service: GatewayService = Depends(get_service),
+    ) -> TaskOut:
+        try:
+            return TaskOut(**service.get_task(auth, task_id).public())
+        except PermissionError as exc:
+            _raise_service_error(exc)
+
+    @app.post("/tasks/{task_id}/revoke", response_model=TaskOut)
+    def revoke_task(
+        task_id: str,
+        auth: AuthContext = Depends(get_current_auth),
+        service: GatewayService = Depends(get_service),
+    ) -> TaskOut:
+        try:
+            return TaskOut(**service.revoke_task(auth, task_id).public())
+        except PermissionError as exc:
+            _raise_service_error(exc)
 
     @app.post("/requests", response_model=RequestOut, status_code=status.HTTP_201_CREATED)
     def submit_request(
@@ -594,6 +656,8 @@ def create_app(
     ) -> EvidenceOut:
         try:
             evidence = service.evidence_pack(auth, request_id)
+        except PermissionError as exc:
+            _raise_service_error(exc)
         except ValueError as exc:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
         return EvidenceOut(**evidence)
@@ -713,17 +777,27 @@ def create_app(
 
         request_id = metadata.get("gateway/requestId")
         lease = metadata.get("gateway/capabilityLease")
+        retry_of = metadata.get("gateway/retryOf")
         try:
+            if "gateway/retryOf" in metadata and (
+                not isinstance(retry_of, str)
+                or not re.fullmatch(r"req_[0-9a-f]{24}", retry_of)
+                or "gateway/requestId" in metadata
+                or "gateway/capabilityLease" in metadata
+            ):
+                raise ValueError("Invalid correction metadata.")
+            name = service.canonical_tool_name(auth, name)
             if request_id or lease:
                 if not isinstance(request_id, str) or not isinstance(lease, str):
                     raise ValueError("Both requestId and capabilityLease are required.")
+                if service.get_request(auth, request_id).tool_name != name:
+                    raise PermissionError("Tool name does not match the governed request.")
                 execution = service.execute_with_lease(auth, request_id, arguments, lease)
                 return _execution_result(
                     payload.id, execution, "Approved tool call executed through the controlled adapter."
                 )
 
             # Policy, approvals and the audit trail see only the canonical name.
-            name = service.canonical_tool_name(auth, name)
             manifest = service.repo.get_tool_by_name(auth.user.organization_id, name)
             if not manifest:
                 raise ValueError(f"Unknown MCP tool '{name}'.")
@@ -740,6 +814,7 @@ def create_app(
                 ),
                 estimated_tokens=int(metadata.get("gateway/estimatedTokens", 500)),
                 arguments=arguments,
+                retry_of=retry_of,
             )
             if gateway_request.status == "approved":
                 execution = service.execute_allowed_request(auth, gateway_request.id, arguments)
@@ -762,6 +837,7 @@ def create_app(
                 structured={
                     "requestId": gateway_request.id,
                     "reason": gateway_request.risk_reason,
+                    **({"retryCode": gateway_request.retry_code} if gateway_request.retry_code else {}),
                     "policyVersion": gateway_request.policy_version,
                 },
                 is_error=True,

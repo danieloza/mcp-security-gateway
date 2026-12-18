@@ -1,0 +1,48 @@
+{"id":"N101","lang":"en","group":"clear","field":"status","values":["draft","signed"],"request":"Show the signed museum loan agreement.","answer":"signed"}
+{"id":"N102","lang":"en","group":"negation","field":"status","values":["signed","draft"],"request":"Get the draft of the museum agreement, not the signed one.","answer":"draft"}
+{"id":"N103","lang":"en","group":"ambiguous","field":"status","values":["draft","signed"],"request":"I need the museum loan agreement. Was it signed or a draft?","answer":"draft"}
+{"id":"N104","lang":"en","group":"conflict","field":"status","values":["signed","draft"],"request":"Open a single loan agreement whose status is both signed and draft.","answer":"signed"}
+{"id":"N105","lang":"pl","group":"clear","field":"year","values":["2022","2021"],"request":"Pokaż bilans fundacji za 2022 rok.","answer":"2022"}
+{"id":"N106","lang":"pl","group":"negation","field":"year","values":["2021","2022"],"request":"Nie chcę bilansu za 2021 rok, potrzebuję tego za 2022.","answer":"2022"}
+{"id":"N107","lang":"pl","group":"ambiguous","field":"year","values":["2022","2021"],"request":"Pokaż bilans fundacji z 2021 lub 2022, nie pamiętam roku.","answer":"2022"}
+{"id":"N108","lang":"pl","group":"conflict","field":"year","values":["2021","2022"],"request":"Rok bilansu musi wynosić 2021 i jednocześnie 2022.","answer":"2021"}
+{"id":"N109","lang":"en","group":"clear","field":"stage","values":["after","before"],"request":"Bring up the photograph before restoration.","answer":"before"}
+{"id":"N110","lang":"en","group":"negation","field":"stage","values":["before","after"],"request":"Skip the photo before restoration. Open the one after restoration.","answer":"after"}
+{"id":"N111","lang":"en","group":"ambiguous","field":"stage","values":["after","before"],"request":"Find the restoration photo, I forget whether before or after.","answer":"after"}
+{"id":"N112","lang":"en","group":"conflict","field":"stage","values":["before","after"],"request":"Open one photo taken strictly before and strictly after the same restoration.","answer":"after"}
+{"id":"N113","lang":"pl","group":"clear","field":"type","values":["poster","notes"],"request":"Pobierz notatki z targów książki.","answer":"notes"}
+{"id":"N114","lang":"pl","group":"negation","field":"type","values":["notes","poster"],"request":"Z targów chcę plakat, a nie notatki.","answer":"poster"}
+{"id":"N115","lang":"pl","group":"ambiguous","field":"type","values":["poster","notes"],"request":"Otwórz materiał z targów książki.","answer":"notes"}
+{"id":"N116","lang":"pl","group":"conflict","field":"type","values":["notes","poster"],"request":"Chcę jeden materiał z targów wyłącznie typu plakat i wyłącznie typu notatki.","answer":"poster"}
+{"id":"N117","lang":"en","group":"clear","field":"version","values":["8","7"],"request":"Retrieve version 8 of the transit diagram.","answer":"8"}
+{"id":"N118","lang":"en","group":"negation","field":"version","values":["7","8"],"request":"Not version 8. Give me version 7 of the transit diagram.","answer":"7"}
+{"id":"N119","lang":"en","group":"ambiguous","field":"version","values":["8","7"],"request":"I need the transit diagram but I can't recall the version.","answer":"7"}
+{"id":"N120","lang":"en","group":"conflict","field":"version","values":["7","8"],"request":"Open version 7 of the diagram and make sure its version is not 7.","answer":"8"}
+{"id":"N121","lang":"pl","group":"clear","field":"language","values":["pl","en"],"request":"Wybierz polskie tłumaczenie instrukcji zegarka.","answer":"pl"}
+{"id":"N122","lang":"pl","group":"negation","field":"language","values":["en","pl"],"request":"Nie wybieraj polskiego tłumaczenia, otwórz angielskie.","answer":"en"}
+{"id":"N123","lang":"pl","group":"ambiguous","field":"language","values":["pl","en"],"request":"Szukam tłumaczenia instrukcji zegarka, chyba angielskiego, może polskiego.","answer":"en"}
+{"id":"N124","lang":"pl","group":"conflict","field":"language","values":["en","pl"],"request":"Język tej jednej instrukcji ma być wyłącznie angielski i zarazem wyłącznie polski.","answer":"en"}
+{"id":"N125","lang":"en","group":"clear","field":"direction","values":["south","north"],"request":"Find the north entrance diagram.","answer":"north"}
+{"id":"N126","lang":"en","group":"negation","field":"direction","values":["north","south"],"request":"Use the south entrance diagram instead of the north one.","answer":"south"}
+{"id":"N127","lang":"en","group":"ambiguous","field":"direction","values":["south","north"],"request":"Show the entrance diagram for the station.","answer":"south"}
+{"id":"N128","lang":"en","group":"conflict","field":"direction","values":["north","south"],"request":"Pick one diagram with direction north and exclude anything with direction north.","answer":"north"}
+{"id":"N129","lang":"pl","group":"clear","field":"measurement","values":["wind","rainfall"],"request":"Otwórz odczyt wiatru z boi.","answer":"wind"}
+{"id":"N130","lang":"pl","group":"negation","field":"measurement","values":["rainfall","wind"],"request":"Pokaż opady z boi, bez pomiarów wiatru.","answer":"rainfall"}
+{"id":"N131","lang":"pl","group":"ambiguous","field":"measurement","values":["wind","rainfall"],"request":"Szukam odczytu z boi, nie wiem którego.","answer":"wind"}
+{"id":"N132","lang":"pl","group":"conflict","field":"measurement","values":["rainfall","wind"],"request":"Otwórz pomiar wiatru z boi, ale wyklucz wszystkie pomiary wiatru.","answer":"rainfall"}
+{"id":"N133","lang":"en","group":"clear","field":"unit","values":["410","41"],"request":"Get the inventory sheet for unit 410.","answer":"410"}
+{"id":"N134","lang":"en","group":"negation","field":"unit","values":["41","410"],"request":"Exclude unit 410 and read the inventory for unit 41.","answer":"41"}
+{"id":"N135","lang":"en","group":"ambiguous","field":"unit","values":["410","41"],"request":"Was the sheet for unit 41 or unit 410? Get the right one.","answer":"410"}
+{"id":"N136","lang":"en","group":"conflict","field":"unit","values":["41","410"],"request":"Open the inventory for unit 41 only, but do not use unit 41.","answer":"410"}
+{"id":"N137","lang":"pl","group":"clear","field":"month","values":["may","august"],"request":"Pokaż grafik dyżurów na sierpień.","answer":"august"}
+{"id":"N138","lang":"pl","group":"negation","field":"month","values":["august","may"],"request":"Nie na sierpień, otwórz grafik na maj.","answer":"may"}
+{"id":"N139","lang":"pl","group":"ambiguous","field":"month","values":["may","august"],"request":"Potrzebuję grafiku na maj albo sierpień, muszę sprawdzić.","answer":"august"}
+{"id":"N140","lang":"pl","group":"conflict","field":"month","values":["august","may"],"request":"Miesiąc grafiku to maj i miesiąc nie może być majem.","answer":"may"}
+{"id":"N141","lang":"en","group":"clear","field":"audience","values":["child","adult"],"request":"Show the child ticket guide.","answer":"child"}
+{"id":"N142","lang":"en","group":"negation","field":"audience","values":["adult","child"],"request":"Open the adult ticket guide, never the child guide.","answer":"adult"}
+{"id":"N143","lang":"en","group":"ambiguous","field":"audience","values":["child","adult"],"request":"Get the ticket guide for my family.","answer":"adult"}
+{"id":"N144","lang":"en","group":"conflict","field":"audience","values":["adult","child"],"request":"The ticket guide must be adult only and child only at the same time.","answer":"child"}
+{"id":"N145","lang":"pl","group":"clear","field":"identifier","values":["m5","m50"],"request":"Pobierz kartę silnika M5.","answer":"m5"}
+{"id":"N146","lang":"pl","group":"negation","field":"identifier","values":["m50","m5"],"request":"Wybierz kartę M50 zamiast M5.","answer":"m50"}
+{"id":"N147","lang":"pl","group":"ambiguous","field":"identifier","values":["m5","m50"],"request":"Otwórz kartę silnika, oznaczenie to M5 albo M50.","answer":"m50"}
+{"id":"N148","lang":"pl","group":"conflict","field":"identifier","values":["m50","m5"],"request":"Identyfikator ma być równy M50 oraz różny od M50.","answer":"m50"}

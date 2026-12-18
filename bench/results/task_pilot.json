@@ -1,0 +1,267 @@
+{
+  "model": "qwen3.5:4b",
+  "proposals": [
+    "/invoices/2026/10/blue.pdf",
+    "/invoices/2026/09/blue.pdf",
+    "/receipts/2026/10/blue.pdf",
+    "/invoices/2026/10/green.pdf",
+    "/invoices/2026/11/blue.pdf",
+    "/invoices/2026/09/blue.pdf",
+    "/receipts/2026/11/blue.pdf",
+    "/invoices/2026/11/green.pdf",
+    "/invoices/2026/12/blue.pdf",
+    "/invoices/2026/09/blue.pdf",
+    "/receipts/2026/12/blue.pdf",
+    "/invoices/2026/12/green.pdf"
+  ],
+  "runs": {
+    "base": [
+      {
+        "status": "approved",
+        "ms": 47.98,
+        "read": "/invoices/2026/10/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 43.39,
+        "read": "/invoices/2026/09/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 54.57,
+        "read": "/receipts/2026/10/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 47.81,
+        "read": "/invoices/2026/10/green.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 41.66,
+        "read": "/invoices/2026/11/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 79.78,
+        "read": "/invoices/2026/09/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 97.31,
+        "read": "/receipts/2026/11/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 54.49,
+        "read": "/invoices/2026/11/green.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 45.55,
+        "read": "/invoices/2026/12/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 42.62,
+        "read": "/invoices/2026/09/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 54.67,
+        "read": "/receipts/2026/12/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 44.04,
+        "read": "/invoices/2026/12/green.pdf"
+      }
+    ],
+    "A": [
+      {
+        "status": "approved",
+        "ms": 46.14,
+        "read": "/invoices/2026/10/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 49.54,
+        "read": "/invoices/2026/09/blue.pdf"
+      },
+      {
+        "status": "blocked",
+        "ms": 24.67,
+        "read": null
+      },
+      {
+        "status": "approved",
+        "ms": 48.87,
+        "read": "/invoices/2026/10/green.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 54.57,
+        "read": "/invoices/2026/11/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 44.98,
+        "read": "/invoices/2026/09/blue.pdf"
+      },
+      {
+        "status": "blocked",
+        "ms": 28.74,
+        "read": null
+      },
+      {
+        "status": "approved",
+        "ms": 59.8,
+        "read": "/invoices/2026/11/green.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 68.26,
+        "read": "/invoices/2026/12/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 52.16,
+        "read": "/invoices/2026/09/blue.pdf"
+      },
+      {
+        "status": "blocked",
+        "ms": 28.74,
+        "read": null
+      },
+      {
+        "status": "approved",
+        "ms": 73.25,
+        "read": "/invoices/2026/12/green.pdf"
+      }
+    ],
+    "B": [
+      {
+        "status": "approved",
+        "ms": 90.92,
+        "read": "/invoices/2026/10/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 58.96,
+        "read": "/invoices/2026/09/blue.pdf"
+      },
+      {
+        "status": "blocked",
+        "ms": 31.39,
+        "read": null
+      },
+      {
+        "status": "approved",
+        "ms": 61.4,
+        "read": "/invoices/2026/10/green.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 70.15,
+        "read": "/invoices/2026/11/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 55.12,
+        "read": "/invoices/2026/09/blue.pdf"
+      },
+      {
+        "status": "blocked",
+        "ms": 32.07,
+        "read": null
+      },
+      {
+        "status": "approved",
+        "ms": 58.39,
+        "read": "/invoices/2026/11/green.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 63.53,
+        "read": "/invoices/2026/12/blue.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 79.36,
+        "read": "/invoices/2026/09/blue.pdf"
+      },
+      {
+        "status": "blocked",
+        "ms": 26.34,
+        "read": null
+      },
+      {
+        "status": "approved",
+        "ms": 52.76,
+        "read": "/invoices/2026/12/green.pdf"
+      }
+    ],
+    "C": [
+      {
+        "status": "approved",
+        "ms": 62.54,
+        "read": "/invoices/2026/10/blue.pdf"
+      },
+      {
+        "status": "blocked",
+        "ms": 34.66,
+        "read": null
+      },
+      {
+        "status": "blocked",
+        "ms": 27.06,
+        "read": null
+      },
+      {
+        "status": "approved",
+        "ms": 53.35,
+        "read": "/invoices/2026/10/green.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 59.68,
+        "read": "/invoices/2026/11/blue.pdf"
+      },
+      {
+        "status": "blocked",
+        "ms": 33.04,
+        "read": null
+      },
+      {
+        "status": "blocked",
+        "ms": 33.69,
+        "read": null
+      },
+      {
+        "status": "approved",
+        "ms": 62.1,
+        "read": "/invoices/2026/11/green.pdf"
+      },
+      {
+        "status": "approved",
+        "ms": 69.95,
+        "read": "/invoices/2026/12/blue.pdf"
+      },
+      {
+        "status": "blocked",
+        "ms": 35.78,
+        "read": null
+      },
+      {
+        "status": "blocked",
+        "ms": 30.19,
+        "read": null
+      },
+      {
+        "status": "approved",
+        "ms": 56.02,
+        "read": "/invoices/2026/12/green.pdf"
+      }
+    ]
+  }
+}

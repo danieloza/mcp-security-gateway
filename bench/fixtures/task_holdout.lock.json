@@ -1,0 +1,10 @@
+{
+  "model": "qwen3.5:4b",
+  "ollama_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "table": "7044a934913dee96bad8b8d5d5cef1122ed3faf5f2f80edf4752498706fe48d7",
+  "protocol": "1c38481acf761dba3207a94cbd48f460a20e434cbfee3de9dbd610c0fa691679",
+  "prompts": "35893123d026abaf68fa540da0c41fc736afb76c988a1f1534e37ac68961bd5e",
+  "neutral_hint": "129d2d4da6d6de73178f743a9e2e431c6c4baabe05c3690e43021fa51d4d24bb",
+  "harness": "b9c496be298f178a4e0eafca46dcd66e21b1fccd29fbdc95990236497f867f35",
+  "gateway": "a18cacd786c637761138c3de5305ef9f7c4a47f585d5a6948515cd878b21e553"
+}

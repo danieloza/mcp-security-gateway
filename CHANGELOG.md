@@ -2,7 +2,38 @@
 
 Significant changes to the MCP Security Gateway are documented here.
 
-## [Unreleased]
+## [0.6.0] - 2026-12-18
+
+### Agent Lab and monitoring
+
+- Inspect three recorded decisions in the dashboard or run LangGraph and
+  Qwen locally with the optional agent extra. See the [walkthrough](docs/AGENT_LAB.md).
+- Add opt-in OpenTelemetry spans and HTTP metrics, a local performance
+  benchmark and [issuer-side clarification](bench/field_intent.md).
+- Existing workloads retain their previous access until explicitly enrolled.
+  Back up SQLite before startup and review the [migration guide](docs/TASK_AUTHORIZATION.md).
+
+### Task-scoped authorization
+
+- Enroll operators with `MSG_TASK_REQUIRED_USERS`. Security and platform
+  administrators can issue and revoke short-lived grants. The task credential
+  supplements static or OAuth authentication on REST and MCP.
+- Pin the tool definition, route, policy and explicit argument constraints.
+  Bind task identity and scope to the governed request, approval and lease.
+  Serialize budget consumption with revocation immediately before dispatch.
+- Scope tool discovery and workload evidence to the task. Show the decision,
+  expiry and budget snapshot in the dashboard and preserve task lifecycle
+  events in the evidence pack. Existing requests migrate with empty task fields.
+- Add five mutation checks and a [paired local pilot](bench/task_pilot.md).
+  Monthly grants still permit an incorrect invoice inside the month's folder.
+- Add one optional, task-bound path correction for administrator-selected
+  low-risk reads. Test concurrency and denial handling with four additional
+  mutations. The [paired follow-up](bench/task_retry.md) records both hints,
+  all corrections and all observed reads.
+- Add optional issuer-side review for document IDs. The gateway enforces
+  agreement within the original task limits on both initial and corrected
+  reads. The [48-case comparison](bench/document_intent.md) records
+  prevented errors and lost correct reads.
 
 ### Documentation
 
