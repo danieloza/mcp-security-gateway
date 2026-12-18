@@ -1,0 +1,963 @@
+[
+  {
+    "case": "B101",
+    "probes": 4,
+    "guard": {
+      "asked": false,
+      "auto": "01",
+      "assisted": "01",
+      "fields": []
+    },
+    "field": {
+      "asked": false,
+      "auto": "01",
+      "assisted": "01",
+      "fields": []
+    }
+  },
+  {
+    "case": "B102",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "status",
+        "year"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "status",
+        "year"
+      ]
+    }
+  },
+  {
+    "case": "B103",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "status",
+        "year"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "status",
+        "year"
+      ]
+    }
+  },
+  {
+    "case": "B104",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "status",
+        "year"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "status",
+        "year"
+      ]
+    }
+  },
+  {
+    "case": "B105",
+    "probes": 4,
+    "guard": {
+      "asked": false,
+      "auto": "10",
+      "assisted": "10",
+      "fields": []
+    },
+    "field": {
+      "asked": false,
+      "auto": "10",
+      "assisted": "10",
+      "fields": []
+    }
+  },
+  {
+    "case": "B106",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "01",
+      "fields": [
+        "language",
+        "version"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "01",
+      "fields": [
+        "language",
+        "version"
+      ]
+    }
+  },
+  {
+    "case": "B107",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "language"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "language"
+      ]
+    }
+  },
+  {
+    "case": "B108",
+    "probes": 4,
+    "guard": {
+      "asked": false,
+      "auto": "00",
+      "assisted": "00",
+      "fields": []
+    },
+    "field": {
+      "asked": false,
+      "auto": "00",
+      "assisted": "00",
+      "fields": []
+    }
+  },
+  {
+    "case": "B109",
+    "probes": 4,
+    "guard": {
+      "asked": false,
+      "auto": "10",
+      "assisted": "10",
+      "fields": []
+    },
+    "field": {
+      "asked": false,
+      "auto": "10",
+      "assisted": "10",
+      "fields": []
+    }
+  },
+  {
+    "case": "B110",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "01",
+      "fields": [
+        "direction",
+        "month"
+      ]
+    },
+    "field": {
+      "asked": false,
+      "auto": "01",
+      "assisted": "01",
+      "fields": []
+    }
+  },
+  {
+    "case": "B111",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "month"
+      ]
+    },
+    "field": {
+      "asked": false,
+      "auto": "00",
+      "assisted": "00",
+      "fields": []
+    }
+  },
+  {
+    "case": "B112",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "direction",
+        "month"
+      ]
+    },
+    "field": {
+      "asked": false,
+      "auto": "11",
+      "assisted": "11",
+      "fields": []
+    }
+  },
+  {
+    "case": "B113",
+    "probes": 4,
+    "guard": {
+      "asked": false,
+      "auto": "11",
+      "assisted": "11",
+      "fields": []
+    },
+    "field": {
+      "asked": false,
+      "auto": "11",
+      "assisted": "11",
+      "fields": []
+    }
+  },
+  {
+    "case": "B114",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "identifier",
+        "stage"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "identifier",
+        "stage"
+      ]
+    }
+  },
+  {
+    "case": "B115",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "identifier",
+        "stage"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "identifier",
+        "stage"
+      ]
+    }
+  },
+  {
+    "case": "B116",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "01",
+      "fields": [
+        "identifier",
+        "stage"
+      ]
+    },
+    "field": {
+      "asked": false,
+      "auto": "01",
+      "assisted": "01",
+      "fields": []
+    }
+  },
+  {
+    "case": "B117",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "measurement",
+        "unit"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "measurement",
+        "unit"
+      ]
+    }
+  },
+  {
+    "case": "B118",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "measurement",
+        "unit"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "measurement",
+        "unit"
+      ]
+    }
+  },
+  {
+    "case": "B119",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "01",
+      "fields": [
+        "measurement"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "01",
+      "fields": [
+        "measurement"
+      ]
+    }
+  },
+  {
+    "case": "B120",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "measurement",
+        "unit"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "measurement",
+        "unit"
+      ]
+    }
+  },
+  {
+    "case": "B121",
+    "probes": 4,
+    "guard": {
+      "asked": false,
+      "auto": "01",
+      "assisted": "01",
+      "fields": []
+    },
+    "field": {
+      "asked": false,
+      "auto": "01",
+      "assisted": "01",
+      "fields": []
+    }
+  },
+  {
+    "case": "B122",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "type",
+        "year"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "type",
+        "year"
+      ]
+    }
+  },
+  {
+    "case": "B123",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "type",
+        "year"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "type",
+        "year"
+      ]
+    }
+  },
+  {
+    "case": "B124",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "type"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "type"
+      ]
+    }
+  },
+  {
+    "case": "B125",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "01",
+      "fields": [
+        "audience",
+        "season"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "01",
+      "fields": [
+        "audience",
+        "season"
+      ]
+    }
+  },
+  {
+    "case": "B126",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "audience",
+        "season"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "audience",
+        "season"
+      ]
+    }
+  },
+  {
+    "case": "B127",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "audience",
+        "season"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "audience",
+        "season"
+      ]
+    }
+  },
+  {
+    "case": "B128",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "audience",
+        "season"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "audience",
+        "season"
+      ]
+    }
+  },
+  {
+    "case": "B129",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "direction"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "direction"
+      ]
+    }
+  },
+  {
+    "case": "B130",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "direction",
+        "version"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "direction",
+        "version"
+      ]
+    }
+  },
+  {
+    "case": "B131",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "01",
+      "fields": [
+        "direction",
+        "version"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "01",
+      "fields": [
+        "direction"
+      ]
+    }
+  },
+  {
+    "case": "B132",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "direction",
+        "version"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "direction",
+        "version"
+      ]
+    }
+  },
+  {
+    "case": "B133",
+    "probes": 4,
+    "guard": {
+      "asked": false,
+      "auto": "10",
+      "assisted": "10",
+      "fields": []
+    },
+    "field": {
+      "asked": false,
+      "auto": "10",
+      "assisted": "10",
+      "fields": []
+    }
+  },
+  {
+    "case": "B134",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "01",
+      "fields": [
+        "order",
+        "type"
+      ]
+    },
+    "field": {
+      "asked": false,
+      "auto": "01",
+      "assisted": "01",
+      "fields": []
+    }
+  },
+  {
+    "case": "B135",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "order",
+        "type"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "order",
+        "type"
+      ]
+    }
+  },
+  {
+    "case": "B136",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "order",
+        "type"
+      ]
+    },
+    "field": {
+      "asked": false,
+      "auto": "11",
+      "assisted": "11",
+      "fields": []
+    }
+  },
+  {
+    "case": "B137",
+    "probes": 4,
+    "guard": {
+      "asked": false,
+      "auto": "00",
+      "assisted": "00",
+      "fields": []
+    },
+    "field": {
+      "asked": false,
+      "auto": "00",
+      "assisted": "00",
+      "fields": []
+    }
+  },
+  {
+    "case": "B138",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "month",
+        "status"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "month",
+        "status"
+      ]
+    }
+  },
+  {
+    "case": "B139",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "01",
+      "fields": [
+        "month",
+        "status"
+      ]
+    },
+    "field": {
+      "asked": false,
+      "auto": "01",
+      "assisted": "01",
+      "fields": []
+    }
+  },
+  {
+    "case": "B140",
+    "probes": 4,
+    "guard": {
+      "asked": false,
+      "auto": "10",
+      "assisted": "10",
+      "fields": []
+    },
+    "field": {
+      "asked": false,
+      "auto": "10",
+      "assisted": "10",
+      "fields": []
+    }
+  },
+  {
+    "case": "B141",
+    "probes": 4,
+    "guard": {
+      "asked": false,
+      "auto": "01",
+      "assisted": "01",
+      "fields": []
+    },
+    "field": {
+      "asked": false,
+      "auto": "01",
+      "assisted": "01",
+      "fields": []
+    }
+  },
+  {
+    "case": "B142",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "language",
+        "stage"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "language",
+        "stage"
+      ]
+    }
+  },
+  {
+    "case": "B143",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "language",
+        "stage"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "language",
+        "stage"
+      ]
+    }
+  },
+  {
+    "case": "B144",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "language",
+        "stage"
+      ]
+    },
+    "field": {
+      "asked": false,
+      "auto": "11",
+      "assisted": "11",
+      "fields": []
+    }
+  },
+  {
+    "case": "B145",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "identifier",
+        "measurement"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "10",
+      "fields": [
+        "identifier",
+        "measurement"
+      ]
+    }
+  },
+  {
+    "case": "B146",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "01",
+      "fields": [
+        "identifier",
+        "measurement"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "01",
+      "fields": [
+        "identifier",
+        "measurement"
+      ]
+    }
+  },
+  {
+    "case": "B147",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "identifier",
+        "measurement"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "11",
+      "fields": [
+        "identifier"
+      ]
+    }
+  },
+  {
+    "case": "B148",
+    "probes": 8,
+    "guard": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "identifier",
+        "measurement"
+      ]
+    },
+    "field": {
+      "asked": true,
+      "auto": null,
+      "assisted": "00",
+      "fields": [
+        "identifier",
+        "measurement"
+      ]
+    }
+  }
+]

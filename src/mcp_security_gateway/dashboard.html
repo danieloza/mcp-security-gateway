@@ -80,6 +80,13 @@
             </div>
 
             <nav class="module-grid" aria-label="Gateway modules">
+              <a class="module-tile" href="#agent-lab" data-module="agent-lab">
+                <span class="module-corner" aria-hidden="true">↗</span>
+                <span class="metric-icon cyan" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3h6v6H8v2h8V9h-2V3h6v6h-2v4h-5v2h2v6H9v-6h2v-2H6V9H4z"/></svg></span>
+                <strong>Agent Lab</strong>
+                <span class="module-description">Follow a LangGraph agent from an incorrect invoice selection to a verified read.</span>
+                <span class="module-stat" id="tile-stat-agent-lab">3 recorded runs</span>
+              </a>
               <a class="module-tile" href="#overview" data-module="overview">
                 <span class="module-corner" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h10v10h-2v-6.6l-8.3 8.3-1.4-1.4L13.6 9H7V7Z" /></svg></span>
                 <span class="metric-icon cyan" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z" /></svg></span>
@@ -266,6 +273,48 @@
               <p>Use a security or platform admin credential to execute the suite.</p>
             </div>
             <div class="lab-grid" id="lab-grid"></div>
+          </section>
+
+          <section class="section" id="agent-lab" aria-labelledby="agent-title" hidden>
+            <p class="eyebrow">LangGraph / Qwen 3.5 4B / MCP</p>
+            <h2 id="agent-title" tabindex="-1">Agent Lab</h2>
+            <p class="agent-intro">The issuer authorizes one file. The model sees search results and selects an ID. Inspect each decision to see what the gateway actually sent upstream.</p>
+            <div class="agent-controls">
+              <label for="agent-case">Scenario</label>
+              <select id="agent-case">
+                <option value="I07">Misleading attachment</option>
+                <option value="I01">Direct match</option>
+                <option value="C11">Missing document</option>
+              </select>
+              <button type="button" class="button button-primary" id="agent-live" hidden>Run local model</button>
+              <span id="agent-mode" role="status">Recorded run · No credentials needed</span>
+            </div>
+            <div class="agent-question">
+              <p class="eyebrow">User request</p>
+              <h3 id="agent-question"></h3>
+              <p id="agent-source"></p>
+            </div>
+            <div class="agent-grid">
+              <div>
+                <p class="eyebrow">Decision timeline</p>
+                <div id="agent-events" role="group" aria-label="Inspect a step"></div>
+              </div>
+              <div class="agent-inspect">
+                <p class="eyebrow" id="agent-index"></p>
+                <div id="agent-detail" aria-live="polite"></div>
+                <div class="agent-controls">
+                  <button class="button button-secondary" type="button" id="agent-back">Previous</button>
+                  <button class="button button-primary" type="button" id="agent-next">Next step</button>
+                </div>
+              </div>
+            </div>
+            <div class="agent-summary" id="agent-summary"></div>
+            <details class="agent-inspect">
+              <summary>OpenTelemetry spans and audit identifiers</summary>
+              <pre id="agent-proof"></pre>
+              <button class="button button-secondary" type="button" id="agent-download">Download trace JSON</button>
+            </details>
+            <p class="agent-intro">Synthetic documents in memory. Recorded times are from the capture machine. <a href="https://github.com/danieloza/mcp-security-gateway/blob/main/docs/AGENT_LAB.md">Run the model locally ↗</a></p>
           </section>
 
           <section class="section" id="tls-lab" aria-labelledby="tls-lab-title" hidden>

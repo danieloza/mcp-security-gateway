@@ -68,6 +68,10 @@ def request_digest(
     arguments_digest: str,
     manifest_digest: str,
     policy_version: str,
+    task_id: str | None = None,
+    task_digest: str | None = None,
+    retry_code: str | None = None,
+    retry_of: str | None = None,
 ) -> str:
     return digest_json(
         {
@@ -79,6 +83,14 @@ def request_digest(
             "arguments_digest": arguments_digest,
             "manifest_digest": manifest_digest,
             "policy_version": policy_version,
+            **({"retry_code": retry_code} if retry_code is not None else {}),
+            **({"retry_of": retry_of} if retry_of is not None else {}),
+            # Keep the canonical bytes of pre-task requests unchanged.
+            **(
+                {"task_id": task_id, "task_digest": task_digest}
+                if task_id is not None or task_digest is not None
+                else {}
+            ),
         }
     )
 

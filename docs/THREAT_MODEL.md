@@ -109,3 +109,18 @@ A production design would additionally require:
 - centralized logs, metrics, traces, paging, and incident ownership;
 - immutable evidence archival and retention policy;
 - load, concurrency, replay, and disaster-recovery testing.
+
+## Task credentials and the local agent lab
+
+| Threat | Control | Residual risk |
+| --- | --- | --- |
+| A search snippet instructs the model to open a sibling | The issuer binds an exact digest, tool configuration, user and call budget. | A directory grant still permits siblings. Wrong trusted metadata can point to the wrong file. |
+| A caller reuses a denial across tasks | One linked revision, same task and user, policy checked again. | Only enable retry on tools independently verified to be read-only. |
+| A model changes a parameter after approval | Request digest and task bindings are checked on execution. | Remote storage can change content behind the same identifier. |
+| An attacker gets a task header | Independent workload authentication, expiry, revocation and serialized consumption. | Compromise of both credentials enables remaining authorized calls. |
+| Telemetry leaks tenant information | Optional HTTP spans carry bounded labels. Agent Lab uses public synthetic inputs only. | Audit storage, exporters and task issuers remain trusted components. |
+| A visitor triggers local inference | The public page ships recorded JSON. The separate loopback demo requires a fixed origin, custom header and known scenario. | Other local processes can impersonate a browser. Never expose the lab server. |
+
+Before enforcing task credentials on a workload, remove alternative unscoped
+identities and direct upstream access. Reject issuance on failed review.
+Test expiry and revocation as well as policy denial. See the [flow diagram](AGENT_LAB.md#boundaries).

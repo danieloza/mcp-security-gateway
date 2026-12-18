@@ -71,6 +71,10 @@ class GatewayRequest:
     execution_status: str
     created_at: str
     updated_at: str
+    task_id: str | None = None
+    task_digest: str | None = None
+    retry_code: str | None = None
+    retry_of: str | None = None
 
 
 @dataclass(slots=True)

@@ -104,6 +104,23 @@ def challenge_params(response: Any) -> dict[str, str]:
     return dict(part.strip().split("=", 1) for part in value.removeprefix("Bearer ").split(","))
 
 
+def test_task_header_supplements_oauth_scopes(oauth_env: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MSG_TASK_REQUIRED_USERS", "usr_ops")
+    client = make_oauth_client(tmp_path)
+    spec = {"workload_id": "usr_ops", "tools": {"kb.search": {"unrestricted": ["query"]}}}
+    agent = bearer(token(scope="mcp:tools"))
+    assert client.post("/tasks", headers=agent, json=spec).status_code == 403
+    admin = bearer(token(sub="sub-security", scope="gateway:console"))
+    grant = client.post("/tasks", headers=admin, json=spec)
+    assert grant.status_code == 201
+    assert mcp(client, agent, "tools/list").json()["result"]["tools"] == []
+    task = {"X-Gateway-Task": grant.json()["task_token"]}
+    assert mcp(client, task, "tools/list").status_code == 401
+    assert mcp(client, {**admin, **task}, "tools/list").status_code == 403
+    tools = mcp(client, {**agent, **task}, "tools/list").json()["result"]["tools"]
+    assert [t["name"] for t in tools] == ["kb.search"]
+
+
 def test_metadata_document_describes_the_mcp_resource(oauth_env: None, tmp_path: Path) -> None:
     client = make_oauth_client(tmp_path)
     response = client.get(METADATA_PATH)

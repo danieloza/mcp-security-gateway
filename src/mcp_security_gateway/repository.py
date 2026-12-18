@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 import tempfile
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,7 @@ from mcp_security_gateway.security import (
     utc_now_iso,
 )
 from mcp_security_gateway.seed_data import MCP_SERVERS, POLICIES, TOOL_DEFINITIONS, USERS
+from mcp_security_gateway.task_grants import TaskGrant
 from mcp_security_gateway.tool_registry import compute_manifest_digest, manifest_payload
 
 
@@ -147,6 +149,18 @@ class SQLiteRepository:
                     verified_at text not null,
                     unique (organization_id, name)
                 );
+                create table if not exists task_grants (
+                    id text primary key,
+                    organization_id text not null,
+                    workload_id text not null references users(id),
+                    issued_by text not null references users(id),
+                    token_hash text not null unique,
+                    scope_json text not null,
+                    expires_at text not null,
+                    max_calls integer not null check (max_calls > 0),
+                    calls_used integer not null default 0 check (calls_used between 0 and max_calls),
+                    revoked_at text
+                );
                 create table if not exists gateway_requests (
                     id text primary key,
                     organization_id text not null,
@@ -229,6 +243,8 @@ class SQLiteRepository:
                 """
                 create index if not exists idx_requests_org_created
                     on gateway_requests (organization_id, created_at desc);
+                create unique index if not exists idx_one_correction_per_task
+                    on gateway_requests (task_id) where retry_of is not null;
                 create index if not exists idx_approvals_org_status
                     on approvals (organization_id, status);
                 create index if not exists idx_audit_org_created
@@ -271,6 +287,10 @@ class SQLiteRepository:
                 "version": "text not null default '2026.07.24-default'",
             },
             "gateway_requests": {
+                "retry_code": "text",
+                "retry_of": "text",
+                "task_id": "text",
+                "task_digest": "text",
                 "policy_version": "text not null default 'legacy'",
                 "policy_trace": "text not null default '[]'",
                 "arguments_digest": "text not null default ''",
@@ -513,19 +533,96 @@ class SQLiteRepository:
         )
         return self._model(GatewayRequest, row) if row else None
 
-    def save_request(self, request: GatewayRequest) -> GatewayRequest:
+    def save_task(self, task: TaskGrant) -> None:
         with self._connect() as connection:
             connection.execute(
+                """insert into task_grants
+                   (id, organization_id, workload_id, issued_by, token_hash, scope_json, expires_at, max_calls)
+                   values (?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    task.id,
+                    task.organization_id,
+                    task.workload_id,
+                    task.issued_by,
+                    task.token_hash,
+                    task.scope_json,
+                    task.expires_at,
+                    task.max_calls,
+                ),
+            )
+
+    def get_task(self, organization_id: str, task_id: str) -> TaskGrant | None:
+        row = self._fetch_one(
+            "select * from task_grants where organization_id = ? and id = ?", (organization_id, task_id)
+        )
+        return self._model(TaskGrant, row) if row else None
+
+    def task_for_token(self, organization_id: str, workload_id: str, token_hash: str) -> TaskGrant | None:
+        row = self._fetch_one(
+            "select * from task_grants where organization_id = ? and workload_id = ? and token_hash = ?",
+            (organization_id, workload_id, token_hash),
+        )
+        return self._model(TaskGrant, row) if row else None
+
+    def revoke_task(self, organization_id: str, task_id: str) -> bool:
+        with self._connect() as connection:
+            changed = connection.execute(
+                """update task_grants set revoked_at = ?
+                   where organization_id = ? and id = ? and revoked_at is null""",
+                (utc_now_iso(), organization_id, task_id),
+            )
+            return changed.rowcount == 1
+
+    def admit_task_call(self, request: GatewayRequest, token_hash: str | None) -> None:
+        # Linearization point for revocation, retries and competing workers.
+        # Never hold the SQLite write lock across an upstream call.
+        with self._connect() as connection:
+            connection.execute("begin immediate")
+            row = connection.execute(
+                """select * from task_grants
+                   where organization_id = ? and workload_id = ? and id = ? and token_hash = ?""",
+                (request.organization_id, request.requested_by, request.task_id, token_hash),
+            ).fetchone()
+            if not row:
+                raise PermissionError("Task credential mismatch.")
+            task = self._model(TaskGrant, row)
+            if task.digest != request.task_digest:
+                raise PermissionError("Task scope changed.")
+            if reason := task.inactive_reason():
+                raise PermissionError(reason)
+            claimed = connection.execute(
+                """update gateway_requests set execution_status = 'executing', updated_at = ?
+                   where id = ? and organization_id = ? and request_digest = ? and status = 'approved'
+                   and task_id = ? and task_digest = ?
+                   and execution_status in ('ready', 'lease_issued')""",
+                (utc_now_iso(), request.id, request.organization_id, request.request_digest, task.id, task.digest),
+            )
+            if claimed.rowcount != 1:
+                raise PermissionError("Task request is not available for execution.")
+            connection.execute("update task_grants set calls_used = calls_used + 1 where id = ?", (task.id,))
+
+    def has_correction(self, task_id: str) -> bool:
+        return self._fetch_one(
+            "select 1 from gateway_requests where task_id = ? and retry_of is not null", (task_id,)
+        ) is not None
+
+    def save_request(self, request: GatewayRequest) -> GatewayRequest:
+        with self._connect() as connection:
+            # The unique index arbitrates concurrent corrections before either
+            # worker can dispatch. Even a blocked correction spends the retry.
+            saved = connection.execute(
                 """
                 insert into gateway_requests (
                     id, organization_id, requested_by, mcp_server_id, tool_name,
                     requested_scope, justification, estimated_tokens, status,
                     policy_id, policy_version, risk_reason, policy_trace,
                     redacted_arguments, arguments_digest, manifest_digest,
-                    request_digest, execution_status, created_at, updated_at
-                ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    request_digest, execution_status, created_at, updated_at, task_id, task_digest,
+                    retry_code, retry_of
+                ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                on conflict(task_id) where retry_of is not null do nothing
                 """,
-                tuple(request.__dict__.values()) if hasattr(request, "__dict__") else (
+                (
                     request.id,
                     request.organization_id,
                     request.requested_by,
@@ -546,8 +643,14 @@ class SQLiteRepository:
                     request.execution_status,
                     request.created_at,
                     request.updated_at,
+                    request.task_id,
+                    request.task_digest,
+                    request.retry_code,
+                    request.retry_of,
                 ),
             )
+            if saved.rowcount != 1:
+                raise PermissionError("Task correction already used.")
         return request
 
     def update_request_status(
@@ -684,10 +787,10 @@ class SQLiteRepository:
         token_hash: str,
         request_digest: str,
     ) -> CapabilityLease:
-        now = utc_now()
-        used_at = now.isoformat().replace("+00:00", "Z")
         with self._connect() as connection:
             connection.execute("begin immediate")
+            now = utc_now()
+            used_at = now.isoformat().replace("+00:00", "Z")
             row = connection.execute(
                 """
                 select * from capability_leases
@@ -818,19 +921,22 @@ class SQLiteRepository:
         actor_id: str,
         payload: dict[str, Any],
     ) -> AuditEvent:
-        created_at = utc_now_iso()
         payload_json = canonical_json(payload)
         with self._connect() as connection:
             connection.execute("begin immediate")
             row = connection.execute(
                 """
-                select event_digest from audit_events
+                select event_digest, created_at from audit_events
                 where organization_id = ?
                 order by created_at desc, id desc limit 1
                 """,
                 (organization_id,),
             ).fetchone()
             previous_digest = str(row["event_digest"]) if row else "GENESIS"
+            now = utc_now()
+            if row:
+                now = max(now, parse_utc(row["created_at"]) + timedelta(microseconds=1))
+            created_at = now.isoformat(timespec="microseconds").replace("+00:00", "Z")
             event = AuditEvent(
                 id=new_id("evt"),
                 organization_id=organization_id,

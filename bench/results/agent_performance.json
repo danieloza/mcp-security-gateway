@@ -1,0 +1,19 @@
+{
+  "n": 100,
+  "direct": {
+    "p50_ms": 0.0004,
+    "p95_ms": 0.0006,
+    "calls_per_second": 1356852.1
+  },
+  "allow": {
+    "p50_ms": 99.1966,
+    "p95_ms": 352.4134,
+    "calls_per_second": 6.15
+  },
+  "deny": {
+    "p50_ms": 51.8505,
+    "p95_ms": 100.4615,
+    "calls_per_second": 15.99
+  },
+  "median_delta_ms": 99.1962
+}

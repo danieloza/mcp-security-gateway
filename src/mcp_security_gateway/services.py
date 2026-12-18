@@ -16,6 +16,8 @@ from mcp_security_gateway.config import (
     capability_lease_ttl_seconds,
     environment,
     rate_limit_per_minute,
+    retry_read_tools,
+    task_required_users,
 )
 from mcp_security_gateway.models import (
     Approval,
@@ -29,6 +31,7 @@ from mcp_security_gateway.models import (
     User,
 )
 from mcp_security_gateway.repository import SQLiteRepository
+from mcp_security_gateway.schemas import TaskGrantIn
 from mcp_security_gateway.security import (
     audit_event_digest,
     canonical_json,
@@ -36,6 +39,7 @@ from mcp_security_gateway.security import (
     digest_json,
     hash_secret,
     new_id,
+    parse_utc,
     redact_value,
     request_digest,
     security_findings,
@@ -44,6 +48,7 @@ from mcp_security_gateway.security import (
 )
 from mcp_security_gateway.injection import inspect_value
 from mcp_security_gateway.state import InMemoryRateLimitStore, RateLimitStore
+from mcp_security_gateway.task_grants import TaskGrant, compile_tool, valid_task_path
 from mcp_security_gateway.tool_names import alias_map, resolve
 from mcp_security_gateway.tool_rules import RULE_ERROR_REASON, RULE_REASON_PREFIX, RuleHit, evaluate
 from mcp_security_gateway.tool_registry import (
@@ -64,6 +69,10 @@ class UpstreamDrift(PermissionError):
     """The upstream's definition of a pinned tool no longer matches the pin."""
 
 
+class TaskAdmissionDenied(PermissionError):
+    """A competing dispatch or revocation won before adapter admission."""
+
+
 @dataclass(frozen=True, slots=True)
 class RuleCheck:
     """Outcome of the per-tool rules for one call; `error` is an exception class name, never its text."""
@@ -76,6 +85,7 @@ class RuleCheck:
 @dataclass(slots=True)
 class AuthContext:
     user: User
+    task_token_hash: str | None = None
 
 
 @dataclass(slots=True)
@@ -186,12 +196,16 @@ class GatewayService:
         rate_limits: RateLimitStore,
         executor: ControlledToolExecutor | None = None,
         upstreams: UpstreamRegistry | None = None,
+        required_tasks: frozenset[str] | None = None,
+        retry_tools: frozenset[str] | None = None,
     ) -> None:
         self.repo = repo
         self.rate_limits = rate_limits
         self.executor = executor or ControlledToolExecutor()
         self.upstreams = upstreams or UpstreamRegistry()
         self.audit_key = audit_hmac_key()
+        self.required_tasks = task_required_users() if required_tasks is None else required_tasks
+        self.retry_tools = retry_read_tools() if retry_tools is None else retry_tools
 
     def build_auth_context(self, api_key: str) -> AuthContext | None:
         candidate_hash = hash_secret(api_key)
@@ -199,6 +213,114 @@ class GatewayService:
         if not user or not constant_time_equal(user.api_key_hash, candidate_hash):
             return None
         return AuthContext(user)
+
+    # --- Task-scoped authority ------------------------------------------------
+
+    def issue_task(self, auth: AuthContext, spec: TaskGrantIn) -> tuple[TaskGrant, str]:
+        if auth.user.role not in {"security_admin", "platform_admin"}:
+            raise PermissionError("Only security or platform admins can issue tasks.")
+        org = auth.user.organization_id
+        workload = self.repo.get_user(spec.workload_id)
+        if (
+            not workload
+            or workload.organization_id != org
+            or workload.role != "operator"
+            or workload.id == auth.user.id
+            or workload.id not in self.required_tasks
+        ):
+            raise PermissionError("Task requires an enrolled operator in this organization.")
+        tools = {}
+        for name, rule in spec.tools.items():
+            manifest = self.repo.get_tool_by_name(org, name)
+            if not manifest or manifest.trust_status != "verified":
+                raise ValueError("A task can only grant verified canonical tools.")
+            tools[name] = compile_tool(rule, manifest, self.upstreams, spec.allow_external_transfer)
+        token = secrets.token_urlsafe(36)
+        task = TaskGrant(
+            id=new_id("task"),
+            organization_id=org,
+            workload_id=workload.id,
+            issued_by=auth.user.id,
+            token_hash=hash_secret(token),
+            scope_json=canonical_json({"tools": tools, "allow_external_transfer": spec.allow_external_transfer}),
+            expires_at=(utc_now() + timedelta(seconds=spec.expires_in_seconds)).isoformat().replace("+00:00", "Z"),
+            max_calls=spec.max_calls,
+        )
+        self.repo.save_task(task)
+        self._audit(
+            organization_id=org,
+            event_type="task_issued",
+            subject_id=task.id,
+            actor_id=auth.user.id,
+            payload=task.public(),
+        )
+        return task, token
+
+    def get_task(self, auth: AuthContext, task_id: str) -> TaskGrant:
+        task = self.repo.get_task(auth.user.organization_id, task_id)
+        admin = auth.user.role in {"security_admin", "platform_admin"}
+        if not task or not (
+            admin or (task.workload_id == auth.user.id and task.token_hash == auth.task_token_hash)
+        ):
+            raise PermissionError("Task not available.")
+        return task
+
+    def revoke_task(self, auth: AuthContext, task_id: str) -> TaskGrant:
+        if auth.user.role not in {"security_admin", "platform_admin"}:
+            raise PermissionError("Only security or platform admins can revoke tasks.")
+        org = auth.user.organization_id
+        changed = self.repo.revoke_task(org, task_id)
+        task = self.get_task(auth, task_id)
+        if changed:
+            self._audit(
+                organization_id=org,
+                event_type="task_revoked",
+                subject_id=task.id,
+                actor_id=auth.user.id,
+                payload=task.public(),
+            )
+        return task
+
+    def _active_task(self, auth: AuthContext, *, history: bool = False) -> tuple[TaskGrant | None, str | None]:
+        if auth.task_token_hash is None:
+            return None, "Task credential required." if auth.user.id in self.required_tasks else None
+        task = self.repo.task_for_token(auth.user.organization_id, auth.user.id, auth.task_token_hash)
+        if not task or auth.user.id not in self.required_tasks:
+            return None, "Invalid task credential."
+        return task, task.inactive_reason(check_budget=not history)
+
+    def _check_task_binding(
+        self,
+        request: GatewayRequest,
+        *,
+        maker: AuthContext | None = None,
+        arguments: dict[str, Any] | None = None,
+    ) -> TaskGrant | None:
+        # A checker authorizes the stored request, without ever seeing the maker's task token.
+        self._validate_request_digest(request)
+        if request.task_id is None:
+            if (
+                request.requested_by in self.required_tasks
+                or request.task_digest is not None
+                or (maker and maker.task_token_hash is not None)
+            ):
+                raise PermissionError("Request has no task binding.")
+            return None
+        task = self.repo.get_task(request.organization_id, request.task_id)
+        if (
+            not task
+            or task.workload_id != request.requested_by
+            or task.workload_id not in self.required_tasks
+            or task.digest != request.task_digest
+            or (maker and (maker.user.id != task.workload_id or maker.task_token_hash != task.token_hash))
+        ):
+            raise PermissionError("Task binding mismatch.")
+        manifest = self.repo.get_tool_by_name(request.organization_id, request.tool_name)
+        if not manifest or manifest.mcp_server_id != request.mcp_server_id:
+            raise PermissionError("Task manifest unavailable.")
+        if reason := task.inactive_reason() or task.violation(manifest, self.upstreams, arguments):
+            raise PermissionError(reason)
+        return task
 
     def health_snapshot(self) -> dict[str, int | str]:
         counts = self.repo.health_counts()
@@ -225,13 +347,22 @@ class GatewayService:
         return self.repo.list_policies(auth.user.organization_id)
 
     def list_tools(self, auth: AuthContext) -> list[ToolManifest]:
-        return self.repo.list_tools(auth.user.organization_id)
+        return self._visible_tools(auth, self.repo.list_tools(auth.user.organization_id))
+
+    def _visible_tools(self, auth: AuthContext, manifests: list[ToolManifest]) -> list[ToolManifest]:
+        task, denial = self._active_task(auth)
+        if denial:
+            return []
+        if task:
+            return [item for item in manifests if not task.violation(item, self.upstreams)]
+        return manifests
 
     def protocol_tools(self, auth: AuthContext, name_style: str = "dotted") -> list[dict[str, Any]]:
-        manifests = self.list_tools(auth)
+        manifests = self.repo.list_tools(auth.user.organization_id)
+        visible = self._visible_tools(auth, manifests)
         # Only verified tools reach the agent: a quarantined tool's description
         # may be the poisoned text that caused the quarantine.
-        tools = [manifest_as_protocol_tool(item) for item in manifests if item.trust_status == "verified"]
+        tools = [manifest_as_protocol_tool(item) for item in visible if item.trust_status == "verified"]
         if name_style == "dotted":
             return tools
         # Aliases come from every tool, quarantined ones too, so quarantining or
@@ -249,7 +380,7 @@ class GatewayService:
 
     def canonical_tool_name(self, auth: AuthContext, name: str) -> str:
         """Resolve an alias from `tools/list?tool_names=underscore` to the canonical name."""
-        return resolve(name, (item.name for item in self.list_tools(auth)))
+        return resolve(name, (item.name for item in self.repo.list_tools(auth.user.organization_id)))
 
     # --- Upstream MCP servers -------------------------------------------------
 
@@ -276,7 +407,12 @@ class GatewayService:
                 "url": config.url,
                 "prefix": config.prefix,
                 "scope": config.scope,
-                "tools": [public_manifest(tool) for tool in self.repo.list_server_tools(auth.user.organization_id, config.id)],
+                "tools": [
+                    public_manifest(tool)
+                    for tool in self._visible_tools(
+                        auth, self.repo.list_server_tools(auth.user.organization_id, config.id)
+                    )
+                ],
             }
             for config in self.upstreams.configs()
             if config.organization_id == auth.user.organization_id
@@ -471,9 +607,17 @@ class GatewayService:
             )
         )
 
+    def _admit_task(self, auth: AuthContext, request: GatewayRequest) -> None:
+        if request.task_id is not None:
+            try:
+                self.repo.admit_task_call(request, auth.task_token_hash)
+            except PermissionError as exc:
+                raise TaskAdmissionDenied(str(exc)) from exc
+
     def _run_tool(self, auth: AuthContext, request: GatewayRequest, arguments: dict[str, Any]) -> dict[str, Any]:
         entry = self.upstreams.get(request.mcp_server_id)
         if entry is None:
+            self._admit_task(auth, request)
             return self.executor.execute(request.tool_name, arguments)
         config, client = entry
         manifest = self.repo.get_tool_by_name(request.organization_id, request.tool_name)
@@ -494,6 +638,7 @@ class GatewayService:
                 "Rug pull between approval and execution: the call was stopped and the tool quarantined.",
             )
             raise UpstreamDrift("Upstream tool definition changed after approval; the tool is quarantined.")
+        self._admit_task(auth, request)
         try:
             # Only the arguments the policy evaluated. No credential of the caller is available here.
             answer = client.call_tool(config.upstream_name(request.tool_name) or "", arguments)
@@ -532,19 +677,73 @@ class GatewayService:
         }
 
     def list_requests(self, auth: AuthContext) -> list[GatewayRequest]:
-        return self.repo.list_requests(auth.user.organization_id)
+        task, denial = self._active_task(auth, history=True)
+        if denial:
+            return []
+        requests = self.repo.list_requests(auth.user.organization_id)
+        if task:
+            return [r for r in requests if r.task_id == task.id and r.requested_by == auth.user.id]
+        return requests
 
     def get_request(self, auth: AuthContext, request_id: str) -> GatewayRequest:
         request = self.repo.get_request(auth.user.organization_id, request_id)
+        task, denial = self._active_task(auth, history=True)
+        if denial or (
+            task and (not request or request.task_id != task.id or request.requested_by != auth.user.id)
+        ):
+            raise PermissionError(denial or "Request not available for this task.")
         if not request:
             raise ValueError(f"Unknown request '{request_id}'.")
         return request
 
     def list_approvals(self, auth: AuthContext) -> list[Approval]:
-        return self.repo.list_approvals(auth.user.organization_id)
+        approvals = self.repo.list_approvals(auth.user.organization_id)
+        if auth.user.id in self.required_tasks or auth.task_token_hash is not None:
+            visible = {r.id for r in self.list_requests(auth)}
+            return [a for a in approvals if a.request_id in visible]
+        return approvals
 
     def list_incidents(self, auth: AuthContext) -> list[Incident]:
-        return self.repo.list_incidents(auth.user.organization_id)
+        incidents = self.repo.list_incidents(auth.user.organization_id)
+        if auth.user.id in self.required_tasks or auth.task_token_hash is not None:
+            visible = {r.id for r in self.list_requests(auth)}
+            return [i for i in incidents if i.request_id in visible]
+        return incidents
+
+    def _check_correction(
+        self,
+        auth: AuthContext,
+        task: TaskGrant | None,
+        manifest: ToolManifest,
+        requested_scope: str,
+        arguments: dict[str, Any],
+        retry_of: str,
+    ) -> None:
+        if not task or task.inactive_reason() or task.violation(manifest, self.upstreams):
+            raise PermissionError("Correction requires the original active task.")
+        parent = self.repo.get_request(auth.user.organization_id, retry_of)
+        if (
+            not parent
+            or parent.requested_by != auth.user.id
+            or parent.task_id != task.id
+            or parent.task_digest != task.digest
+            or parent.mcp_server_id != manifest.mcp_server_id
+            or parent.tool_name != manifest.name
+            or parent.requested_scope != requested_scope
+            or parent.manifest_digest != manifest.manifest_digest
+            or manifest.name not in self.retry_tools
+            or manifest.risk_level != "low"
+            or parent.status != "blocked"
+            or parent.execution_status != "not_executed"
+            or parent.retry_code != "correct_path"
+            or parent.retry_of is not None
+            or arguments.keys() != {"path"}
+            or not valid_task_path(arguments["path"])
+            or parent.arguments_digest == digest_json(arguments)
+            or self.repo.has_correction(task.id)
+        ):
+            raise PermissionError("No matching unused path correction.")
+        self._validate_request_digest(parent)
 
     def submit_request(
         self,
@@ -555,6 +754,7 @@ class GatewayService:
         justification: str,
         estimated_tokens: int,
         arguments: dict[str, Any],
+        retry_of: str | None = None,
     ) -> GatewayRequest:
         organization_id = auth.user.organization_id
         server = self.repo.get_server(organization_id, mcp_server_id)
@@ -577,6 +777,22 @@ class GatewayService:
                 "evidence": manifest.manifest_digest,
             },
         ]
+        task, task_denial = self._active_task(auth)
+        if retry_of is not None:
+            self._check_correction(auth, task, manifest, requested_scope, arguments, retry_of)
+            trace.append({"control": "path_correction", "result": "passed", "evidence": retry_of})
+        if task and not task_denial:
+            task_denial = task.violation(manifest, self.upstreams, arguments)
+        if task or task_denial:
+            trace.append(
+                {
+                    "control": "task_scope",
+                    "result": "failed" if task_denial else "passed",
+                    "evidence": task_denial or "Within task scope.",
+                    "remaining": task.max_calls - task.calls_used if task else None,
+                    "expires_at": task.expires_at if task else None,
+                }
+            )
         allowed_scopes = {item.strip() for item in server.allowed_scopes.split(",")}
         rate = self.rate_limits.increment(f"{organization_id}:{auth.user.id}", limit=rate_limit_per_minute())
         findings = security_findings(arguments)
@@ -622,11 +838,42 @@ class GatewayService:
                 }
             )
 
+        # A path allowlist miss may coincide with the task mismatch. Explicit
+        # denies, detector hits and errors are terminal, even in that case.
+        retry_code = None
+        if (
+            task_denial
+            and task
+            and retry_of is None
+            and manifest.name in self.retry_tools
+            and manifest.risk_level == "low"
+            and server.trust_status == "verified"
+            and requested_scope == manifest.required_scope
+            and requested_scope in allowed_scopes
+            and rate.count <= rate.limit
+            and not findings
+            and not adapter_violation
+            and not task.inactive_reason()
+            and task.path_mismatch(manifest, self.upstreams, arguments)
+            and (
+                not rule_check
+                or (
+                    not rule_check.error
+                    and all(
+                        hit.path == "$.path" and hit.rule.startswith("arg:") and hit.rule.endswith(".path:allow")
+                        for hit in rule_check.hits
+                    )
+                )
+            )
+            and not self.repo.has_correction(task.id)
+        ):
+            retry_code = "correct_path"
+
         # A proxied tool is re-read from its upstream on every call: a definition
         # that changed after it was pinned (a rug pull) quarantines the tool here.
         upstream_state: str | None = None
         upstream_drift: dict[str, Any] | None = None
-        if self.upstreams.get(server.id) and manifest.trust_status == "verified":
+        if not task_denial and self.upstreams.get(server.id) and manifest.trust_status == "verified":
             try:
                 upstream_drift = self._upstream_drift(manifest)
                 upstream_state = "verified" if upstream_drift is None else "drift_detected"
@@ -651,7 +898,14 @@ class GatewayService:
         incident_severity: str | None = None
         incident_summary: str | None = None
 
-        if upstream_state in {"drift_detected", "unreachable"}:
+        if task_denial:
+            policy_id = "pol_hard_block"
+            status = "blocked"
+            execution_status = "not_executed"
+            risk_reason = task_denial
+            incident_severity = "high"
+            incident_summary = task_denial
+        elif upstream_state in {"drift_detected", "unreachable"}:
             policy_id = "pol_hard_block"
             status = "blocked"
             execution_status = "not_executed"
@@ -746,6 +1000,9 @@ class GatewayService:
             risk_reason=risk_reason,
             policy_trace=trace,
             execution_status=execution_status,
+            task=task,
+            retry_code=retry_code,
+            retry_of=retry_of,
         )
         self.repo.save_request(request)
 
@@ -788,6 +1045,11 @@ class GatewayService:
                 "request_digest": request.request_digest,
                 "manifest_digest": request.manifest_digest,
                 "findings": findings,
+                "task_id": request.task_id,
+                "task_digest": request.task_digest,
+                "task_denial": task_denial,
+                "retry_code": request.retry_code,
+                "retry_of": request.retry_of,
             },
         )
         return request
@@ -815,6 +1077,8 @@ class GatewayService:
         if request.request_digest != approval.request_digest:
             raise PermissionError("Approval request digest no longer matches the governed request.")
 
+        if decision == "approved":
+            self._check_task_binding(request)
         approval = self.repo.decide_pending_approval(
             organization_id,
             approval_id,
@@ -875,10 +1139,12 @@ class GatewayService:
         if approval.request_digest != request.request_digest:
             raise PermissionError("Approval request digest no longer matches the governed request.")
 
+        task = self._check_task_binding(request, maker=auth)
         raw_token = secrets.token_urlsafe(36)
-        expires_at = (
-            utc_now() + timedelta(seconds=capability_lease_ttl_seconds())
-        ).isoformat().replace("+00:00", "Z")
+        deadline = utc_now() + timedelta(seconds=capability_lease_ttl_seconds())
+        if task:
+            deadline = min(deadline, parse_utc(task.expires_at))
+        expires_at = deadline.isoformat().replace("+00:00", "Z")
         lease = self.repo.issue_lease_once(
             CapabilityLease(
                 id=new_id("lease"),
@@ -1042,7 +1308,8 @@ class GatewayService:
             maker, checker = repo.get_user(LAB_MAKER_ID), repo.get_user(LAB_CHECKER_ID)
             if not maker or not checker:
                 raise ValueError("Attack lab replica is missing its seeded maker and checker.")
-            yield GatewayService(repo, InMemoryRateLimitStore(), self.executor), AuthContext(maker), AuthContext(checker)
+            lab = GatewayService(repo, InMemoryRateLimitStore(), self.executor, required_tasks=frozenset())
+            yield lab, AuthContext(maker), AuthContext(checker)
 
     @staticmethod
     def _lab_write(lab: GatewayService, maker: AuthContext, arguments: dict[str, Any]) -> GatewayRequest:
@@ -1114,7 +1381,8 @@ class GatewayService:
         ]
         executions = self.repo.list_executions(auth.user.organization_id, request_id)
         all_events = self.repo.list_audit_events(auth.user.organization_id)
-        request_events = [event for event in all_events if event.subject_id == request_id]
+        subjects = {request_id, request.task_id, request.retry_of}
+        request_events = [event for event in all_events if event.subject_id in subjects]
         chain_valid = self.verify_audit_chain(auth.user.organization_id, all_events)
         payload = {
             "request": asdict(request),
@@ -1162,6 +1430,9 @@ class GatewayService:
         risk_reason: str,
         policy_trace: list[dict[str, Any]],
         execution_status: str,
+        task: TaskGrant | None = None,
+        retry_code: str | None = None,
+        retry_of: str | None = None,
     ) -> GatewayRequest:
         created_at = utc_now_iso()
         arguments_digest = digest_json(arguments)
@@ -1174,6 +1445,10 @@ class GatewayService:
             arguments_digest=arguments_digest,
             manifest_digest=manifest.manifest_digest,
             policy_version=policy.version,
+            task_id=task.id if task else None,
+            task_digest=task.digest if task else None,
+            retry_code=retry_code,
+            retry_of=retry_of,
         )
         return GatewayRequest(
             id=new_id("req"),
@@ -1196,6 +1471,10 @@ class GatewayService:
             execution_status=execution_status,
             created_at=created_at,
             updated_at=created_at,
+            task_id=task.id if task else None,
+            task_digest=task.digest if task else None,
+            retry_code=retry_code,
+            retry_of=retry_of,
         )
 
     def _validate_execution_binding(
@@ -1212,6 +1491,11 @@ class GatewayService:
         validate_arguments(manifest, arguments)
         if digest_json(arguments) != request.arguments_digest:
             raise PermissionError("Arguments changed after approval.")
+        self._check_task_binding(request, maker=auth, arguments=arguments)
+        return manifest
+
+    @staticmethod
+    def _validate_request_digest(request: GatewayRequest) -> None:
         expected_request_digest = request_digest(
             organization_id=request.organization_id,
             requested_by=request.requested_by,
@@ -1221,10 +1505,13 @@ class GatewayService:
             arguments_digest=request.arguments_digest,
             manifest_digest=request.manifest_digest,
             policy_version=request.policy_version,
+            task_id=request.task_id,
+            task_digest=request.task_digest,
+            retry_code=request.retry_code,
+            retry_of=request.retry_of,
         )
         if not constant_time_equal(expected_request_digest, request.request_digest):
             raise PermissionError("Governed request digest is invalid.")
-        return manifest
 
     def _execute(
         self,
@@ -1238,6 +1525,16 @@ class GatewayService:
         started = perf_counter()
         try:
             result = self._run_tool(auth, request, arguments)
+        except TaskAdmissionDenied as exc:
+            # Do not overwrite another worker's successful result for a duplicate request.
+            self._audit(
+                organization_id=request.organization_id,
+                event_type="task_admission_denied",
+                subject_id=request.id,
+                actor_id=auth.user.id,
+                payload={"task_id": request.task_id, "reason": str(exc)},
+            )
+            raise
         except Exception as exc:
             # The lease may already be consumed, so the failure must be as visible as a success.
             self._record_execution(

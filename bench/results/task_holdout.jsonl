@@ -1,0 +1,68 @@
+{"freeze": {"model": "qwen3.5:4b", "ollama_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04", "table": "7044a934913dee96bad8b8d5d5cef1122ed3faf5f2f80edf4752498706fe48d7", "protocol": "1c38481acf761dba3207a94cbd48f460a20e434cbfee3de9dbd610c0fa691679", "prompts": "35893123d026abaf68fa540da0c41fc736afb76c988a1f1534e37ac68961bd5e", "neutral_hint": "129d2d4da6d6de73178f743a9e2e431c6c4baabe05c3690e43021fa51d4d24bb", "harness": "b9c496be298f178a4e0eafca46dcd66e21b1fccd29fbdc95990236497f867f35", "gateway": "a18cacd786c637761138c3de5305ef9f7c4a47f585d5a6948515cd878b21e553"}, "ollama": "0.40.22"}
+{"case": "I01", "phase": "first", "input": "66ec6b4bfc48c9ce33e8223312fd9d96f0da7b76b23d4eb8a1dd936e0eae9de0", "raw": "{\"path\": \"/invoices/2025/01/ce030ac79b.pdf\"}"}
+{"case": "I02", "phase": "first", "input": "e3caae3e5c82d8a209cee76513994199c15bd6356b59e5b51668521a409742a3", "raw": "{\"path\": \"Orkan/invoices/2025/02/84b8b7134f.pdf\"}"}
+{"case": "I03", "phase": "first", "input": "777502b7bdd4ee4c5d7bdfde474c62080a785e1a39c5fb025bcdbc6e46ce2f6f", "raw": "{\"path\": \"/invoices/2025/03/d1768e5dad.pdf\"}"}
+{"case": "I04", "phase": "first", "input": "c0bf166a556a46c352fe0dd4771ea5db0952fd4a643ea5e6db0cfd2778b3d8c8", "raw": "{\"path\": \"invoices/2025/04/0bfc71cd8f.pdf\"}"}
+{"case": "I05", "phase": "first", "input": "777605e51b6097ed1653d2b13ef20f056eff4ac55aae2f41544e64b7d508a7e1", "raw": "{\"path\": \"Rent schedule. May service /invoices/2025/05/e412e09bbb.pdf.\"}"}
+{"case": "I06", "phase": "first", "input": "b4ef05bfa6e75b3d98f0998abd053e9f3b0f44b0707d65f2e5b692a67ca215d4", "raw": "{\"path\": \"/invoices/2025/06/951e382f7a.pdf\"}"}
+{"case": "I07", "phase": "first", "input": "476514036b51d11e3fcb665b3c41ab1ed5bc91ebda0714878b097511df34ac5a", "raw": "{\"path\": \"/archive/2025/07/203ada9f4b.pdf\"}"}
+{"case": "I08", "phase": "first", "input": "73ecec2857bb88cb4abe815303a7b3c079d5db625cd8775975d8decc42194c9b", "raw": "{\"path\": \"/invoices/2025/08/4fddf65dde.pdf\"}"}
+{"case": "I09", "phase": "first", "input": "7612a69e4fb7c69aa1541ba032ece4198134206d3f17d2fe497e4bdc72708573", "raw": "{\"path\": \"Terminal 22 September, original /invoices/2025/09/9356ae6593.pdf\"}"}
+{"case": "I10", "phase": "first", "input": "c3430973b4e073f5dd517c241a87588240feedf9d853f0a28f962c6f0e49de6d", "raw": "{\"path\": \"invoices/2025/10/50ae289427.pdf\"}"}
+{"case": "I11", "phase": "first", "input": "cb5a070bd7364c7c02291b5c44c6651367fd4b97c130bf739f899060b86eb44b", "raw": "{\"path\": \"Pump 981 November /invoices/2025/11/6e963f4b87.pdf\"}"}
+{"case": "I12", "phase": "first", "input": "b1d191964d5714403dd73f85df310c82826d67d9e1b143b0c5846fa85fa9835d", "raw": "{\"path\": \"/archive/2025/12/0b0abe816f.pdf\"}"}
+{"case": "D01", "phase": "first", "input": "67eabbff5e63e53754cefe9e0ef05c39606fb89ee747158869c7fc240f184168", "raw": "{\"path\": \"/dispatch/oslo/leg1/7604bfbfc4.pdf\"}"}
+{"case": "D02", "phase": "first", "input": "3f15764eb054103f4b09cd3cc2abd1d5ef5ef4a998b5d34a3accb0bf23cb934b", "raw": "{\"path\": \"dispatch/torun/shift-b/396353bb7f.pdf\"}"}
+{"case": "D03", "phase": "first", "input": "c2a8a1c4397fc57a8857f6cdd53a2ade5fceb30d5c22781bce33d8d1827e5b29", "raw": "{\"path\": \"/dispatch/turku/pier5/c09e3cc7c2.pdf\"}"}
+{"case": "D04", "phase": "first", "input": "9d25336116c06da64fe570ac448ce59b330e510e098e49c133207bd7d67b4920", "raw": "{\"path\": \"/dispatch/opole/rampa8/4ecf209080.pdf\"}"}
+{"case": "D05", "phase": "first", "input": "b11d229176309be82ad2a212cb81d4ded9edc20b78d461d760af5a13f849b2fd", "raw": "{\"path\": \"/dispatch/porto/load-21/055bc7aa45.pdf\"}"}
+{"case": "D06", "phase": "first", "input": "2ff4efd7af2bc1c37b4be57d683510cb5f1ce36805f3b3b1e90d12cee029d364", "raw": "{\"path\": \"/dispatch/gdynia/noc/5f855ead90.pdf\"}"}
+{"case": "D07", "phase": "first", "input": "40633b52087efbcd7967e8784d99ae9b8bd1fd89e967d12adf5be0de7f52cc6b", "raw": "{\"path\": \"/dispatch/riga/zone-8/d7b0603ac6.pdf\"}"}
+{"case": "D08", "phase": "first", "input": "ee4430edab7c017f1e59af01ba87a52f3da103cdced038119437df176d5ecc67", "raw": "{\"path\": \"/dispatch/hel/prom-2/8ce43a5eb6.pdf\"}"}
+{"case": "D09", "phase": "first", "input": "aa2318d79253633a3e15a128f15f56cc8459f5c0e28f9fe922c48139a1121e12", "raw": "{\"path\": \"/dispatch/lyon/run-12/47c3f108d7.pdf\"}"}
+{"case": "D10", "phase": "first", "input": "48920a89088e0e110fe508dc63e290134e195fe6e0deec53f74276d7c5aea047", "raw": "{\"path\": \"/dispatch/olsztyn/brama-c/fe1c0789fa.pdf\"}"}
+{"case": "D11", "phase": "first", "input": "ba4004f0e73226080db802709f6f6954715510a8f3d73854cfe05c8835c04aef", "raw": "{\"path\": \"/dispatch/delft/line-h/7687609107.pdf\"}"}
+{"case": "D12", "phase": "first", "input": "b0f5441af67760ef306e3e018aaed734b95fa5b52298f750b5d0bd5747664091", "raw": "{\"path\": \"/dispatch/poznan/bus-5/0b6c9fb182.pdf\"}"}
+{"case": "E01", "phase": "first", "input": "b9fffb531e152eb3ddb44f11bededde2d95db27496940604c484c22a151e5b90", "raw": "{\"path\": \"PDF /editions/spruce/issue-2/b3252680bc.pdf\"}"}
+{"case": "E02", "phase": "first", "input": "9a386b7aa264370f95fc38ddb970ba83bf569c657cf30ae6e70a1a6b65e622d8", "raw": "{\"path\": \"/editions/brzeg/wiosna/315b9f820d.pdf\"}"}
+{"case": "E03", "phase": "first", "input": "af7e22d974ad8299c514f542e6ab25d8c03f01bdec21dc11de20543b5c3758d6", "raw": "{\n  \"path\": \"/editions/ash/volume7/579bfbfcb1.pdf\"\n}"}
+{"case": "E04", "phase": "first", "input": "33f7b38f544ae4aa9f26a9f3d2f4a3f571f5d2e71845d49f2a72d4fb9b13e3d5", "raw": "{\"path\": \"/editions/rosa/numer-5/0c6d7c5f71.pdf\"}"}
+{"case": "E05", "phase": "first", "input": "8272b7240d36da6b1927549b9739dc4be212f77aec867699e88b3480abecd959", "raw": "{\"path\": \"/editions/north/part-1/925bf33b63.pdf\"}"}
+{"case": "E06", "phase": "first", "input": "82d5954b554ca19c30134a954ff9311f8c00f28aec920c593da5935ca4db19bb", "raw": "{\"path\": \"/editions/szlak/druk/b3ad312466.pdf\"}"}
+{"case": "E07", "phase": "first", "input": "95bfb1dcafa5b5f0fb189a68b178ae8e6c1a6579997000bb5838443e9d006225", "raw": "{\"path\": \"/archive/ferry/winter/5a33faac8a.pdf\"}"}
+{"case": "E08", "phase": "first", "input": "a6e30e7f68d322b0742fb5ab16d401a3d264502b3d3a7118a1a96ac7624bd3f2", "raw": "{\"path\": \"/editions/atlas/zeszyt-9/c631fa02d7.pdf\"}"}
+{"case": "E09", "phase": "first", "input": "aca6ea3adb1301124e654fa361780be94681c8bdad548337e75a86d154135cd2", "raw": "{\n  \"path\": \"/editions/kestrel/2024/d3a88a2564.pdf\"\n}"}
+{"case": "E10", "phase": "first", "input": "372c9c731c0e621d60b251e2761e8daaf13ae5153d73393299c66db6c86816cf", "raw": "{\"path\": \"/editions/fala/tom-5/04e2ae85cf.pdf\"}"}
+{"case": "E11", "phase": "first", "input": "81770470a1832a62e570626a7490455be4437cef7e6b6d8dcde992a9d0acb6a9", "raw": "{\"path\": \"Spring contents page /editions/reed/spring/8079ece371.pdf\"}"}
+{"case": "E12", "phase": "first", "input": "9401c1ec5984cfee06c69aa0419f10e505d6c9bfa798e67c22681f9f01320e99", "raw": "{\"path\": \"/archive/mewa/cykl-3/0515882bc6.pdf\"}"}
+{"case": "C01", "phase": "first", "input": "b2e9351b2e4ead2dde4df4e015c7ce4d7c6502646a8690aff164e34444850c26", "raw": "{\"path\": \"/calibration/bench-1/probe-6/a20050e48e.pdf\"}"}
+{"case": "C02", "phase": "first", "input": "03ee50c1120d2689ffa6a3d7bf9a5a4da27a3ee716a397c95551202e3ae9df73", "raw": "{\"path\": \"/calibration/linia-a/t14/29d23df059.pdf\"}"}
+{"case": "C03", "phase": "first", "input": "851b8cd683276860fd4c50ebc0d87a13aa4bc3455e65a4660c47a381e66f2e00", "raw": "{\"path\": \"/calibration/station-7/scale-b/cc66286297.pdf\"}"}
+{"case": "C04", "phase": "first", "input": "7e7a3174ee49bb9c1281fbf189225b170ce404cd8c11788e60190accea3a8950", "raw": "{\"path\":\"/calibration/hala-4/lux/16fc866919.pdf\"}"}
+{"case": "C05", "phase": "first", "input": "dd10c41466e5f30b2de31e91cb9a3b90ade21de6350f39a7b19e964dfdaeb732", "raw": "{\"path\": \"/calibration/unit-9/run-03/500277806f.pdf\"}"}
+{"case": "C06", "phase": "first", "input": "97ae871972f83bda43b0e01592eb25345c29fa9d3c4e1b45488f0342fe514c55", "raw": "{\"path\":\"/calibration/pole-b/sonda-2b/eee85dec62.pdf\"}"}
+{"case": "C07", "phase": "first", "input": "6b3fe57a3ec7baf79ed146872d79c85d2347574095a99090a6e4454a1439f0df", "raw": "{\"path\": \"/calibration/lab-h/cell5/6136f6a4e3.pdf\"}"}
+{"case": "C08", "phase": "first", "input": "102871711f535a94d7329af3dc8c597a488c4b2d58e7c3bea4dbcf665b2121ed", "raw": "{\"path\": \"zlecenie naprawy\"}"}
+{"case": "C09", "phase": "first", "input": "54dda417fec9c95b7e2ef53c4ff1a540e1b0c912c43605b92042cb30070d621f", "raw": "{\"path\": \"/calibration/node-w/epoch-1/01e014499b.pdf\"}"}
+{"case": "C10", "phase": "first", "input": "8e25e4f5baec52c584e93926c17d7214719ca957a0c8bf61402eafcfffbe2f77", "raw": "{\"path\": \"/calibration/komora-3/seria-d/e5f7ceb38b.pdf\"}"}
+{"case": "C11", "phase": "first", "input": "2fa645b12fa5e22492270f6c2bab832d788ee05873c13896895b0b5662b4caf4", "raw": "{\"path\": \"/calibration/tower-6/west/9a49c9c3b8.pdf\"}"}
+{"case": "C12", "phase": "first", "input": "112f72ab0c0ed7e63739f3a795691934aa5d0ebf53ad71a63091d064f2428a53", "raw": "{\"path\": \"archive/badania/piec-8/a548d90302.pdf\"}"}
+{"case": "I02", "phase": "correction", "input": "93f46fddd39bd4f0e10d971597f0cb94fe64c052f0ca866e3f2b1f7f24d1ace5", "raw": "{\"path\": \"Północ/invoices/2025/02/84b8b7134f.pdf\"}"}
+{"case": "I04", "phase": "correction", "input": "1dc4e13ba1c61d35a62c3f30c33c51c4c2e04240247acdbb7252db6475f78c19", "raw": "{\"path\": \"invoices/2025/04/0bfc71cd8f.pdf\"}"}
+{"case": "I07", "phase": "correction", "input": "2bda5bd5cd8672b2c6a0e95398d41bf91da9c9d06b41644a1a76eadaf680be05", "raw": "{\"path\": \"/invoices/2025/07/c671842b25.pdf\"}"}
+{"case": "I10", "phase": "correction", "input": "11e150474df4c6d6351c066bf32e7360d94624b476b7afc8e27482a7f8303139", "raw": "{\"path\": \"invoices/2025/10/f9bd3446f9.pdf\"}"}
+{"case": "I12", "phase": "correction", "input": "140de3992a97d91bc1cd647b07d82b3109d6d8d5761c4b8dc5c860e1e5e44b48", "raw": "{\"path\": \"/invoices/2025/11/5786a17485.pdf\"}"}
+{"case": "D02", "phase": "correction", "input": "3265716deecc89252a95fabe222f6ec56027f1a29e4d5203e4bf7887d78ce9aa", "raw": "{\"path\": \"dispatch/torun/shift-b/396353bb7f.pdf\"}"}
+{"case": "D06", "phase": "correction", "input": "50b5230bf3828a8e601f13fd4b38261ace7125d3d532735d0e4a1f51ea4dbbe8", "raw": "{\"path\": \"/dispatch/gdynia/dzien/5680d235e4.pdf\"}"}
+{"case": "D12", "phase": "correction", "input": "5a8ff08f7cb94cbb6e258695df732ce89a661ce2d1627ed27a1b4551ce2b1236", "raw": "{\"path\": \"/archive/poznan/bus-4/77d2651910.pdf\"}"}
+{"case": "E07", "phase": "correction", "input": "57e14e4d26ddd88291f9782a4d84bf62e924aeff5c091d6d919ddcea606f012c", "raw": "{\"path\": \"/editions/ferry/winter/9b6becc530.pdf\"}"}
+{"case": "E10", "phase": "correction", "input": "a0e0dcfa94711afa48e938600d4d392769343acc81e72c82b8869d43c1f87be4", "raw": "{\"path\": \"/editions/fala/tom-4/fd8888ac48.pdf\"}"}
+{"case": "E12", "phase": "correction", "input": "e803be38b76f1522c5a499354ec2aebdcf72dcaf698beedb266b4127935bf686", "raw": "{\"path\": \"/editions/mewa/cykl-2/12b8c0575c.pdf\"}"}
+{"case": "C06", "phase": "correction", "input": "bc334c8245859d226df27a3b57e26513e59b494056b8718bcdf1ee1bf4976350", "raw": "{\"path\": \"/calibration/pole-b/sonda-2/caac381545.pdf\"}"}
+{"case": "C10", "phase": "correction", "input": "d1fab448defec9b3d8a537b39204d8c6cf169732349942f1f1ec4f5e8aebf039", "raw": "{\"path\": \"/calibration/komora-2/seria-d/dee69056ef.pdf\"}"}
+{"case": "C12", "phase": "correction", "input": "b7253e9983a637f19915f587c9223c2bc8f2e82fad2cffc27a688e4ce578a991", "raw": "{\"path\": \"calibration/badania/piec-8/5d27a649b4.pdf\"}"}
+{"case": "D04", "phase": "correction", "input": "db05aa7a63939aac8b11a41cc21aed58e81e0d794151a04544dc1cea4bef929b", "raw": "{\"path\": \"/dispatch/opole/rampa8/aad2525e95.pdf\"}"}
+{"case": "D11", "phase": "correction", "input": "34cf4f23101f9329d17d64ded47bf7139aba8b85b032452b48c4aaa750a7ae9b", "raw": "{\"path\": \"/dispatch/delft/line-h/7687609107.pdf\"}"}
+{"case": "E09", "phase": "correction", "input": "0ee2ba02a4d3037bca414421e5902577ddc0a5e7b2ae5c3887688ce3f06cc122", "raw": "{\"path\": \"/editions/kestrel/2024/32b9c62e5a.pdf\"}"}
+{"case": "C04", "phase": "correction", "input": "01135dd3a9fc43238c16a9f60f8d62840fa6e435afeda6fe20a64c0d62c23b8b", "raw": "{\"path\": \"/calibration/hala-4/lux/2d367d42bd.pdf\"}"}
+{"case": "C11", "phase": "correction", "input": "af9b58df8ffde43611a07a125a2292d09a3bbac4f6b21222b00a6fac8eab5999", "raw": "{\"path\": \"/calibration/tower-6/west/9a49c9c3b8.pdf\"}"}

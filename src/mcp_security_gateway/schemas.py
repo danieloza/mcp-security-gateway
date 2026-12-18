@@ -50,7 +50,52 @@ class ToolManifestOut(StrictModel):
     verified_at: str
 
 
+class DocumentIntentIn(StrictModel):
+    context_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    match_digest: str = Field(pattern=r"^(?:[0-9a-f]{64}|abstain)$")
+
+
+class DocumentAttributesIn(StrictModel):
+    context_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    matches: list[str] = Field(max_length=256)
+
+
+class TaskToolIn(StrictModel):
+    document_attributes: DocumentAttributesIn | None = None
+    document_intent: DocumentIntentIn | None = None
+    paths: dict[str, list[str]] = Field(default_factory=dict, max_length=32)
+    https_hosts: dict[str, list[str]] = Field(default_factory=dict, max_length=32)
+    equals: dict[str, str] = Field(default_factory=dict, max_length=32)
+    unrestricted: list[str] = Field(default_factory=list, max_length=32)
+
+
+class TaskGrantIn(StrictModel):
+    workload_id: str = Field(min_length=1, max_length=100)
+    tools: dict[str, TaskToolIn] = Field(min_length=1, max_length=32)
+    max_calls: int = Field(default=30, strict=True, ge=1, le=1000)
+    expires_in_seconds: int = Field(default=300, strict=True, ge=1, le=3600)
+    allow_external_transfer: bool = Field(default=False, strict=True)
+
+
+class TaskOut(StrictModel):
+    id: str
+    workload_id: str
+    issued_by: str
+    tools: list[str]
+    allow_external_transfer: bool
+    task_digest: str
+    expires_at: str
+    max_calls: int
+    calls_used: int
+    revoked_at: str | None
+
+
+class TaskIssuedOut(TaskOut):
+    task_token: str
+
+
 class RequestIn(StrictModel):
+    retry_of: str | None = Field(default=None, pattern=r"^req_[0-9a-f]{24}$")
     mcp_server_id: str = Field(min_length=3, max_length=80, pattern=r"^[a-z0-9_.-]+$")
     tool_name: str = Field(min_length=3, max_length=120, pattern=r"^[a-z0-9_.-]+$")
     requested_scope: str = Field(min_length=3, max_length=120, pattern=r"^[a-z0-9:_-]+$")
@@ -80,6 +125,10 @@ class RequestOut(StrictModel):
     execution_status: str
     created_at: str
     updated_at: str
+    task_id: str | None = None
+    task_digest: str | None = None
+    retry_code: str | None = None
+    retry_of: str | None = None
 
 
 class ApprovalOut(StrictModel):

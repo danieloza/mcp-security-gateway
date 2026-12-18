@@ -7,6 +7,22 @@ from pathlib import Path
 LOCAL_AUDIT_KEY = "local-demo-audit-key-not-for-production"
 
 
+def retry_read_tools() -> frozenset[str]:
+    """Only the operator can designate a read tool. Never trust an upstream hint."""
+    raw = os.getenv("MSG_RETRY_READ_TOOLS", "")
+    return frozenset(name.strip() for name in raw.split(",") if name.strip())
+
+
+def task_required_users() -> frozenset[str]:
+    raw = os.getenv("MSG_TASK_REQUIRED_USERS")
+    if raw is None:
+        return frozenset()
+    users = frozenset(item.strip() for item in raw.split(","))
+    if "" in users:
+        raise ValueError("MSG_TASK_REQUIRED_USERS must list operator IDs.")
+    return users
+
+
 def database_url() -> str:
     value = os.getenv("MSG_DATABASE_URL", "sqlite:///data/mcp_security_gateway.db")
     if value.startswith("sqlite:///"):

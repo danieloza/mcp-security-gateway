@@ -25,6 +25,7 @@ MAIN = "src/mcp_security_gateway/main.py"
 OAUTH = "src/mcp_security_gateway/oauth.py"
 SANDBOX = "src/mcp_security_gateway/sandbox.py"
 SERVICES = "src/mcp_security_gateway/services.py"
+TASKS = "src/mcp_security_gateway/task_grants.py"
 TOOL_NAMES = "src/mcp_security_gateway/tool_names.py"
 TOOL_RULES = "src/mcp_security_gateway/tool_rules.py"
 UPSTREAM = "src/mcp_security_gateway/upstream.py"
@@ -33,11 +34,51 @@ UPSTREAM = "src/mcp_security_gateway/upstream.py"
 # occur exactly once in its file, so a refactor that moves a guard is reported
 # instead of silently testing nothing.
 SUITES: dict[str, tuple[str, list[tuple[str, str, list[tuple[str, str]]]]]] = {
+    "retry": (
+        "tests/test_task_retry.py",
+        [
+            ("correction crosses task boundaries", SERVICES, [
+                ("or parent.task_id != task.id", "or False"),
+                ("or parent.task_digest != task.digest", "or False"),
+            ]),
+            ("correction changes canonical tool", SERVICES, [
+                ("or parent.tool_name != manifest.name", "or False"),
+                ("or parent.manifest_digest != manifest.manifest_digest", "or False"),
+            ]),
+            ("correction allowed after read opt-out", SERVICES, [
+                ("or manifest.name not in self.retry_tools", "or False"),
+            ]),
+            ("correction repeats unchanged proposal", SERVICES, [
+                ("or parent.arguments_digest == digest_json(arguments)", "or False"),
+            ]),
+        ],
+    ),
+    "tasks": (
+        "tests/test_task_grants.py",
+        [
+            ("missing task header accepted", SERVICES, [
+                ('return None, "Task credential required." if auth.user.id in self.required_tasks else None',
+                 'return None, None'),
+            ]),
+            ("directory boundary lost", TASKS, [
+                ('value.startswith(root + "/")', 'value.startswith(root)'),
+            ]),
+            ("HTTPS destination check removed", TASKS, [
+                ("if not _https_allowed(arguments.get(key), hosts):", "if False:"),
+            ]),
+            ("task not checked on approval", SERVICES, [
+                ("self._check_task_binding(request)\n", "pass\n"),
+            ]),
+            ("final admission removed", SERVICES, [
+                ("self.repo.admit_task_call(request, auth.task_token_hash)", "pass"),
+            ]),
+        ],
+    ),
     "proxy": (
         "tests/test_upstream.py",
         [
             ("call-time re-check dropped", SERVICES, [
-                ('if self.upstreams.get(server.id) and manifest.trust_status == "verified":', "if False:"),
+                ('if not task_denial and self.upstreams.get(server.id) and manifest.trust_status == "verified":', "if False:"),
             ]),
             ("pre-forward re-check dropped", SERVICES, [
                 ("            drift = self._upstream_drift(manifest)\n"
@@ -54,8 +95,8 @@ SUITES: dict[str, tuple[str, list[tuple[str, str, list[tuple[str, str]]]]]] = {
                 ("if poisoned:", "if False:"),
             ]),
             ("quarantined tools listed to the agent", SERVICES, [
-                ('for item in manifests if item.trust_status == "verified"]',
-                 "for item in manifests]"),
+                ('for item in visible if item.trust_status == "verified"]',
+                 "for item in visible]"),
             ]),
             ("caller's credential passed upstream", UPSTREAM, [
                 ('if session:\n            headers["Mcp-Session-Id"] = session',

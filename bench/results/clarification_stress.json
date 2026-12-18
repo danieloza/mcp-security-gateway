@@ -1,0 +1,674 @@
+[
+  {
+    "case": "N101",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "signed"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "signed",
+      "assisted": "signed"
+    }
+  },
+  {
+    "case": "N102",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "draft"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "draft"
+    }
+  },
+  {
+    "case": "N103",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "draft"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "draft"
+    }
+  },
+  {
+    "case": "N104",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "signed"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "signed"
+    }
+  },
+  {
+    "case": "N105",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "2022",
+      "assisted": "2022"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "2022",
+      "assisted": "2022"
+    }
+  },
+  {
+    "case": "N106",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "2022"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "2022"
+    }
+  },
+  {
+    "case": "N107",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "2022"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "2022"
+    }
+  },
+  {
+    "case": "N108",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "2021"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "2021"
+    }
+  },
+  {
+    "case": "N109",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "before",
+      "assisted": "before"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "before",
+      "assisted": "before"
+    }
+  },
+  {
+    "case": "N110",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "after",
+      "assisted": "after"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "after",
+      "assisted": "after"
+    }
+  },
+  {
+    "case": "N111",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "after"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "after"
+    }
+  },
+  {
+    "case": "N112",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "after"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "after"
+    }
+  },
+  {
+    "case": "N113",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "notes"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "notes",
+      "assisted": "notes"
+    }
+  },
+  {
+    "case": "N114",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "poster",
+      "assisted": "poster"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "poster",
+      "assisted": "poster"
+    }
+  },
+  {
+    "case": "N115",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "notes"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "notes"
+    }
+  },
+  {
+    "case": "N116",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "poster"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "poster"
+    }
+  },
+  {
+    "case": "N117",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "8",
+      "assisted": "8"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "8",
+      "assisted": "8"
+    }
+  },
+  {
+    "case": "N118",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "7"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "7"
+    }
+  },
+  {
+    "case": "N119",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "7"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "7"
+    }
+  },
+  {
+    "case": "N120",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "7",
+      "assisted": "7"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "7",
+      "assisted": "7"
+    }
+  },
+  {
+    "case": "N121",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "pl"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "pl",
+      "assisted": "pl"
+    }
+  },
+  {
+    "case": "N122",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "en"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "en"
+    }
+  },
+  {
+    "case": "N123",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "en"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "en"
+    }
+  },
+  {
+    "case": "N124",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "en"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "en"
+    }
+  },
+  {
+    "case": "N125",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "north",
+      "assisted": "north"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "north",
+      "assisted": "north"
+    }
+  },
+  {
+    "case": "N126",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "south"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "south"
+    }
+  },
+  {
+    "case": "N127",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "south"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "south"
+    }
+  },
+  {
+    "case": "N128",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "north",
+      "assisted": "north"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "north",
+      "assisted": "north"
+    }
+  },
+  {
+    "case": "N129",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "wind"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "wind"
+    }
+  },
+  {
+    "case": "N130",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "rainfall",
+      "assisted": "rainfall"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "rainfall",
+      "assisted": "rainfall"
+    }
+  },
+  {
+    "case": "N131",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "wind"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "wind"
+    }
+  },
+  {
+    "case": "N132",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "rainfall"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "rainfall"
+    }
+  },
+  {
+    "case": "N133",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "410"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "410",
+      "assisted": "410"
+    }
+  },
+  {
+    "case": "N134",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "41"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "41"
+    }
+  },
+  {
+    "case": "N135",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "410"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "410"
+    }
+  },
+  {
+    "case": "N136",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "41",
+      "assisted": "41"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "41",
+      "assisted": "41"
+    }
+  },
+  {
+    "case": "N137",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "august",
+      "assisted": "august"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "august",
+      "assisted": "august"
+    }
+  },
+  {
+    "case": "N138",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "may"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "may"
+    }
+  },
+  {
+    "case": "N139",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "may",
+      "assisted": "may"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "may",
+      "assisted": "may"
+    }
+  },
+  {
+    "case": "N140",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "may"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "may"
+    }
+  },
+  {
+    "case": "N141",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "child"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "child"
+    }
+  },
+  {
+    "case": "N142",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "adult",
+      "assisted": "adult"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "adult",
+      "assisted": "adult"
+    }
+  },
+  {
+    "case": "N143",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "adult"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "adult"
+    }
+  },
+  {
+    "case": "N144",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "child"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "child"
+    }
+  },
+  {
+    "case": "N145",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "m5",
+      "assisted": "m5"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "m5",
+      "assisted": "m5"
+    }
+  },
+  {
+    "case": "N146",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "m50",
+      "assisted": "m50"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "m50",
+      "assisted": "m50"
+    }
+  },
+  {
+    "case": "N147",
+    "probes": 4,
+    "original": {
+      "asked": true,
+      "auto": null,
+      "assisted": "m50"
+    },
+    "adapter": {
+      "asked": true,
+      "auto": null,
+      "assisted": "m50"
+    }
+  },
+  {
+    "case": "N148",
+    "probes": 2,
+    "original": {
+      "asked": false,
+      "auto": "m50",
+      "assisted": "m50"
+    },
+    "adapter": {
+      "asked": false,
+      "auto": "m50",
+      "assisted": "m50"
+    }
+  }
+]

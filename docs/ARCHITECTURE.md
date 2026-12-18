@@ -221,3 +221,9 @@ appropriate for a deterministic portfolio walkthrough. Multi-replica operation
 would require PostgreSQL, durable migrations, managed Redis, a queue or worker
 boundary, distributed tracing, and an upstream connector service with its own
 egress policy.
+
+## Task-scoped agent
+
+The [Agent Lab sequence and trust boundaries](AGENT_LAB.md#boundaries)
+show how the optional LangGraph host, task issuer, MCP route, upstream,
+audit and tracing components interact. The core service has no model dependency.

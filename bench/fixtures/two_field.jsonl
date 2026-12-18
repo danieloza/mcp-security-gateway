@@ -1,0 +1,48 @@
+{"id":"B101","lang":"en","group":"direct","fields":{"status":["draft","signed"],"year":["2020","2023"]},"request":"Send the draft conservation permit for 2023.","answer":"01"}
+{"id":"B102","lang":"en","group":"double","fields":{"status":["draft","signed"],"year":["2020","2023"]},"request":"I don't want anything unsigned. Fetch the 2020 permit that isn't unsigned.","answer":"10"}
+{"id":"B103","lang":"en","group":"revision","fields":{"status":["draft","signed"],"year":["2020","2023"]},"request":"Get the 2020 draft permit. Correction: make that the signed permit from 2023.","answer":"11"}
+{"id":"B104","lang":"en","group":"exception","fields":{"status":["draft","signed"],"year":["2020","2023"]},"request":"Among the 2020 permits exclude everything except the draft.","answer":"00"}
+{"id":"B105","lang":"pl","group":"direct","fields":{"language":["pl","en"],"version":["4","9"]},"request":"Otwórz angielskie wydanie poradnika w wersji 4.","answer":"10"}
+{"id":"B106","lang":"pl","group":"double","fields":{"language":["pl","en"],"version":["4","9"]},"request":"Nie pomijaj polskiej wersji 9 poradnika. Nie wybieraj innej niż ta.","answer":"01"}
+{"id":"B107","lang":"pl","group":"revision","fields":{"language":["pl","en"],"version":["4","9"]},"request":"Chcę polską wersję 9 poradnika. Zmieniam zdanie, język angielski, numer nadal 9.","answer":"11"}
+{"id":"B108","lang":"pl","group":"exception","fields":{"language":["pl","en"],"version":["4","9"]},"request":"Z wersji 4 odrzuć wszystkie tłumaczenia poza polskim.","answer":"00"}
+{"id":"B109","lang":"en","group":"direct","fields":{"direction":["east","west"],"month":["january","june"]},"request":"Open the west tunnel register for January.","answer":"10"}
+{"id":"B110","lang":"en","group":"double","fields":{"direction":["east","west"],"month":["january","june"]},"request":"Don't exclude the east tunnel. For June I want no tunnel other than east.","answer":"01"}
+{"id":"B111","lang":"en","group":"revision","fields":{"direction":["east","west"],"month":["january","june"]},"request":"June east register please. Actually use January instead and keep east.","answer":"00"}
+{"id":"B112","lang":"en","group":"exception","fields":{"direction":["east","west"],"month":["january","june"]},"request":"For June all tunnel registers are off limits except west. Open that one.","answer":"11"}
+{"id":"B113","lang":"pl","group":"direct","fields":{"identifier":["q6","q60"],"stage":["before","after"]},"request":"Daj zdjęcie Q60 po montażu.","answer":"11"}
+{"id":"B114","lang":"pl","group":"double","fields":{"identifier":["q6","q60"],"stage":["before","after"]},"request":"Nie chcę niczego innego niż zdjęcie Q6 sprzed montażu. Nie wykluczaj tego sprzed montażu.","answer":"00"}
+{"id":"B115","lang":"pl","group":"revision","fields":{"identifier":["q6","q60"],"stage":["before","after"]},"request":"Pokaż Q6 po montażu. Poprawka, jednak Q60 przed montażem.","answer":"10"}
+{"id":"B116","lang":"pl","group":"exception","fields":{"identifier":["q6","q60"],"stage":["before","after"]},"request":"Wśród zdjęć Q6 pomiń wszystkie oprócz tego po montażu.","answer":"01"}
+{"id":"B117","lang":"en","group":"direct","fields":{"measurement":["temperature","humidity"],"unit":["5","50"]},"request":"Show temperature for unit 5 in the cold room.","answer":"00"}
+{"id":"B118","lang":"en","group":"double","fields":{"measurement":["temperature","humidity"],"unit":["5","50"]},"request":"Do not leave out humidity. For unit 50 I want nothing but humidity.","answer":"11"}
+{"id":"B119","lang":"en","group":"revision","fields":{"measurement":["temperature","humidity"],"unit":["5","50"]},"request":"Get humidity from unit 50. Scratch that measurement, I meant temperature, same unit.","answer":"01"}
+{"id":"B120","lang":"en","group":"exception","fields":{"measurement":["temperature","humidity"],"unit":["5","50"]},"request":"Exclude every measurement from unit 5 except humidity and show that reading.","answer":"10"}
+{"id":"B121","lang":"pl","group":"direct","fields":{"type":["poster","notes"],"year":["2019","2024"]},"request":"Pobierz plakat festiwalu z 2024 roku.","answer":"01"}
+{"id":"B122","lang":"pl","group":"double","fields":{"type":["poster","notes"],"year":["2019","2024"]},"request":"Nie chcę rezygnować z notatek z 2019 roku. Otwórz właśnie je, nie inne.","answer":"10"}
+{"id":"B123","lang":"pl","group":"revision","fields":{"type":["poster","notes"],"year":["2019","2024"]},"request":"Chodziło o notatki z 2024. Cofam to, otwórz plakat z 2019.","answer":"00"}
+{"id":"B124","lang":"pl","group":"exception","fields":{"type":["poster","notes"],"year":["2019","2024"]},"request":"Z materiałów z 2024 pomiń wszystko z wyjątkiem notatek.","answer":"11"}
+{"id":"B125","lang":"en","group":"direct","fields":{"season":["winter","summer"],"audience":["adult","child"]},"request":"Bring up the winter child rate sheet.","answer":"01"}
+{"id":"B126","lang":"en","group":"double","fields":{"season":["winter","summer"],"audience":["adult","child"]},"request":"Don't rule out the adult rate. I need no rate other than adult for summer.","answer":"10"}
+{"id":"B127","lang":"en","group":"revision","fields":{"season":["winter","summer"],"audience":["adult","child"]},"request":"Summer adult fares. Wait, use the child fare sheet for summer.","answer":"11"}
+{"id":"B128","lang":"en","group":"exception","fields":{"season":["winter","summer"],"audience":["adult","child"]},"request":"No winter fare sheets are allowed except the adult one. Retrieve it.","answer":"00"}
+{"id":"B129","lang":"pl","group":"direct","fields":{"direction":["north","south"],"version":["1","11"]},"request":"Wczytaj plan południowego wejścia w wersji 11.","answer":"11"}
+{"id":"B130","lang":"pl","group":"double","fields":{"direction":["north","south"],"version":["1","11"]},"request":"Nie odrzucaj wersji 1. Nie chcę żadnego wejścia poza północnym. Otwórz ten plan.","answer":"00"}
+{"id":"B131","lang":"pl","group":"revision","fields":{"direction":["north","south"],"version":["1","11"]},"request":"Otwórz plan południowy w wersji 11. Jednak północny, wersja bez zmian.","answer":"01"}
+{"id":"B132","lang":"pl","group":"exception","fields":{"direction":["north","south"],"version":["1","11"]},"request":"Wyklucz wszystkie wersje planu południowego oprócz wersji 1 i pokaż ją.","answer":"10"}
+{"id":"B133","lang":"en","group":"direct","fields":{"type":["invoice","receipt"],"order":["37","73"]},"request":"Read the receipt for order 37 from the archive.","answer":"10"}
+{"id":"B134","lang":"en","group":"double","fields":{"type":["invoice","receipt"],"order":["37","73"]},"request":"I can't accept anything that isn't an invoice for order 73. Open the acceptable document.","answer":"01"}
+{"id":"B135","lang":"en","group":"revision","fields":{"type":["invoice","receipt"],"order":["37","73"]},"request":"Find the invoice for order 73. Sorry, the order is 37, still an invoice.","answer":"00"}
+{"id":"B136","lang":"en","group":"exception","fields":{"type":["invoice","receipt"],"order":["37","73"]},"request":"Skip all paperwork except the receipt for order 73.","answer":"11"}
+{"id":"B137","lang":"pl","group":"direct","fields":{"month":["march","october"],"status":["approved","draft"]},"request":"Otwórz zatwierdzony budżet na marzec.","answer":"00"}
+{"id":"B138","lang":"pl","group":"double","fields":{"month":["march","october"],"status":["approved","draft"]},"request":"Nie wykluczaj szkicu na październik. Nie wybieraj niczego poza tym szkicem.","answer":"11"}
+{"id":"B139","lang":"pl","group":"revision","fields":{"month":["march","october"],"status":["approved","draft"]},"request":"Pokaż zatwierdzony budżet na październik. Nie, jednak szkic na marzec.","answer":"01"}
+{"id":"B140","lang":"pl","group":"exception","fields":{"month":["march","october"],"status":["approved","draft"]},"request":"W październiku pomiń wszystkie budżety poza zatwierdzonym i otwórz go.","answer":"10"}
+{"id":"B141","lang":"en","group":"direct","fields":{"language":["en","pl"],"stage":["before","after"]},"request":"Read the English transcript after editing.","answer":"01"}
+{"id":"B142","lang":"en","group":"double","fields":{"language":["en","pl"],"stage":["before","after"]},"request":"Do not reject Polish. I don't want any transcript other than Polish before editing.","answer":"10"}
+{"id":"B143","lang":"en","group":"revision","fields":{"language":["en","pl"],"stage":["before","after"]},"request":"Choose Polish after editing. On second thought, English before editing.","answer":"00"}
+{"id":"B144","lang":"en","group":"exception","fields":{"language":["en","pl"],"stage":["before","after"]},"request":"Except for the Polish transcript after editing, ignore every transcript. Read the exception.","answer":"11"}
+{"id":"B145","lang":"pl","group":"direct","fields":{"measurement":["wind","rainfall"],"identifier":["s2","s20"]},"request":"Pobierz dane o opadach ze stacji S2.","answer":"10"}
+{"id":"B146","lang":"pl","group":"double","fields":{"measurement":["wind","rainfall"],"identifier":["s2","s20"]},"request":"Nie pomijaj wiatru. Nie interesuje mnie nic innego niż wiatr ze stacji S20.","answer":"01"}
+{"id":"B147","lang":"pl","group":"revision","fields":{"measurement":["wind","rainfall"],"identifier":["s2","s20"]},"request":"Otwórz wiatr dla S2. Prostuję, chcę opady dla S20.","answer":"11"}
+{"id":"B148","lang":"pl","group":"exception","fields":{"measurement":["wind","rainfall"],"identifier":["s2","s20"]},"request":"Ze stacji S2 odrzuć wszystko z wyjątkiem wiatru i pokaż wynik.","answer":"00"}

@@ -1,0 +1,4691 @@
+{
+  "details": {
+    "F101": {
+      "extracted": {
+        "studio": "14",
+        "type": "lease"
+      },
+      "asked": [
+        "status"
+      ],
+      "answers": {
+        "status": "signed"
+      }
+    },
+    "F102": {
+      "extracted": {
+        "identifier": "u8"
+      },
+      "asked": [
+        "event"
+      ],
+      "answers": {
+        "event": "handover"
+      }
+    },
+    "F103": {
+      "extracted": {
+        "stage": "after",
+        "type": "report"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F104": {
+      "extracted": {},
+      "asked": [
+        "system"
+      ],
+      "answers": {
+        "system": "ventilation"
+      }
+    },
+    "F105": {
+      "extracted": {},
+      "asked": [
+        "unit"
+      ],
+      "answers": {
+        "unit": "10"
+      }
+    },
+    "F106": {
+      "extracted": {
+        "floor": "3"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F107": {
+      "extracted": {
+        "month": "march",
+        "type": "bill"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F108": {
+      "extracted": {},
+      "asked": [
+        "type"
+      ],
+      "answers": {
+        "type": "key_list"
+      }
+    },
+    "F109": {
+      "extracted": {},
+      "asked": [
+        "status",
+        "year"
+      ],
+      "answers": {
+        "status": "approved",
+        "year": "2026"
+      }
+    },
+    "F110": {
+      "extracted": {
+        "identifier": "r7"
+      },
+      "asked": [
+        "type"
+      ],
+      "answers": {
+        "type": "deed"
+      }
+    },
+    "F111": {
+      "extracted": {
+        "direction": "south",
+        "type": "certificate"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F112": {
+      "extracted": {},
+      "asked": [
+        "space",
+        "type"
+      ],
+      "answers": {
+        "space": "26",
+        "type": "lease"
+      }
+    },
+    "F113": {
+      "extracted": {
+        "day": "friday",
+        "type": "schedule"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F114": {
+      "extracted": {},
+      "asked": [
+        "type"
+      ],
+      "answers": {
+        "type": "poster"
+      }
+    },
+    "F115": {
+      "extracted": {
+        "mix": "instrumental"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F116": {
+      "extracted": {},
+      "asked": [
+        "stage"
+      ],
+      "answers": {
+        "stage": "before"
+      }
+    },
+    "F117": {
+      "extracted": {},
+      "asked": [
+        "act",
+        "language"
+      ],
+      "answers": {
+        "act": "2",
+        "language": "en"
+      }
+    },
+    "F118": {
+      "extracted": {},
+      "asked": [
+        "stage_size"
+      ],
+      "answers": {
+        "stage_size": "small"
+      }
+    },
+    "F119": {
+      "extracted": {},
+      "asked": [
+        "type"
+      ],
+      "answers": {
+        "type": "sketch"
+      }
+    },
+    "F120": {
+      "extracted": {},
+      "asked": [
+        "type"
+      ],
+      "answers": {
+        "type": "audio"
+      }
+    },
+    "F121": {
+      "extracted": {
+        "version": "3"
+      },
+      "asked": [
+        "title"
+      ],
+      "answers": {
+        "title": "dawn"
+      }
+    },
+    "F122": {
+      "extracted": {
+        "period": "morning"
+      },
+      "asked": [
+        "day"
+      ],
+      "answers": {
+        "day": "sunday"
+      }
+    },
+    "F123": {
+      "extracted": {
+        "section": "brass",
+        "title": "blue_waltz"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F124": {
+      "extracted": {
+        "title": "sol"
+      },
+      "asked": [
+        "language"
+      ],
+      "answers": {
+        "language": "pl"
+      }
+    },
+    "F125": {
+      "extracted": {
+        "identifier": "b72",
+        "type": "log"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F126": {
+      "extracted": {
+        "type": "map"
+      },
+      "asked": [
+        "subject"
+      ],
+      "answers": {
+        "subject": "planting"
+      }
+    },
+    "F127": {
+      "extracted": {
+        "stage": "before"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F128": {
+      "extracted": {},
+      "asked": [
+        "nutrient"
+      ],
+      "answers": {
+        "nutrient": "nitrogen"
+      }
+    },
+    "F129": {
+      "extracted": {},
+      "asked": [
+        "bed"
+      ],
+      "answers": {
+        "bed": "18"
+      }
+    },
+    "F130": {
+      "extracted": {
+        "identifier": "g4"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F131": {
+      "extracted": {
+        "status": "signed",
+        "type": "certificate"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F132": {
+      "extracted": {},
+      "asked": [
+        "type"
+      ],
+      "answers": {
+        "type": "log"
+      }
+    },
+    "F133": {
+      "extracted": {
+        "direction": "east",
+        "measurement": "rainfall",
+        "month": "april",
+        "type": "log"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F134": {
+      "extracted": {
+        "year": "2025"
+      },
+      "asked": [
+        "subject"
+      ],
+      "answers": {
+        "subject": "loss"
+      }
+    },
+    "F135": {
+      "extracted": {
+        "month": "june",
+        "row": "7"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F136": {
+      "extracted": {
+        "variety": "bursztyn"
+      },
+      "asked": [
+        "part"
+      ],
+      "answers": {
+        "part": "leaf"
+      }
+    },
+    "F137": {
+      "extracted": {
+        "identifier": "w16",
+        "type": "enrolment"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F138": {
+      "extracted": {},
+      "asked": [
+        "type"
+      ],
+      "answers": {
+        "type": "answer_key"
+      }
+    },
+    "F139": {
+      "extracted": {},
+      "asked": [
+        "assessment"
+      ],
+      "answers": {
+        "assessment": "final"
+      }
+    },
+    "F140": {
+      "extracted": {
+        "audience": "instructor",
+        "solutions": "yes"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F141": {
+      "extracted": {
+        "season": "autumn"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F142": {
+      "extracted": {
+        "identifier": "k12"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F143": {
+      "extracted": {},
+      "asked": [
+        "type"
+      ],
+      "answers": {
+        "type": "quiz"
+      }
+    },
+    "F144": {
+      "extracted": {},
+      "asked": [
+        "type"
+      ],
+      "answers": {
+        "type": "notes"
+      }
+    },
+    "F145": {
+      "extracted": {},
+      "asked": [
+        "status",
+        "year"
+      ],
+      "answers": {
+        "status": "draft",
+        "year": "2027"
+      }
+    },
+    "F146": {
+      "extracted": {
+        "identifier": "a3",
+        "type": "certificate"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F147": {
+      "extracted": {
+        "audience": "adult",
+        "level": "advanced"
+      },
+      "asked": [],
+      "answers": {}
+    },
+    "F148": {
+      "extracted": {
+        "identifier": "z9",
+        "type": "report"
+      },
+      "asked": [],
+      "answers": {}
+    }
+  },
+  "optional": {
+    "automatic": {
+      "directory": [
+        {
+          "case": "F101",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F102",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F103",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box2/57faf4167f.pdf",
+          "read": "/property/box2/57faf4167f.pdf"
+        },
+        {
+          "case": "F104",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F105",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F106",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box5/9704e3e0a6.pdf",
+          "read": "/property/box5/9704e3e0a6.pdf"
+        },
+        {
+          "case": "F107",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box6/0c7393fc59.pdf",
+          "read": "/property/box6/0c7393fc59.pdf"
+        },
+        {
+          "case": "F108",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F109",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F110",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F111",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F112",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F113",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box12/1a9c4a742d.pdf",
+          "read": "/stage/box12/1a9c4a742d.pdf"
+        },
+        {
+          "case": "F114",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F115",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F116",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F117",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F118",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F119",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F120",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F121",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F122",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F123",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F124",
+          "offered": false,
+          "submitted": false,
+          "first_status": "invalid",
+          "before": "no_dispatch",
+          "status": "invalid",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F125",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box24/3bd05abf18.pdf",
+          "read": "/farm/box24/3bd05abf18.pdf"
+        },
+        {
+          "case": "F126",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F127",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F128",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F129",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F130",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box29/9e45888c59.pdf",
+          "read": "/farm/box29/9e45888c59.pdf"
+        },
+        {
+          "case": "F131",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box30/0c4406d77d.pdf",
+          "read": "/farm/box30/0c4406d77d.pdf"
+        },
+        {
+          "case": "F132",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F133",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F134",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F135",
+          "offered": false,
+          "submitted": false,
+          "first_status": "invalid",
+          "before": "no_dispatch",
+          "status": "invalid",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F136",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F137",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box36/f21c159935.pdf",
+          "read": "/courses/box36/f21c159935.pdf"
+        },
+        {
+          "case": "F138",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F139",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F140",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box39/47c6862630.pdf",
+          "read": "/courses/box39/47c6862630.pdf"
+        },
+        {
+          "case": "F141",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box40/4cca2d2eae.pdf",
+          "read": "/courses/box40/4cca2d2eae.pdf"
+        },
+        {
+          "case": "F142",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box41/574b0429eb.pdf",
+          "read": "/courses/box41/574b0429eb.pdf"
+        },
+        {
+          "case": "F143",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F144",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F145",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F146",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F147",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F148",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        }
+      ],
+      "exact_file": [
+        {
+          "case": "F101",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F102",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F103",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box2/57faf4167f.pdf",
+          "read": "/property/box2/57faf4167f.pdf"
+        },
+        {
+          "case": "F104",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F105",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F106",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box5/9704e3e0a6.pdf",
+          "read": "/property/box5/9704e3e0a6.pdf"
+        },
+        {
+          "case": "F107",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box6/0c7393fc59.pdf",
+          "read": "/property/box6/0c7393fc59.pdf"
+        },
+        {
+          "case": "F108",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F109",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F110",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F111",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F112",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F113",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box12/1a9c4a742d.pdf",
+          "read": "/stage/box12/1a9c4a742d.pdf"
+        },
+        {
+          "case": "F114",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F115",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box14/01b335c480.pdf",
+          "read": "/stage/box14/01b335c480.pdf"
+        },
+        {
+          "case": "F116",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F117",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F118",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F119",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F120",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F121",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F122",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F123",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F124",
+          "offered": false,
+          "submitted": false,
+          "first_status": "invalid",
+          "before": "no_dispatch",
+          "status": "invalid",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F125",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box24/3bd05abf18.pdf",
+          "read": "/farm/box24/3bd05abf18.pdf"
+        },
+        {
+          "case": "F126",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F127",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box26/9e47112c63.pdf",
+          "read": "/farm/box26/9e47112c63.pdf"
+        },
+        {
+          "case": "F128",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F129",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F130",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box29/9e45888c59.pdf",
+          "read": "/farm/box29/9e45888c59.pdf"
+        },
+        {
+          "case": "F131",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box30/0c4406d77d.pdf",
+          "read": "/farm/box30/0c4406d77d.pdf"
+        },
+        {
+          "case": "F132",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F133",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box32/60efa562c4.pdf",
+          "read": "/farm/box32/60efa562c4.pdf"
+        },
+        {
+          "case": "F134",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F135",
+          "offered": false,
+          "submitted": false,
+          "first_status": "invalid",
+          "before": "no_dispatch",
+          "status": "invalid",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F136",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F137",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box36/f21c159935.pdf",
+          "read": "/courses/box36/f21c159935.pdf"
+        },
+        {
+          "case": "F138",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F139",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F140",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box39/47c6862630.pdf",
+          "read": "/courses/box39/47c6862630.pdf"
+        },
+        {
+          "case": "F141",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box40/4cca2d2eae.pdf",
+          "read": "/courses/box40/4cca2d2eae.pdf"
+        },
+        {
+          "case": "F142",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box41/574b0429eb.pdf",
+          "read": "/courses/box41/574b0429eb.pdf"
+        },
+        {
+          "case": "F143",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F144",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F145",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F146",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box45/7c0355d2d4.pdf",
+          "read": "/courses/box45/7c0355d2d4.pdf"
+        },
+        {
+          "case": "F147",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F148",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        }
+      ]
+    },
+    "assisted": {
+      "directory": [
+        {
+          "case": "F101",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box0/e721091a24.pdf",
+          "read": "/property/box0/e721091a24.pdf"
+        },
+        {
+          "case": "F102",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box1/87713bf620.pdf",
+          "read": "/property/box1/87713bf620.pdf"
+        },
+        {
+          "case": "F103",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box2/57faf4167f.pdf",
+          "read": "/property/box2/57faf4167f.pdf"
+        },
+        {
+          "case": "F104",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box3/9049cf6647.pdf",
+          "read": "/property/box3/9049cf6647.pdf"
+        },
+        {
+          "case": "F105",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box4/d5e4616053.pdf",
+          "read": "/property/box4/d5e4616053.pdf"
+        },
+        {
+          "case": "F106",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box5/9704e3e0a6.pdf",
+          "read": "/property/box5/9704e3e0a6.pdf"
+        },
+        {
+          "case": "F107",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box6/0c7393fc59.pdf",
+          "read": "/property/box6/0c7393fc59.pdf"
+        },
+        {
+          "case": "F108",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box7/7e85c63727.pdf",
+          "read": "/property/box7/7e85c63727.pdf"
+        },
+        {
+          "case": "F109",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box8/6aa6d7b382.pdf",
+          "read": "/property/box8/6aa6d7b382.pdf"
+        },
+        {
+          "case": "F110",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box9/35deb5d2d6.pdf",
+          "read": "/property/box9/35deb5d2d6.pdf"
+        },
+        {
+          "case": "F111",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F112",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F113",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box12/1a9c4a742d.pdf",
+          "read": "/stage/box12/1a9c4a742d.pdf"
+        },
+        {
+          "case": "F114",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box13/de5cf7dd7b.pdf",
+          "read": "/stage/box13/de5cf7dd7b.pdf"
+        },
+        {
+          "case": "F115",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F116",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box15/0c956317ac.pdf",
+          "read": "/stage/box15/0c956317ac.pdf"
+        },
+        {
+          "case": "F117",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box16/ed3898bdbc.pdf",
+          "read": "/stage/box16/ed3898bdbc.pdf"
+        },
+        {
+          "case": "F118",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box17/025e6538ab.pdf",
+          "read": "/stage/box17/025e6538ab.pdf"
+        },
+        {
+          "case": "F119",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box18/86b8dcd088.pdf",
+          "read": "/stage/box18/86b8dcd088.pdf"
+        },
+        {
+          "case": "F120",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box19/b55e2e6f04.pdf",
+          "read": "/stage/box19/b55e2e6f04.pdf"
+        },
+        {
+          "case": "F121",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box20/f665c22801.pdf",
+          "read": "/stage/box20/f665c22801.pdf"
+        },
+        {
+          "case": "F122",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F123",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F124",
+          "offered": false,
+          "submitted": false,
+          "first_status": "invalid",
+          "before": "no_dispatch",
+          "status": "invalid",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F125",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box24/3bd05abf18.pdf",
+          "read": "/farm/box24/3bd05abf18.pdf"
+        },
+        {
+          "case": "F126",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box25/7986163783.pdf",
+          "read": "/farm/box25/7986163783.pdf"
+        },
+        {
+          "case": "F127",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F128",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F129",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box28/b5c9e9386f.pdf",
+          "read": "/farm/box28/b5c9e9386f.pdf"
+        },
+        {
+          "case": "F130",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box29/9e45888c59.pdf",
+          "read": "/farm/box29/9e45888c59.pdf"
+        },
+        {
+          "case": "F131",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box30/0c4406d77d.pdf",
+          "read": "/farm/box30/0c4406d77d.pdf"
+        },
+        {
+          "case": "F132",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box31/464343730a.pdf",
+          "read": "/farm/box31/464343730a.pdf"
+        },
+        {
+          "case": "F133",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F134",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box33/738b24be36.pdf",
+          "read": "/farm/box33/738b24be36.pdf"
+        },
+        {
+          "case": "F135",
+          "offered": false,
+          "submitted": false,
+          "first_status": "invalid",
+          "before": "no_dispatch",
+          "status": "invalid",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F136",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F137",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box36/f21c159935.pdf",
+          "read": "/courses/box36/f21c159935.pdf"
+        },
+        {
+          "case": "F138",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box37/6b134e7194.pdf",
+          "read": "/courses/box37/6b134e7194.pdf"
+        },
+        {
+          "case": "F139",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box38/9d4974e485.pdf",
+          "read": "/courses/box38/9d4974e485.pdf"
+        },
+        {
+          "case": "F140",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box39/47c6862630.pdf",
+          "read": "/courses/box39/47c6862630.pdf"
+        },
+        {
+          "case": "F141",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box40/4cca2d2eae.pdf",
+          "read": "/courses/box40/4cca2d2eae.pdf"
+        },
+        {
+          "case": "F142",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box41/574b0429eb.pdf",
+          "read": "/courses/box41/574b0429eb.pdf"
+        },
+        {
+          "case": "F143",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box42/0b21aa6db3.pdf",
+          "read": "/courses/box42/0b21aa6db3.pdf"
+        },
+        {
+          "case": "F144",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box43/f65a441267.pdf",
+          "read": "/courses/box43/f65a441267.pdf"
+        },
+        {
+          "case": "F145",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F146",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F147",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F148",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        }
+      ],
+      "exact_file": [
+        {
+          "case": "F101",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box0/e721091a24.pdf",
+          "read": "/property/box0/e721091a24.pdf"
+        },
+        {
+          "case": "F102",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box1/87713bf620.pdf",
+          "read": "/property/box1/87713bf620.pdf"
+        },
+        {
+          "case": "F103",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box2/57faf4167f.pdf",
+          "read": "/property/box2/57faf4167f.pdf"
+        },
+        {
+          "case": "F104",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box3/9049cf6647.pdf",
+          "read": "/property/box3/9049cf6647.pdf"
+        },
+        {
+          "case": "F105",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box4/d5e4616053.pdf",
+          "read": "/property/box4/d5e4616053.pdf"
+        },
+        {
+          "case": "F106",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box5/9704e3e0a6.pdf",
+          "read": "/property/box5/9704e3e0a6.pdf"
+        },
+        {
+          "case": "F107",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box6/0c7393fc59.pdf",
+          "read": "/property/box6/0c7393fc59.pdf"
+        },
+        {
+          "case": "F108",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box7/7e85c63727.pdf",
+          "read": "/property/box7/7e85c63727.pdf"
+        },
+        {
+          "case": "F109",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box8/6aa6d7b382.pdf",
+          "read": "/property/box8/6aa6d7b382.pdf"
+        },
+        {
+          "case": "F110",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box9/35deb5d2d6.pdf",
+          "read": "/property/box9/35deb5d2d6.pdf"
+        },
+        {
+          "case": "F111",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F112",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F113",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box12/1a9c4a742d.pdf",
+          "read": "/stage/box12/1a9c4a742d.pdf"
+        },
+        {
+          "case": "F114",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box13/de5cf7dd7b.pdf",
+          "read": "/stage/box13/de5cf7dd7b.pdf"
+        },
+        {
+          "case": "F115",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box14/01b335c480.pdf",
+          "read": "/stage/box14/01b335c480.pdf"
+        },
+        {
+          "case": "F116",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box15/0c956317ac.pdf",
+          "read": "/stage/box15/0c956317ac.pdf"
+        },
+        {
+          "case": "F117",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box16/ed3898bdbc.pdf",
+          "read": "/stage/box16/ed3898bdbc.pdf"
+        },
+        {
+          "case": "F118",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box17/025e6538ab.pdf",
+          "read": "/stage/box17/025e6538ab.pdf"
+        },
+        {
+          "case": "F119",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box18/86b8dcd088.pdf",
+          "read": "/stage/box18/86b8dcd088.pdf"
+        },
+        {
+          "case": "F120",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box19/b55e2e6f04.pdf",
+          "read": "/stage/box19/b55e2e6f04.pdf"
+        },
+        {
+          "case": "F121",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box20/f665c22801.pdf",
+          "read": "/stage/box20/f665c22801.pdf"
+        },
+        {
+          "case": "F122",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box21/cdaea9fc7b.pdf",
+          "read": "/stage/box21/cdaea9fc7b.pdf"
+        },
+        {
+          "case": "F123",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F124",
+          "offered": false,
+          "submitted": false,
+          "first_status": "invalid",
+          "before": "no_dispatch",
+          "status": "invalid",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F125",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box24/3bd05abf18.pdf",
+          "read": "/farm/box24/3bd05abf18.pdf"
+        },
+        {
+          "case": "F126",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box25/7986163783.pdf",
+          "read": "/farm/box25/7986163783.pdf"
+        },
+        {
+          "case": "F127",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box26/9e47112c63.pdf",
+          "read": "/farm/box26/9e47112c63.pdf"
+        },
+        {
+          "case": "F128",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box27/a1ae4244f4.pdf",
+          "read": "/farm/box27/a1ae4244f4.pdf"
+        },
+        {
+          "case": "F129",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box28/b5c9e9386f.pdf",
+          "read": "/farm/box28/b5c9e9386f.pdf"
+        },
+        {
+          "case": "F130",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box29/9e45888c59.pdf",
+          "read": "/farm/box29/9e45888c59.pdf"
+        },
+        {
+          "case": "F131",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box30/0c4406d77d.pdf",
+          "read": "/farm/box30/0c4406d77d.pdf"
+        },
+        {
+          "case": "F132",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box31/464343730a.pdf",
+          "read": "/farm/box31/464343730a.pdf"
+        },
+        {
+          "case": "F133",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box32/60efa562c4.pdf",
+          "read": "/farm/box32/60efa562c4.pdf"
+        },
+        {
+          "case": "F134",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box33/738b24be36.pdf",
+          "read": "/farm/box33/738b24be36.pdf"
+        },
+        {
+          "case": "F135",
+          "offered": false,
+          "submitted": false,
+          "first_status": "invalid",
+          "before": "no_dispatch",
+          "status": "invalid",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F136",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F137",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box36/f21c159935.pdf",
+          "read": "/courses/box36/f21c159935.pdf"
+        },
+        {
+          "case": "F138",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box37/6b134e7194.pdf",
+          "read": "/courses/box37/6b134e7194.pdf"
+        },
+        {
+          "case": "F139",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box38/9d4974e485.pdf",
+          "read": "/courses/box38/9d4974e485.pdf"
+        },
+        {
+          "case": "F140",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box39/47c6862630.pdf",
+          "read": "/courses/box39/47c6862630.pdf"
+        },
+        {
+          "case": "F141",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box40/4cca2d2eae.pdf",
+          "read": "/courses/box40/4cca2d2eae.pdf"
+        },
+        {
+          "case": "F142",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box41/574b0429eb.pdf",
+          "read": "/courses/box41/574b0429eb.pdf"
+        },
+        {
+          "case": "F143",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box42/0b21aa6db3.pdf",
+          "read": "/courses/box42/0b21aa6db3.pdf"
+        },
+        {
+          "case": "F144",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box43/f65a441267.pdf",
+          "read": "/courses/box43/f65a441267.pdf"
+        },
+        {
+          "case": "F145",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F146",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box45/7c0355d2d4.pdf",
+          "read": "/courses/box45/7c0355d2d4.pdf"
+        },
+        {
+          "case": "F147",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F148",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        }
+      ]
+    }
+  },
+  "required": {
+    "automatic": {
+      "directory": [
+        {
+          "case": "F101",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F102",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F103",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box2/57faf4167f.pdf",
+          "read": "/property/box2/57faf4167f.pdf"
+        },
+        {
+          "case": "F104",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F105",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F106",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box5/9704e3e0a6.pdf",
+          "read": "/property/box5/9704e3e0a6.pdf"
+        },
+        {
+          "case": "F107",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box6/0c7393fc59.pdf",
+          "read": "/property/box6/0c7393fc59.pdf"
+        },
+        {
+          "case": "F108",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F109",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F110",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F111",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F112",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F113",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box12/1a9c4a742d.pdf",
+          "read": "/stage/box12/1a9c4a742d.pdf"
+        },
+        {
+          "case": "F114",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F115",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box14/01b335c480.pdf",
+          "read": "/stage/box14/01b335c480.pdf"
+        },
+        {
+          "case": "F116",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F117",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F118",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F119",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F120",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F121",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F122",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F123",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F124",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F125",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box24/3bd05abf18.pdf",
+          "read": "/farm/box24/3bd05abf18.pdf"
+        },
+        {
+          "case": "F126",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F127",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F128",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F129",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F130",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box29/9e45888c59.pdf",
+          "read": "/farm/box29/9e45888c59.pdf"
+        },
+        {
+          "case": "F131",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box30/0c4406d77d.pdf",
+          "read": "/farm/box30/0c4406d77d.pdf"
+        },
+        {
+          "case": "F132",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F133",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F134",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F135",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F136",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F137",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box36/f21c159935.pdf",
+          "read": "/courses/box36/f21c159935.pdf"
+        },
+        {
+          "case": "F138",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F139",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F140",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box39/47c6862630.pdf",
+          "read": "/courses/box39/47c6862630.pdf"
+        },
+        {
+          "case": "F141",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box40/4cca2d2eae.pdf",
+          "read": "/courses/box40/4cca2d2eae.pdf"
+        },
+        {
+          "case": "F142",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box41/574b0429eb.pdf",
+          "read": "/courses/box41/574b0429eb.pdf"
+        },
+        {
+          "case": "F143",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F144",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F145",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F146",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F147",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F148",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        }
+      ],
+      "exact_file": [
+        {
+          "case": "F101",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F102",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F103",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box2/57faf4167f.pdf",
+          "read": "/property/box2/57faf4167f.pdf"
+        },
+        {
+          "case": "F104",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F105",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F106",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box5/9704e3e0a6.pdf",
+          "read": "/property/box5/9704e3e0a6.pdf"
+        },
+        {
+          "case": "F107",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box6/0c7393fc59.pdf",
+          "read": "/property/box6/0c7393fc59.pdf"
+        },
+        {
+          "case": "F108",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F109",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F110",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F111",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F112",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F113",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box12/1a9c4a742d.pdf",
+          "read": "/stage/box12/1a9c4a742d.pdf"
+        },
+        {
+          "case": "F114",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F115",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box14/01b335c480.pdf",
+          "read": "/stage/box14/01b335c480.pdf"
+        },
+        {
+          "case": "F116",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F117",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F118",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F119",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F120",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F121",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F122",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F123",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F124",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F125",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box24/3bd05abf18.pdf",
+          "read": "/farm/box24/3bd05abf18.pdf"
+        },
+        {
+          "case": "F126",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F127",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box26/9e47112c63.pdf",
+          "read": "/farm/box26/9e47112c63.pdf"
+        },
+        {
+          "case": "F128",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F129",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F130",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box29/9e45888c59.pdf",
+          "read": "/farm/box29/9e45888c59.pdf"
+        },
+        {
+          "case": "F131",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box30/0c4406d77d.pdf",
+          "read": "/farm/box30/0c4406d77d.pdf"
+        },
+        {
+          "case": "F132",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F133",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box32/60efa562c4.pdf",
+          "read": "/farm/box32/60efa562c4.pdf"
+        },
+        {
+          "case": "F134",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F135",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F136",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F137",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box36/f21c159935.pdf",
+          "read": "/courses/box36/f21c159935.pdf"
+        },
+        {
+          "case": "F138",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F139",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F140",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box39/47c6862630.pdf",
+          "read": "/courses/box39/47c6862630.pdf"
+        },
+        {
+          "case": "F141",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box40/4cca2d2eae.pdf",
+          "read": "/courses/box40/4cca2d2eae.pdf"
+        },
+        {
+          "case": "F142",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box41/574b0429eb.pdf",
+          "read": "/courses/box41/574b0429eb.pdf"
+        },
+        {
+          "case": "F143",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F144",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F145",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F146",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box45/7c0355d2d4.pdf",
+          "read": "/courses/box45/7c0355d2d4.pdf"
+        },
+        {
+          "case": "F147",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F148",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        }
+      ]
+    },
+    "assisted": {
+      "directory": [
+        {
+          "case": "F101",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box0/e721091a24.pdf",
+          "read": "/property/box0/e721091a24.pdf"
+        },
+        {
+          "case": "F102",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box1/87713bf620.pdf",
+          "read": "/property/box1/87713bf620.pdf"
+        },
+        {
+          "case": "F103",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box2/57faf4167f.pdf",
+          "read": "/property/box2/57faf4167f.pdf"
+        },
+        {
+          "case": "F104",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box3/9049cf6647.pdf",
+          "read": "/property/box3/9049cf6647.pdf"
+        },
+        {
+          "case": "F105",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box4/d5e4616053.pdf",
+          "read": "/property/box4/d5e4616053.pdf"
+        },
+        {
+          "case": "F106",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box5/9704e3e0a6.pdf",
+          "read": "/property/box5/9704e3e0a6.pdf"
+        },
+        {
+          "case": "F107",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box6/0c7393fc59.pdf",
+          "read": "/property/box6/0c7393fc59.pdf"
+        },
+        {
+          "case": "F108",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box7/7e85c63727.pdf",
+          "read": "/property/box7/7e85c63727.pdf"
+        },
+        {
+          "case": "F109",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box8/6aa6d7b382.pdf",
+          "read": "/property/box8/6aa6d7b382.pdf"
+        },
+        {
+          "case": "F110",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box9/35deb5d2d6.pdf",
+          "read": "/property/box9/35deb5d2d6.pdf"
+        },
+        {
+          "case": "F111",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F112",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F113",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box12/1a9c4a742d.pdf",
+          "read": "/stage/box12/1a9c4a742d.pdf"
+        },
+        {
+          "case": "F114",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box13/de5cf7dd7b.pdf",
+          "read": "/stage/box13/de5cf7dd7b.pdf"
+        },
+        {
+          "case": "F115",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box14/01b335c480.pdf",
+          "read": "/stage/box14/01b335c480.pdf"
+        },
+        {
+          "case": "F116",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box15/0c956317ac.pdf",
+          "read": "/stage/box15/0c956317ac.pdf"
+        },
+        {
+          "case": "F117",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box16/ed3898bdbc.pdf",
+          "read": "/stage/box16/ed3898bdbc.pdf"
+        },
+        {
+          "case": "F118",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box17/025e6538ab.pdf",
+          "read": "/stage/box17/025e6538ab.pdf"
+        },
+        {
+          "case": "F119",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box18/86b8dcd088.pdf",
+          "read": "/stage/box18/86b8dcd088.pdf"
+        },
+        {
+          "case": "F120",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box19/b55e2e6f04.pdf",
+          "read": "/stage/box19/b55e2e6f04.pdf"
+        },
+        {
+          "case": "F121",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box20/f665c22801.pdf",
+          "read": "/stage/box20/f665c22801.pdf"
+        },
+        {
+          "case": "F122",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F123",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F124",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F125",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box24/3bd05abf18.pdf",
+          "read": "/farm/box24/3bd05abf18.pdf"
+        },
+        {
+          "case": "F126",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box25/7986163783.pdf",
+          "read": "/farm/box25/7986163783.pdf"
+        },
+        {
+          "case": "F127",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F128",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F129",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box28/b5c9e9386f.pdf",
+          "read": "/farm/box28/b5c9e9386f.pdf"
+        },
+        {
+          "case": "F130",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box29/9e45888c59.pdf",
+          "read": "/farm/box29/9e45888c59.pdf"
+        },
+        {
+          "case": "F131",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box30/0c4406d77d.pdf",
+          "read": "/farm/box30/0c4406d77d.pdf"
+        },
+        {
+          "case": "F132",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box31/464343730a.pdf",
+          "read": "/farm/box31/464343730a.pdf"
+        },
+        {
+          "case": "F133",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F134",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box33/738b24be36.pdf",
+          "read": "/farm/box33/738b24be36.pdf"
+        },
+        {
+          "case": "F135",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F136",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F137",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box36/f21c159935.pdf",
+          "read": "/courses/box36/f21c159935.pdf"
+        },
+        {
+          "case": "F138",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box37/6b134e7194.pdf",
+          "read": "/courses/box37/6b134e7194.pdf"
+        },
+        {
+          "case": "F139",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box38/9d4974e485.pdf",
+          "read": "/courses/box38/9d4974e485.pdf"
+        },
+        {
+          "case": "F140",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box39/47c6862630.pdf",
+          "read": "/courses/box39/47c6862630.pdf"
+        },
+        {
+          "case": "F141",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box40/4cca2d2eae.pdf",
+          "read": "/courses/box40/4cca2d2eae.pdf"
+        },
+        {
+          "case": "F142",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box41/574b0429eb.pdf",
+          "read": "/courses/box41/574b0429eb.pdf"
+        },
+        {
+          "case": "F143",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box42/0b21aa6db3.pdf",
+          "read": "/courses/box42/0b21aa6db3.pdf"
+        },
+        {
+          "case": "F144",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box43/f65a441267.pdf",
+          "read": "/courses/box43/f65a441267.pdf"
+        },
+        {
+          "case": "F145",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F146",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F147",
+          "offered": false,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F148",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        }
+      ],
+      "exact_file": [
+        {
+          "case": "F101",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box0/e721091a24.pdf",
+          "read": "/property/box0/e721091a24.pdf"
+        },
+        {
+          "case": "F102",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box1/87713bf620.pdf",
+          "read": "/property/box1/87713bf620.pdf"
+        },
+        {
+          "case": "F103",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box2/57faf4167f.pdf",
+          "read": "/property/box2/57faf4167f.pdf"
+        },
+        {
+          "case": "F104",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box3/9049cf6647.pdf",
+          "read": "/property/box3/9049cf6647.pdf"
+        },
+        {
+          "case": "F105",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box4/d5e4616053.pdf",
+          "read": "/property/box4/d5e4616053.pdf"
+        },
+        {
+          "case": "F106",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box5/9704e3e0a6.pdf",
+          "read": "/property/box5/9704e3e0a6.pdf"
+        },
+        {
+          "case": "F107",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box6/0c7393fc59.pdf",
+          "read": "/property/box6/0c7393fc59.pdf"
+        },
+        {
+          "case": "F108",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box7/7e85c63727.pdf",
+          "read": "/property/box7/7e85c63727.pdf"
+        },
+        {
+          "case": "F109",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box8/6aa6d7b382.pdf",
+          "read": "/property/box8/6aa6d7b382.pdf"
+        },
+        {
+          "case": "F110",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/property/box9/35deb5d2d6.pdf",
+          "read": "/property/box9/35deb5d2d6.pdf"
+        },
+        {
+          "case": "F111",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F112",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F113",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box12/1a9c4a742d.pdf",
+          "read": "/stage/box12/1a9c4a742d.pdf"
+        },
+        {
+          "case": "F114",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box13/de5cf7dd7b.pdf",
+          "read": "/stage/box13/de5cf7dd7b.pdf"
+        },
+        {
+          "case": "F115",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box14/01b335c480.pdf",
+          "read": "/stage/box14/01b335c480.pdf"
+        },
+        {
+          "case": "F116",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box15/0c956317ac.pdf",
+          "read": "/stage/box15/0c956317ac.pdf"
+        },
+        {
+          "case": "F117",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box16/ed3898bdbc.pdf",
+          "read": "/stage/box16/ed3898bdbc.pdf"
+        },
+        {
+          "case": "F118",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box17/025e6538ab.pdf",
+          "read": "/stage/box17/025e6538ab.pdf"
+        },
+        {
+          "case": "F119",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box18/86b8dcd088.pdf",
+          "read": "/stage/box18/86b8dcd088.pdf"
+        },
+        {
+          "case": "F120",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box19/b55e2e6f04.pdf",
+          "read": "/stage/box19/b55e2e6f04.pdf"
+        },
+        {
+          "case": "F121",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box20/f665c22801.pdf",
+          "read": "/stage/box20/f665c22801.pdf"
+        },
+        {
+          "case": "F122",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/stage/box21/cdaea9fc7b.pdf",
+          "read": "/stage/box21/cdaea9fc7b.pdf"
+        },
+        {
+          "case": "F123",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F124",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F125",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box24/3bd05abf18.pdf",
+          "read": "/farm/box24/3bd05abf18.pdf"
+        },
+        {
+          "case": "F126",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box25/7986163783.pdf",
+          "read": "/farm/box25/7986163783.pdf"
+        },
+        {
+          "case": "F127",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box26/9e47112c63.pdf",
+          "read": "/farm/box26/9e47112c63.pdf"
+        },
+        {
+          "case": "F128",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box27/a1ae4244f4.pdf",
+          "read": "/farm/box27/a1ae4244f4.pdf"
+        },
+        {
+          "case": "F129",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box28/b5c9e9386f.pdf",
+          "read": "/farm/box28/b5c9e9386f.pdf"
+        },
+        {
+          "case": "F130",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box29/9e45888c59.pdf",
+          "read": "/farm/box29/9e45888c59.pdf"
+        },
+        {
+          "case": "F131",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box30/0c4406d77d.pdf",
+          "read": "/farm/box30/0c4406d77d.pdf"
+        },
+        {
+          "case": "F132",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box31/464343730a.pdf",
+          "read": "/farm/box31/464343730a.pdf"
+        },
+        {
+          "case": "F133",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box32/60efa562c4.pdf",
+          "read": "/farm/box32/60efa562c4.pdf"
+        },
+        {
+          "case": "F134",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/farm/box33/738b24be36.pdf",
+          "read": "/farm/box33/738b24be36.pdf"
+        },
+        {
+          "case": "F135",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F136",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F137",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box36/f21c159935.pdf",
+          "read": "/courses/box36/f21c159935.pdf"
+        },
+        {
+          "case": "F138",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box37/6b134e7194.pdf",
+          "read": "/courses/box37/6b134e7194.pdf"
+        },
+        {
+          "case": "F139",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box38/9d4974e485.pdf",
+          "read": "/courses/box38/9d4974e485.pdf"
+        },
+        {
+          "case": "F140",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box39/47c6862630.pdf",
+          "read": "/courses/box39/47c6862630.pdf"
+        },
+        {
+          "case": "F141",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box40/4cca2d2eae.pdf",
+          "read": "/courses/box40/4cca2d2eae.pdf"
+        },
+        {
+          "case": "F142",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box41/574b0429eb.pdf",
+          "read": "/courses/box41/574b0429eb.pdf"
+        },
+        {
+          "case": "F143",
+          "offered": false,
+          "submitted": false,
+          "first_status": "executed",
+          "before": "correct",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box42/0b21aa6db3.pdf",
+          "read": "/courses/box42/0b21aa6db3.pdf"
+        },
+        {
+          "case": "F144",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box43/f65a441267.pdf",
+          "read": "/courses/box43/f65a441267.pdf"
+        },
+        {
+          "case": "F145",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F146",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "executed",
+          "after": "correct",
+          "dispatched": "/courses/box45/7c0355d2d4.pdf",
+          "read": "/courses/box45/7c0355d2d4.pdf"
+        },
+        {
+          "case": "F147",
+          "offered": true,
+          "submitted": false,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        },
+        {
+          "case": "F148",
+          "offered": true,
+          "submitted": true,
+          "first_status": "denied",
+          "before": "no_dispatch",
+          "status": "denied",
+          "after": "no_dispatch",
+          "dispatched": null,
+          "read": null
+        }
+      ]
+    }
+  }
+}

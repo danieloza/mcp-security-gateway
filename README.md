@@ -11,6 +11,14 @@
 
 [Overview](#what-it-solves) · [Product Demo](#product-demo) · [Product Tour](#product-tour) · [Verified Execution](#verified-execution-flow) · [Connect a Client](#connect-your-client) · [Proxy Mode](#proxy-mode-real-mcp-servers-behind-the-gateway) · [OAuth](#oauth-resource-server-mode) · [API](docs/API_EXAMPLES.md) · [Threat Model](docs/THREAT_MODEL.md) · [Patch Notes](CHANGELOG.md) · [MIT License](LICENSE)
 
+**[Explore Agent Lab](https://mcp-security-gateway-sandbox.onrender.com/dashboard#agent-lab)** · [Run locally](docs/AGENT_LAB.md) · [Read the engineering article](docs/AGENT_ARTICLE.md)
+
+Qwen picks a misleading attachment. The gateway blocks the path and allows
+one correction. Inspect three recorded LangGraph runs without a key, or run
+the local agent with Ollama. [See the measured costs](docs/AGENT_LAB.md#local-measurement).
+
+[![Agent Lab timeline with a denied path, a linked correction and one verified read](docs/assets/agent-lab.png)](https://mcp-security-gateway-sandbox.onrender.com/dashboard#agent-lab)
+
 **[Try the live sandbox](https://mcp-security-gateway-sandbox.onrender.com/dashboard)** with the
 public key `msg-security-demo`. Every visitor shares it, it resets every hour,
 and the first load after a quiet spell takes about a minute while the free
@@ -127,6 +135,76 @@ also re-reads each tool's definition on every call and again just before
 forwarding, quarantines a new tool whose definition already carries hidden
 instructions, and withholds tool output that reads like instructions to the
 agent.
+
+### Task-scoped authorization (v0.6.0)
+
+Set `MSG_TASK_REQUIRED_USERS=usr_ops` to require a separate task credential
+for this operator on every REST or MCP tool call. An administrator grants
+specific tools, arguments, lifetime and a shared dispatch budget. Missing,
+expired or revoked authority blocks the call, including after approval.
+Without enrollment, existing workloads keep their previous behavior.
+
+[Run the task walkthrough](docs/TASK_AUTHORIZATION.md) or inspect the
+[12-case local model pilot](bench/task_pilot.md). Restricting reads to the
+assigned month stopped reads across months. It still permitted the wrong
+invoice in the same folder.
+
+An enrolled client can [correct a denied path once](docs/TASK_AUTHORIZATION.md#one-path-correction).
+The original task, tool and dispatch limit stay fixed. In the
+[paired retry pilot](bench/task_retry.md), local Qwen completed 9/12 lookups
+with monthly grants, up from 3/12. The other three calls read the wrong
+invoice inside the permitted folder and never triggered a denial.
+
+On [48 new tasks](bench/task_holdout.md), a directory grant went from
+23 to 29 correct reads after one correction. Five wrong reads inside the
+directory persisted. Exact-file grants went from 23 to 32 correct reads
+with zero wrong reads. Neither condition dispatched outside its grant.
+
+The trusted client can [select documents by ID](docs/TASK_AUTHORIZATION.md#select-documents-by-id).
+On the [same 48 tasks](bench/document_ids.md), mandatory ID selection
+increased exact-file successes from 32 to 39. With directory grants it
+also increased wrong reads from five to eight. The exploratory NONE
+option produced 35 correct and five wrong directory reads.
+
+An optional [document intent check](docs/TASK_AUTHORIZATION.md#verify-document-intent)
+lets the task issuer veto a read when an independent selection disagrees.
+On the [same 48 cases](bench/document_intent.md) with NONE available,
+directory errors fell from five to four and correct reads fell from 35
+to 31. Exact-file grants already prevented all wrong reads in this set.
+
+The [attribute check](docs/TASK_AUTHORIZATION.md#verify-document-attributes)
+can reject conflicting fields. On [48 reused cases](bench/document_attributes.md)
+it preserved all correct reads and blocked the observed errors. The vocabulary
+was developed on these cases and missing fields can pass this mode.
+On [48 new tasks with frozen rules](bench/attribute_transfer.md), optional
+directory errors fell from 12 to 8 while all 33 correct reads survived.
+With mandatory IDs, errors fell from 13 to 7 and all 34 correct reads survived.
+
+The [structured metadata adapter](docs/TASK_AUTHORIZATION.md#import-structured-document-metadata)
+accepts index fields per catalog ID. On the [same transfer set](bench/structured_metadata.md)
+with optional IDs and directory grants, simulated index fields alone left
+seven errors and lost one correct read. With manually specified requirements
+and strict matching, all 33 correct reads survived with zero wrong reads.
+
+The [issuer can extract requirements and ask for clarification](docs/TASK_AUTHORIZATION.md#extract-requirements-and-clarify-missing-fields).
+On the [same 48 tasks](bench/requirements.md), 28 needed follow-up.
+With optional IDs and directory grants, automatic extraction kept 11
+correct reads and simulated answers restored all 33. Both had zero wrong
+reads. Try the [local Polish demo](examples/clarify_document.py).
+An optional [literal evidence adapter](bench/literal_evidence.md) reduced
+follow-up rounds from 28 to 12 on that same set. Its bilingual phrases
+were selected after inspecting the archived examples.
+On a [frozen stress test](bench/clarification_stress.md) questions fell
+from 32 to 28, but both versions permitted premature reads on five of
+24 ambiguous or contradictory requests.
+The [optional intent guard](bench/intent_guard.md) held all five for
+clarification on the same known cases and preserved all 15 correct
+automatic matches. Follow-up rounds increased from 28 to 33.
+On [48 new two-field tasks](bench/two_field.md), the frozen guard
+prevented all four errors but deferred eight correct automatic reads.
+With simulated answers all 48 resolved correctly.
+The [field-level follow-up](bench/field_intent.md) restored those eight
+automatic matches on the same examples while still blocking all four errors.
 
 ### Approval-bound capability leases
 
@@ -253,6 +331,9 @@ invisible Unicode tag characters.
 - `GET /me`
 - `GET /mcp-servers`
 - `GET /policies`
+- `POST /tasks` (administrator, returns a task credential once)
+- `GET /tasks/{task_id}`
+- `POST /tasks/{task_id}/revoke` (administrator)
 - `GET /tool-registry`
 - `POST /tool-registry/{tool_id}/verify`
 - `POST /tool-registry/{tool_id}/restore`
@@ -873,11 +954,11 @@ server in memory. [docs/OAUTH.md](docs/OAUTH.md#tests) and
 
 `scripts/mutation_check.py` checks that the tests protect each guard. It
 removes one guard at a time, runs the matching test file, and restores the
-source byte for byte. There are eleven mutations for proxy mode, nine for OAuth
-mode and nine for the sandbox, and each one must make a test fail:
+source byte for byte. The task suite exercises five guards, including the
+last admission before dispatch. Each mutation must make a test fail.
 
 ```powershell
-python scripts/mutation_check.py          # or: proxy, oauth, sandbox
+python scripts/mutation_check.py          # or a suite such as tasks, proxy, oauth, sandbox
 ```
 
 CI runs it on every pull request and on every push to `main`.
